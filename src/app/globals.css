@@ -130,20 +130,65 @@
   code, kbd, samp, pre {
     font-size-adjust: from-font;
   }
-  /* Smooth scrollbar */
+  /* Smooth & Consistent Universal Scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: oklch(0.65 0.02 270) transparent;
+  }
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: oklch(0.7 0.02 270);
-    border-radius: 3px;
+    background: oklch(0.65 0.02 270);
+    border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: oklch(0.55 0.04 270);
+    background: oklch(0.50 0.04 270);
+  }
+
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: oklch(0.60 0.02 270) oklch(0.95 0.01 110 / 40%);
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: oklch(0.95 0.01 110 / 30%);
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: oklch(0.60 0.02 270);
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.45 0.04 270);
+  }
+  .dark * {
+    scrollbar-color: oklch(0.45 0.02 270) transparent;
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: oklch(0.45 0.02 270);
+  }
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.60 0.04 270);
+  }
+  .dark .custom-scrollbar {
+    scrollbar-color: oklch(0.45 0.02 270) oklch(0.28 0.01 110 / 40%);
+  }
+  .dark .custom-scrollbar::-webkit-scrollbar-track {
+    background: oklch(0.28 0.01 110 / 30%);
+  }
+  .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: oklch(0.45 0.02 270);
+  }
+  .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.60 0.04 270);
   }
 }
 

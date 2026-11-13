@@ -1,0 +1,37 @@
+{
+  "timestamp": "2026-10-11T04:43:19Z",
+  "status": "success",
+  "categories": {
+    "permanent": [
+      ".agents/rules/VERTICAL_SLICE_ARCHITECTURE_RULE.md",
+      ".agents/skills/",
+      "CHANGELOG.md",
+      "RESEARCH_DOSSIER.md",
+      "RESEARCH_DOSSIER_100.md",
+      "TIMEBOXED_EVOLUTION_DOSSIER.md",
+      "_fondasi/01_VERTICAL_SLICE_ARCHITECTURE.md",
+      "src/components/admin/",
+      "src/components/course/",
+      "src/components/exam/",
+      "src/data/",
+      "src/lib/mathMotionParser.ts",
+      "src/lib/psychometrics.ts",
+      "src/lib/questionResolver.ts",
+      "src/lib/questionSerializer.ts",
+      "src/lib/scoring.ts",
+      "src/viewmodels/admin/",
+      "tasks.md"
+    ],
+    "sanctuary_test_demo": [
+      "demo/",
+      "test/",
+      "tests/"
+    ],
+    "junk_or_temporary": [
+      "scratch/",
+      "_dream_ledger/",
+      ".swarm/",
+      "scripts/evaluate_ui_matrix.py"
+    ]
+  }
+}

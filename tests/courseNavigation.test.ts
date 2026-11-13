@@ -6,6 +6,7 @@ import {
   INITIAL_COURSES,
   SAMPLE_GEOM_CATEGORIES,
 } from '@/lib/coursesMockData';
+import { isSubChapterFullyCompleted } from '@/components/course/CurriculumTreeSidebar';
 import type { Course, CourseCategory, CourseChapter, CourseSubChapter } from '@/lib/types';
 
 describe('Course & Curriculum Navigation Test Suite (SW-T03)', () => {
@@ -240,6 +241,117 @@ describe('Course & Curriculum Navigation Test Suite (SW-T03)', () => {
 
       expect(isSubChapterLocked(quizzesWithoutPassing, { 'quiz-default': 69 })).toBe(true);
       expect(isSubChapterLocked(quizzesWithoutPassing, { 'quiz-default': 70 })).toBe(false);
+    });
+
+    it('validates comprehensive completion (materials + exercises + quizzes) via isSubChapterFullyCompleted (BUG 2.2)', () => {
+      const subChapter: CourseSubChapter = {
+        id: 'sub-test',
+        chapter_id: 'chap-test',
+        title: 'Sub Test',
+        order_index: 1,
+        materials: [{ id: 'm1', subchapter_id: 'sub-test', title: 'Mat 1', content: '', order_index: 1 }],
+        exercises: [{ id: 'ex1', subchapter_id: 'sub-test', title: 'Ex 1', question_ids: [], order_index: 1 }],
+        quizzes: [{ id: 'qz1', subchapter_id: 'sub-test', title: 'Qz 1', question_ids: [], passing_score: 75, order_index: 1 }]
+      };
+
+      // Incomplete: only material done
+      expect(isSubChapterFullyCompleted(subChapter, new Set(['m1']), {}, {}, 70)).toBe(false);
+
+      // Incomplete: material + exercise done, quiz not passed (< 75)
+      expect(isSubChapterFullyCompleted(subChapter, new Set(['m1']), { ex1: 80 }, { qz1: 70 }, 70)).toBe(false);
+
+      // Complete: all units meet criteria
+      expect(isSubChapterFullyCompleted(subChapter, new Set(['m1']), { ex1: 80 }, { qz1: 75 }, 70)).toBe(true);
+    });
+  });
+
+  describe('4. Navigation Hook (useSubChapterNavigation & BUG 2.3 Tab Skipping Prevention)', () => {
+    it('flattens subchapters across multiple chapters and categories seamlessly', () => {
+      const sampleMultiChapterCourse: Course = {
+        id: 'multi-cat-course',
+        slug: 'multi-cat-course',
+        title: 'Multi Chapter Course',
+        description: 'Testing cross-chapter navigation',
+        level: 'SMA',
+        tags: [],
+        estimated_hours: 5,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        categories: [
+          {
+            id: 'cat-1',
+            course_id: 'multi-cat-course',
+            title: 'Category 1',
+            order_index: 1,
+            chapters: [
+              {
+                id: 'chap-1',
+                category_id: 'cat-1',
+                title: 'Chapter 1',
+                order_index: 1,
+                subchapters: [
+                  { id: 'sub-1-1', chapter_id: 'chap-1', title: 'Sub 1.1', order_index: 1 },
+                  { id: 'sub-1-2', chapter_id: 'chap-1', title: 'Sub 1.2', order_index: 2 }
+                ]
+              },
+              {
+                id: 'chap-2',
+                category_id: 'cat-1',
+                title: 'Chapter 2',
+                order_index: 2,
+                subchapters: [
+                  { id: 'sub-2-1', chapter_id: 'chap-2', title: 'Sub 2.1', order_index: 1 }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'cat-2',
+            course_id: 'multi-cat-course',
+            title: 'Category 2',
+            order_index: 2,
+            chapters: [
+              {
+                id: 'chap-3',
+                category_id: 'cat-2',
+                title: 'Chapter 3',
+                order_index: 1,
+                subchapters: [
+                  { id: 'sub-3-1', chapter_id: 'chap-3', title: 'Sub 3.1', order_index: 1 }
+                ]
+              }
+            ]
+          }
+        ]
+      };
+
+      const allSubChapters: CourseSubChapter[] = [];
+      sampleMultiChapterCourse.categories?.forEach((cat) => {
+        (cat.chapters || []).forEach((chap) => {
+          (chap.subchapters || []).forEach((sub) => {
+            allSubChapters.push(sub);
+          });
+        });
+      });
+
+      expect(allSubChapters.map((s) => s.id)).toEqual([
+        'sub-1-1',
+        'sub-1-2',
+        'sub-2-1',
+        'sub-3-1'
+      ]);
+
+      // Cross-chapter boundary: last subchapter of Chapter 1 is sub-1-2, next is sub-2-1 (Chapter 2)
+      const chap1EndIdx = allSubChapters.findIndex((s) => s.id === 'sub-1-2');
+      expect(allSubChapters[chap1EndIdx + 1].id).toBe('sub-2-1');
+
+      // Cross-category boundary: last subchapter of Category 1 is sub-2-1, next is sub-3-1 (Category 2)
+      const cat1EndIdx = allSubChapters.findIndex((s) => s.id === 'sub-2-1');
+      expect(allSubChapters[cat1EndIdx + 1].id).toBe('sub-3-1');
+
+      // Course end boundary: sub-3-1 is the last
+      const courseEndIdx = allSubChapters.findIndex((s) => s.id === 'sub-3-1');
+      expect(courseEndIdx).toBe(allSubChapters.length - 1);
     });
   });
 });

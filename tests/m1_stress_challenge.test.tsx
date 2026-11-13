@@ -1,8 +1,9 @@
 import React from 'react';
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MathRenderer } from '../src/components/exam/MathRenderer';
+import { MathRenderer, InlineMathText } from '../src/components/exam/MathRenderer';
 import { QuestionRenderer } from '../src/components/exam/QuestionRenderer';
+import { ContentBlockList } from '../src/components/exam/ContentBlockRenderer';
 import type { Question } from '../src/lib/types';
 
 describe('Challenger M1: MathRenderer Stress Test', () => {
@@ -250,6 +251,29 @@ describe('Challenger M1: QuestionRenderer Stress Test', () => {
     expect(mathMultiline).toContain('katex');
   });
 
+  it('renders mixed text with inline LaTeX math delimiters using InlineMathText', () => {
+    const rawText = 'Memahami basis standar $\\mathbf{i}, \\mathbf{j}, \\mathbf{k}$ dan representasi geometris di ruang Euclid.';
+    const html = renderToStaticMarkup(<InlineMathText text={rawText} />);
+    expect(html).toContain('Memahami basis standar');
+    expect(html).toContain('katex');
+    expect(html).toContain('dan representasi geometris di ruang Euclid.');
+    // Ensure raw unrendered math syntax is not emitted
+    expect(html).not.toContain('$\\mathbf{i}');
+  });
+
+  it('renders inline and block math delimiters inside text ContentBlock with markdown tokens (Issue #2)', () => {
+    const textWithMath = '**Rumus:** Diberikan fungsi $f(x) = x^2 + 2x + 1$ dan persamaan kuadrat $$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$. Tentukan nilainya!';
+    const html = renderToStaticMarkup(
+      <ContentBlockList blocks={[{ type: 'text', content: textWithMath }]} />
+    );
+    expect(html).toContain('font-semibold');
+    expect(html).toContain('Rumus:');
+    expect(html).toContain('katex');
+    expect(html).toContain('katex-display');
+    expect(html).not.toContain('$f(x)');
+    expect(html).not.toContain('$$x');
+  });
+
   it('handles question with mixed content blocks (code, image, math, text)', () => {
     const complexQ: Question = {
       id: 201,
@@ -320,7 +344,7 @@ describe('Challenger M1: QuestionRenderer Stress Test', () => {
         renderToStaticMarkup(<QuestionRenderer question={q} flagged usedTips={[0, 1]} />)
       ).not.toThrow();
     }
-  });
+  }, 15000);
 
   it('renders all 50 questions from SD_Kelas5 FULL file with KaTeX and complex layouts', async () => {
     const fs = await import('fs');

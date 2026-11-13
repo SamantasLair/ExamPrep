@@ -13,12 +13,15 @@ describe('Dexie IndexedDB Offline-First & BatchSyncManager Suite', () => {
   });
 
   it('should store and retrieve exam session state correctly', async () => {
+    const now = Date.now();
     await db.sessions.put({
       examId: 'test-exam-1',
       answers: { '1': 'B', '2': 'C' },
       tipsUsed: { '1': [0] },
       timeLeft: 3500,
-      updatedAt: Date.now()
+      startedAt: now,
+      targetEndTime: now + 3500 * 1000,
+      updatedAt: now
     });
 
     const session = await db.sessions.get('test-exam-1');

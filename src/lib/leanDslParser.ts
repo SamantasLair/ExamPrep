@@ -13,6 +13,7 @@ export interface DiagramParsedResult extends Record<string, unknown> {
   fn?: string;
   xRange?: [number, number];
   yRange?: [number, number];
+  zRange?: [number, number];
 }
 
 function parseKeyValuePair(str: string): Record<string, string | number | boolean> {
@@ -143,7 +144,7 @@ export function parseLeanChartDSL(raw: string): ChartParsedResult {
 export function parseLeanDiagramDSL(raw: string, tagType?: string): DiagramParsedResult {
   const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length > 0);
 
-  let diagramType = (tagType && tagType.toLowerCase() === '3d') ? '3d' : 'geometry';
+  let diagramType = (tagType && (tagType.toLowerCase() === '3d' || tagType.toLowerCase().startsWith('3d'))) ? '3d' : 'geometry';
   let boundingBox: [number, number, number, number] = [-10, 10, 10, -10];
   let axis = true;
   let grid = true;
@@ -206,53 +207,64 @@ export function parseLeanDiagramDSL(raw: string, tagType?: string): DiagramParse
       }
     }
 
-    // 2D Primitives:
-    // 1. Point: A = point(0, 3, size=4, color=red) or point A(0, 3) or point A: 0, 3
-    const ptMatch1 = line.match(/^([a-zA-Z_]\w*)\s*=\s*point\s*\(\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)(.*)\)/i);
+    // 2D & 3D Primitives
+    // Point: A = point(0, 3, 2, size=4, color=red) or point A(0, 3, 2) or point A: 0, 3, 2
+    const ptMatch1 = line.match(/^([a-zA-Z_]\w*)\s*=\s*point\s*\(\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)(?:\s*,\s*(-?[0-9.]+))?(.*)\)/i);
     if (ptMatch1) {
       const name = ptMatch1[1];
-      const coords = [Number(ptMatch1[2]), Number(ptMatch1[3])];
-      const props = normalizeProps(parseKeyValuePair(ptMatch1[4] || ''));
+      const coords = ptMatch1[4] !== undefined
+        ? [Number(ptMatch1[2]), Number(ptMatch1[3]), Number(ptMatch1[4])]
+        : [Number(ptMatch1[2]), Number(ptMatch1[3])];
+      if (coords.length === 3) diagramType = '3d';
+      const props = normalizeProps(parseKeyValuePair(ptMatch1[5] || ''));
       elements.push({ type: 'point', name, coords, ...props });
       continue;
     }
 
-    const ptMatch2 = line.match(/^point\s+([a-zA-Z_]\w*)\s*\(\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)(.*)\)/i);
+    const ptMatch2 = line.match(/^point\s+([a-zA-Z_]\w*)\s*\(\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)(?:\s*,\s*(-?[0-9.]+))?(.*)\)/i);
     if (ptMatch2) {
       const name = ptMatch2[1];
-      const coords = [Number(ptMatch2[2]), Number(ptMatch2[3])];
-      const props = normalizeProps(parseKeyValuePair(ptMatch2[4] || ''));
+      const coords = ptMatch2[4] !== undefined
+        ? [Number(ptMatch2[2]), Number(ptMatch2[3]), Number(ptMatch2[4])]
+        : [Number(ptMatch2[2]), Number(ptMatch2[3])];
+      if (coords.length === 3) diagramType = '3d';
+      const props = normalizeProps(parseKeyValuePair(ptMatch2[5] || ''));
       elements.push({ type: 'point', name, coords, ...props });
       continue;
     }
 
-    const ptMatch3 = line.match(/^point\s+([a-zA-Z_]\w*)\s*:\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)(.*)/i);
+    const ptMatch3 = line.match(/^point\s+([a-zA-Z_]\w*)\s*:\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)(?:\s*,\s*(-?[0-9.]+))?(.*)/i);
     if (ptMatch3) {
       const name = ptMatch3[1];
-      const coords = [Number(ptMatch3[2]), Number(ptMatch3[3])];
-      const props = normalizeProps(parseKeyValuePair(ptMatch3[4] || ''));
+      const coords = ptMatch3[4] !== undefined
+        ? [Number(ptMatch3[2]), Number(ptMatch3[3]), Number(ptMatch3[4])]
+        : [Number(ptMatch3[2]), Number(ptMatch3[3])];
+      if (coords.length === 3) diagramType = '3d';
+      const props = normalizeProps(parseKeyValuePair(ptMatch3[5] || ''));
       elements.push({ type: 'point', name, coords, ...props });
       continue;
     }
 
-    // 2. Line: line A, B, stroke=blue, width=2 or line A -> B
-    const lineMatch = line.match(/^line(?:\s+([a-zA-Z_]\w*)\s*[:=])?\s+([a-zA-Z_]\w*)\s*(?:->|,)\s*([a-zA-Z_]\w*)(.*)/i);
+    // Line or Vector: line A, B, stroke=blue, width=2 or line A -> B or vector O -> P
+    const lineMatch = line.match(/^(?:line|vector)(?:\s+([a-zA-Z_]\w*)\s*[:=])?\s+([a-zA-Z_]\w*)\s*(?:->|,)\s*([a-zA-Z_]\w*)(.*)/i);
     if (lineMatch) {
       const explicitName = lineMatch[1];
       const p1 = lineMatch[2];
       const p2 = lineMatch[3];
+      const isArrow = line.includes('->') || line.toLowerCase().startsWith('vector');
       const props = normalizeProps(parseKeyValuePair(lineMatch[4] || ''));
       elements.push({
         type: 'line',
         name: explicitName || `line_${p1}_${p2}`,
         p1,
         p2,
+        isArrow,
         ...props,
       });
       continue;
     }
 
-    // 3. Fn: fn f = x*x, stroke=blue or f(x) = x*x or fn: x*x
+    // Fn: fn f = x*x, stroke=blue or f(x) = x*x or fn: x*x
     const fnMatch1 = line.match(/^fn(?:\s+([a-zA-Z_]\w*))?\s*=\s*([^,]+)(.*)/i);
     if (fnMatch1) {
       const name = fnMatch1[1] || 'fn';
@@ -271,7 +283,7 @@ export function parseLeanDiagramDSL(raw: string, tagType?: string): DiagramParse
       continue;
     }
 
-    // 4. Integral: integral g, f, -1..3, fill=purple, opacity=0.35
+    // Integral: integral g, f, -1..3, fill=purple, opacity=0.35
     const intMatch = line.match(/^integral\s+([a-zA-Z_]\w*|\d+(?:\.\d+)?)\s*,\s*([a-zA-Z_]\w*|\d+(?:\.\d+)?)\s*,\s*(-?[0-9.]+)\s*\.\.\s*(-?[0-9.]+)(.*)/i);
     if (intMatch) {
       const curve1 = Number.isNaN(Number(intMatch[1])) ? intMatch[1] : Number(intMatch[1]);
@@ -289,7 +301,7 @@ export function parseLeanDiagramDSL(raw: string, tagType?: string): DiagramParse
       continue;
     }
 
-    // 5. Circle: circle A, 3, stroke=green or circle (name)?
+    // Circle: circle A, 3, stroke=green or circle (name)?
     const circleMatch = line.match(/^circle(?:\s+([a-zA-Z_]\w*)\s*[:=])?\s+([a-zA-Z_]\w*)\s*,\s*([0-9.]+)(.*)/i);
     if (circleMatch) {
       const explicitName = circleMatch[1];
@@ -306,7 +318,7 @@ export function parseLeanDiagramDSL(raw: string, tagType?: string): DiagramParse
       continue;
     }
 
-    // 6. Polygon: polygon A, B, C, fill=yellow or poly A, B, C
+    // Polygon: polygon A, B, C, fill=yellow or poly A, B, C
     const polyMatch = line.match(/^(?:polygon|poly)(?:\s+([a-zA-Z_]\w*)\s*[:=])?\s+(.+)/i);
     if (polyMatch) {
       const explicitName = polyMatch[1];
@@ -328,7 +340,7 @@ export function parseLeanDiagramDSL(raw: string, tagType?: string): DiagramParse
       }
     }
 
-    // 7. Angle: angle A, B, C, radius=1
+    // Angle: angle A, B, C, radius=1
     const angleMatch = line.match(/^angle\s+([a-zA-Z_]\w*)\s*,\s*([a-zA-Z_]\w*)\s*,\s*([a-zA-Z_]\w*)(.*)/i);
     if (angleMatch) {
       const p1 = angleMatch[1];
@@ -346,7 +358,7 @@ export function parseLeanDiagramDSL(raw: string, tagType?: string): DiagramParse
       continue;
     }
 
-    // 8. Sector: sector O, A, B, fill=blue
+    // Sector: sector O, A, B, fill=blue
     const sectorMatch = line.match(/^sector\s+([a-zA-Z_]\w*)\s*,\s*([a-zA-Z_]\w*)\s*,\s*([a-zA-Z_]\w*)(.*)/i);
     if (sectorMatch) {
       const p1 = sectorMatch[1];
@@ -364,7 +376,7 @@ export function parseLeanDiagramDSL(raw: string, tagType?: string): DiagramParse
       continue;
     }
 
-    // 9. Text: text "Label", 1, 2, color=red
+    // Text: text "Label", 1, 2, color=red
     const textMatch = line.match(/^text\s+(?:"([^"]*)"|'([^']*)')\s*,\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)(.*)/i);
     if (textMatch) {
       const textContent = textMatch[1] ?? textMatch[2];
@@ -381,6 +393,32 @@ export function parseLeanDiagramDSL(raw: string, tagType?: string): DiagramParse
     }
   }
 
+  let zRange: [number, number] | undefined;
+
+  if (diagramType === '3d') {
+    if (!xRange || !yRange) {
+      const points = elements.filter((e) => e.type === 'point' && Array.isArray(e.coords));
+      if (points.length > 0) {
+        const allX = points.map((p) => (p.coords as number[])[0]);
+        const allY = points.map((p) => (p.coords as number[])[1]);
+        const allZ = points.map((p) => (p.coords as number[])[2] ?? 0);
+        const minVal = Math.min(-1, ...allX, ...allY, ...allZ);
+        const maxVal = Math.max(4, ...allX, ...allY, ...allZ);
+        const pad = Math.ceil((maxVal - minVal) * 0.2) || 1;
+        const boxMin = Math.floor(minVal - pad);
+        const boxMax = Math.ceil(maxVal + pad);
+        if (!xRange) xRange = [boxMin, boxMax];
+        if (!yRange) yRange = [boxMin, boxMax];
+        if (!zRange) zRange = [boxMin, boxMax];
+      } else {
+        if (!xRange) xRange = [-3, 3];
+        if (!yRange) yRange = [-3, 3];
+        if (!zRange) zRange = [-3, 3];
+      }
+    }
+    if (!zRange) zRange = yRange;
+  }
+
   const result: DiagramParsedResult = {
     type: diagramType,
     boundingBox,
@@ -393,6 +431,7 @@ export function parseLeanDiagramDSL(raw: string, tagType?: string): DiagramParse
   if (fn3d !== undefined) result.fn = fn3d;
   if (xRange !== undefined) result.xRange = xRange;
   if (yRange !== undefined) result.yRange = yRange;
+  if (zRange !== undefined) result.zRange = zRange;
 
   return result;
 }

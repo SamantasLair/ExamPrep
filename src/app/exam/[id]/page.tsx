@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { ExamRunner } from '@/components/exam/ExamRunner';
 import { useExamPageVM } from '@/viewmodels/useExamPageVM';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, Award, ArrowLeft } from 'lucide-react';
+import { CheckCircle2, Award } from 'lucide-react';
 import { StudentLogin } from '@/components/auth/StudentLogin';
 import type { StudentRow } from '@/lib/types';
 
@@ -135,6 +135,7 @@ export default function ExamPage() {
         durationMinutes={test?.duration_minutes ?? 60}
         examId={examId}
         onSubmit={handleSubmit}
+        studentId={student?.id}
         immediateFeedback={test?.immediate_feedback ?? false}
         enableTipPenalty={test?.enable_tip_penalty ?? false}
         penaltyTheoryConfig={test?.penalty_theory_config ?? '10, 15, 20, ...'}

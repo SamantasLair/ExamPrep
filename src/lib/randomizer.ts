@@ -5,7 +5,7 @@ import type { Question } from './types';
  * and Chain Index (ordered questions within a case study).
  */
 export function groupAwareRandomizer(questions: Question[]): Question[] {
-  // 1. Group questions by stimulus_id
+  // Group questions by stimulus_id
   // Questions without stimulus_id get a unique pseudo-id to be treated as independent blocks
   const groups = new Map<string, Question[]>();
   
@@ -17,7 +17,7 @@ export function groupAwareRandomizer(questions: Question[]): Question[] {
     groups.get(groupId)!.push(q);
   });
 
-  // 2. Sort questions within each group by chain_index (if applicable)
+  // Sort questions within each group by chain_index (if applicable)
   // If chain_index is not defined, we can optionally randomize inside the group, 
   // but usually chain questions have absolute ordering.
   for (const [groupId, groupQuestions] of groups.entries()) {
@@ -30,14 +30,14 @@ export function groupAwareRandomizer(questions: Question[]): Question[] {
     }
   }
 
-  // 3. Shuffle the groups themselves
+  // Shuffle the groups themselves
   const groupKeys = Array.from(groups.keys());
   for (let i = groupKeys.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [groupKeys[i], groupKeys[j]] = [groupKeys[j], groupKeys[i]];
   }
 
-  // 4. Flatten the groups back into a single array
+  // Flatten the groups back into a single array
   const randomizedQuestions: Question[] = [];
   for (const key of groupKeys) {
     randomizedQuestions.push(...(groups.get(key) || []));

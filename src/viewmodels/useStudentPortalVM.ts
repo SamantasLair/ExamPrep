@@ -6,13 +6,11 @@ export function useStudentPortalVM() {
   const [tests, setTests] = useState<TestRow[]>([]);
   const [loading, setLoading] = useState(true);
   
-  // Auth State
   const [student, setStudent] = useState<StudentRow | null>(null);
   const [showWelcome, setShowWelcome] = useState(false);
 
   useEffect(() => {
     async function loadAuthAndTests() {
-      // Check auth first
       const savedStudentStr = localStorage.getItem('exaprep_student');
       if (savedStudentStr) {
         try {
@@ -21,7 +19,6 @@ export function useStudentPortalVM() {
         } catch { /* ignore */ }
       }
 
-      // Load tests
       const { data } = await supabase
         .from('tests')
         .select('*')

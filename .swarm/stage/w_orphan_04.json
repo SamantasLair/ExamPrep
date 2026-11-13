@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-10-11T04:44:03.355Z",
+  "totalUiComponents": 15,
+  "usedComponents": [
+    "AnimeBox",
+    "badge",
+    "button",
+    "card",
+    "dialog",
+    "input",
+    "label",
+    "MockModeBanner",
+    "progress",
+    "scroll-area",
+    "separator",
+    "tabs",
+    "textarea",
+    "WelcomeAnimation"
+  ],
+  "unusedComponents": [
+    {
+      "file": "src\\components\\ui\\radio-group.tsx",
+      "name": "radio-group"
+    }
+  ]
+}

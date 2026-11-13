@@ -5,8 +5,9 @@ import { cn } from '@/lib/utils';
 import type { ContentBlock } from '@/lib/types';
 import dynamic from 'next/dynamic';
 import { MathRenderer } from './MathRenderer';
-import { DiagramRenderer } from './DiagramRenderer';
 import { Button } from '@/components/ui/button';
+import { scanMathDelimiters } from '@/lib/mathLexer';
+import React from 'react';
 
 const DynamicChartRenderer = dynamic(
   () => import('./ChartRenderer').then((mod) => mod.ChartRenderer),
@@ -20,12 +21,24 @@ const DynamicChartRenderer = dynamic(
   }
 );
 
+const DynamicDiagramRenderer = dynamic(
+  () => import('./DiagramRenderer').then((mod) => mod.DiagramRenderer),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[280px] w-full flex flex-col items-center justify-center bg-muted/10 rounded-xl border border-dashed border-border/50 animate-pulse">
+        <span className="text-xs text-muted-foreground font-medium">Memuat diagram interaktif...</span>
+      </div>
+    ),
+  }
+);
+
 interface ContentBlockRendererProps {
   block: ContentBlock;
   compactLayout?: boolean;
 }
 
-function renderFormattedInline(text: string): React.ReactNode[] {
+function renderFormattedTextOnly(text: string): React.ReactNode[] {
   const TOKEN_RE = /(\*\*\*[\s\S]+?\*\*\*|___[\s\S]+?___|\*\*[\s\S]+?\*\*|__[\s\S]+?__|(?<!\*)\*(?!\*)[\s\S]+?(?<!\*)\*(?!\*)|(?<!_)_(?!_)[\s\S]+?(?<!_)_(?!_)|~~[\s\S]+?~~|`[^`]+`|==[\s\S]+?==|<u>[\s\S]+?<\/u>|<sup>[\s\S]+?<\/sup>|<sub>[\s\S]+?<\/sub>|\n)/g;
 
   const nodes: React.ReactNode[] = [];
@@ -79,6 +92,22 @@ function renderFormattedInline(text: string): React.ReactNode[] {
   }
 
   return nodes;
+}
+
+function renderFormattedInline(text: string): React.ReactNode[] {
+  const mathTokens = scanMathDelimiters(text);
+  if (mathTokens.some((t) => t.type === 'math-inline' || t.type === 'math-block')) {
+    return mathTokens.map((t, i) => {
+      if (t.type === 'math-inline') {
+        return <MathRenderer key={`m-${i}`} tex={t.content} />;
+      }
+      if (t.type === 'math-block') {
+        return <MathRenderer key={`m-${i}`} tex={t.content} displayMode />;
+      }
+      return <React.Fragment key={`t-${i}`}>{renderFormattedTextOnly(t.content)}</React.Fragment>;
+    });
+  }
+  return renderFormattedTextOnly(text);
 }
 
 function FormattedTextBlock({ text }: { text: string }) {
@@ -178,7 +207,7 @@ export function ContentBlockRenderer({ block, compactLayout = false }: ContentBl
     case 'math-block':
       return <MathRenderer tex={block.content} displayMode />;
     case 'chart':
-    case 'CHART' as any:
+    case 'CHART' as never:
       return (
         <div 
           className={cn(
@@ -199,14 +228,15 @@ export function ContentBlockRenderer({ block, compactLayout = false }: ContentBl
           )}
           style={{ transform: 'scale(var(--print-graphic-scale, 1))', transformOrigin: 'top left' } as React.CSSProperties}
         >
-          <DiagramRenderer block={block} />
+          <DynamicDiagramRenderer block={block} />
         </div>
       );
     case 'image':
       return (
+        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={block.content}
-          alt="exam-image"
+          alt={block.altText || "exam-image"}
           className={cn(
             "my-3 max-w-full rounded-lg border shadow-sm",
             compactLayout && "float-right ml-4 mb-2 max-w-[200px] clear-right"
@@ -216,14 +246,14 @@ export function ContentBlockRenderer({ block, compactLayout = false }: ContentBl
       );
     case 'code-block':
       return (
-        <div className="my-4 relative rounded-md border bg-zinc-950 text-zinc-50 overflow-hidden font-mono text-xs">
-          <div className="flex items-center justify-between px-3 py-1.5 bg-zinc-900 border-b border-zinc-800">
-            <span className="text-zinc-400 font-semibold">{block.language || 'code'}</span>
+        <div className="my-4 relative rounded-md border border-border bg-muted/50 text-foreground overflow-hidden font-mono text-xs">
+          <div className="flex items-center justify-between px-3 py-1.5 bg-muted border-b border-border">
+            <span className="text-muted-foreground font-semibold">{block.language || 'code'}</span>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCopy}
-              className="h-6 px-2 text-zinc-400 hover:text-white"
+              className="h-6 px-2 text-muted-foreground hover:text-foreground"
             >
               {copied ? 'Copied!' : 'Copy'}
             </Button>
@@ -231,6 +261,34 @@ export function ContentBlockRenderer({ block, compactLayout = false }: ContentBl
           <div className="p-3 overflow-x-auto whitespace-pre">
             <code>{block.content}</code>
           </div>
+        </div>
+      );
+    case 'callout':
+      return (
+        <aside className="my-4 rounded-lg border-l-4 border-primary/50 bg-muted/30 p-3 text-xs leading-relaxed" role="note">
+          {block.calloutTitle && <h5 className="font-semibold text-foreground mb-1">{block.calloutTitle}</h5>}
+          {block.calloutBlocks && block.calloutBlocks.length > 0 ? (
+            <ContentBlockList blocks={block.calloutBlocks} compactLayout={compactLayout} />
+          ) : (
+            <FormattedTextBlock text={block.content} />
+          )}
+        </aside>
+      );
+    case 'split':
+      return (
+        <div className="my-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            {block.splitData?.leftBlocks && <ContentBlockList blocks={block.splitData.leftBlocks} compactLayout={compactLayout} />}
+          </div>
+          <div className="space-y-2">
+            {block.splitData?.rightBlocks && <ContentBlockList blocks={block.splitData.rightBlocks} compactLayout={compactLayout} />}
+          </div>
+        </div>
+      );
+    case 'simulation':
+      return (
+        <div className="my-4 p-3 rounded-lg border border-border bg-muted/20 text-xs font-mono text-muted-foreground">
+          <span className="font-semibold text-foreground">[{block.simulationData?.simulationType || 'simulation'}]</span> {block.simulationData?.title || 'Interactive Canvas'}
         </div>
       );
     default:

@@ -7,9 +7,11 @@ export interface ItemAnalysis {
   questionId: string;
   type: string;
   p: number; // Difficulty Index
+  d: number; // Discrimination Index
   totalAttempts: number;
   correctAttempts: number;
   status: 'too_easy' | 'too_hard' | 'ideal';
+  discriminationStatus: 'excellent' | 'good' | 'marginal' | 'poor';
 }
 
 export function useAnalyticsVM(testId: string | null) {
@@ -27,7 +29,7 @@ export function useAnalyticsVM(testId: string | null) {
       setError('');
 
       try {
-        // 1. Fetch the test to get raw questions (to know correct answers)
+        // Fetch the test to get raw questions (to know correct answers)
         const { data: testData, error: testErr } = await supabase
           .from('tests')
           .select('raw_markdown')
@@ -39,11 +41,11 @@ export function useAnalyticsVM(testId: string | null) {
         let questions: Question[] = [];
         try {
           questions = parseMarkdown(testData.raw_markdown);
-        } catch {
-          throw new Error('Gagal mem-parsing soal.');
+        } catch (e) {
+          throw new Error('Gagal mem-parsing soal: ' + (e instanceof Error ? e.message : String(e)), { cause: e });
         }
 
-        // 2. Fetch IRT data from Server-Side RPC
+        // Fetch IRT data from Server-Side RPC
         const { data: irtData, error: irtErr } = await supabase
           .rpc('calculate_irt', { p_test_id: testId });
 
@@ -55,33 +57,50 @@ export function useAnalyticsVM(testId: string | null) {
           return;
         }
 
-        // 3. Map results
+        // Map results
         interface IrtApiRow {
           question_id: string;
           p_score: number | string;
+          d_score?: number | string;
+          d_status?: 'excellent' | 'good' | 'marginal' | 'poor';
           total_count: number;
           correct_count: number;
         }
 
         const results: ItemAnalysis[] = (irtData as IrtApiRow[]).map((row) => {
           const q = questions.find(x => x.id.toString() === row.question_id);
-          const p = typeof row.p_score === 'number' ? row.p_score : parseFloat(row.p_score);
+          const p = typeof row.p_score === 'number' ? row.p_score : (parseFloat(String(row.p_score)) || 0);
           let status: 'too_easy' | 'too_hard' | 'ideal' = 'ideal';
           if (p < 0.3) status = 'too_hard';
           else if (p > 0.8) status = 'too_easy';
+
+          const d = typeof row.d_score === 'number'
+            ? row.d_score
+            : (row.d_score !== undefined ? (parseFloat(String(row.d_score)) || 0) : 0);
+
+          let discriminationStatus: 'excellent' | 'good' | 'marginal' | 'poor' = row.d_status || 'poor';
+          if (!row.d_status) {
+            if (d >= 0.4) discriminationStatus = 'excellent';
+            else if (d >= 0.3) discriminationStatus = 'good';
+            else if (d >= 0.2) discriminationStatus = 'marginal';
+            else discriminationStatus = 'poor';
+          }
 
           return {
             questionId: row.question_id,
             type: q ? q.type : 'MCQ',
             p,
+            d,
             totalAttempts: row.total_count,
             correctAttempts: row.correct_count,
-            status
+            status,
+            discriminationStatus
           };
         });
 
         setAnalysis(results);
       } catch (err: unknown) {
+        console.error('[useAnalyticsVM] Analytics computation error:', err);
         setError(err instanceof Error ? err.message : 'Terjadi kesalahan analitik.');
       } finally {
         setLoading(false);

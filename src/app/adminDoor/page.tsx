@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { loginAdminAction, checkAdminAuthAction } from '@/app/actions';
+import { useIsClient } from '@/hooks/useIsClient';
 
 const AdminDashboard = dynamic(
   () => import('@/components/admin/AdminDashboard').then((mod) => mod.AdminDashboard),
@@ -23,14 +24,16 @@ export default function AdminDoorPage() {
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useIsClient();
 
   useEffect(() => {
-    setIsMounted(true);
-    // Check session on mount
+    let ignore = false;
     checkAdminAuthAction().then((isAuth) => {
-      if (isAuth) setIsAuthenticated(true);
+      if (!ignore && isAuth) setIsAuthenticated(true);
     });
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const handleLogin = async (e: FormEvent) => {
@@ -40,8 +43,7 @@ export default function AdminDoorPage() {
     if (success) {
       setError(false);
       setIsAuthenticated(true);
-      // Optional: keep it in storage if you want it to persist for other client stuff,
-      // but cookies handle the main auth. We can store it temporarily for Supabase inserts later.
+      // Persist password temporarily for client-side Supabase writes
       localStorage.setItem('temp_admin_pass', password);
     } else {
       setError(true);

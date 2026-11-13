@@ -8,7 +8,7 @@ export interface MathToken {
  * with strict KaTeX whitespace guard, currency symbol immunity, and escaped dollar handling.
  */
 export function scanMathDelimiters(text: string): MathToken[] {
-  if (!text) return [];
+  if (!text || !text.includes('$')) return [{ type: 'text', content: text }];
 
   const tokens: MathToken[] = [];
   const len = text.length;

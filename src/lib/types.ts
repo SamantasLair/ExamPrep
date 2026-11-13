@@ -1,17 +1,42 @@
-/* ── Smart-Parser Types ── */
+// Smart-parser types
 
 export type ChartType = 'BAR' | 'LINE' | 'PIE';
 
+export interface SplitBlockPayload {
+  leftBlocks: ContentBlock[];
+  rightBlocks: ContentBlock[];
+  ratio?: '50:50' | '60:40' | '40:60' | '70:30';
+}
+
+export interface SimulationBlockPayload {
+  simulationType: 'anime' | 'phet' | 'geogebra' | 'desmos' | 'interactive' | 'custom' | 'math-motion';
+  title?: string;
+  config?: Record<string, unknown>;
+  ariaDescription?: string;
+}
+
+export interface CoursePageStep {
+  pageIndex: number;
+  pageTitle?: string;
+  rawMarkdown: string;
+  blocks: ContentBlock[];
+  estimatedMinutes: number;
+}
+
 export interface ContentBlock {
-  type: 'text' | 'math-inline' | 'math-block' | 'chart' | 'image' | 'code-block' | 'diagram' | 'callout';
+  type: 'text' | 'math-inline' | 'math-block' | 'chart' | 'image' | 'code-block' | 'diagram' | 'callout' | 'split' | 'simulation';
   content: string;
   language?: string;
+  altText?: string;
   chartType?: ChartType;
   chartData?: { labels: string[]; datasets: { label?: string; data: number[] }[] };
   diagramType?: 'functionPlot' | 'geometry' | '3d';
   diagramConfig?: Record<string, unknown>;
-  calloutType?: 'NOTE' | 'TIP' | 'WARNING' | 'IMPORTANT';
+  calloutType?: 'NOTE' | 'TIP' | 'WARNING' | 'IMPORTANT' | 'CAUTION';
   calloutTitle?: string;
+  calloutBlocks?: ContentBlock[];
+  splitData?: SplitBlockPayload;
+  simulationData?: SimulationBlockPayload;
 }
 
 export interface Option {
@@ -38,7 +63,20 @@ export interface Question {
   tips?: Tip[];
 }
 
-/* ── Database Row Types ── */
+export interface ExamRunnerProps {
+  testTitle?: string;
+  questions: Question[];
+  durationMinutes: number;
+  examId: string;
+  studentId?: string;
+  onSubmit: (answers: Record<string, string>, score: number, tipsUsedData: Record<string, { theory: number; practice: number }>, violations: number, startedAt?: number) => void;
+  immediateFeedback?: boolean;
+  enableTipPenalty?: boolean;
+  penaltyTheoryConfig?: string;
+  penaltyPracticeConfig?: string;
+}
+
+// Database row types
 
 export interface TestRow {
   id: string;
@@ -82,13 +120,16 @@ export interface TestQuestionsRow {
 export interface AttemptRow {
   id: string;
   test_id: string;
-  user_id: string;
+  student_id: string | null;
+  user_id?: string;
   responses: Record<string, string>;
   tips_used?: Record<string, { theory: number; practice: number }>;
   score: number;
-  status: 'ongoing' | 'finished';
-  started_at: string;
+  status: 'ongoing' | 'finished' | 'in_progress';
+  started_at?: string;
   finished_at: string | null;
+  violation_count?: number;
+  offline_sync_at?: string;
 }
 
 export interface StudentRow {
@@ -99,9 +140,17 @@ export interface StudentRow {
   created_at: string;
 }
 
-/* ── Course System Types ── */
+// Course system types
 
 export type CourseLevel = 'SD' | 'SMP' | 'SMA' | 'UTBK' | 'OLIMPIADE' | 'UMUM';
+
+export interface CourseLearningSettings {
+  retryPolicy: 'best_attempt' | 'latest_attempt' | 'average';
+  gatingPolicy: 'strict_linear' | 'open' | 'advisory';
+  passingGrade: number; // default: 70
+  readDwellSeconds?: number; // default: 30
+  minScrollDepthPct?: number; // default: 80
+}
 
 export interface Course {
   id: string;
@@ -115,6 +164,7 @@ export interface Course {
   created_at: string;
   updated_at: string;
   categories?: CourseCategory[];
+  settings?: CourseLearningSettings;
 }
 
 export interface CourseCategory {
@@ -175,6 +225,30 @@ export interface CourseQuiz {
   order_index: number;
 }
 
+export type CourseDeltaType =
+  | 'MATERIAL_READ'
+  | 'MATERIAL_UNREAD'
+  | 'EXERCISE_ANSWER'
+  | 'EXERCISE_SUBMITTED'
+  | 'QUIZ_SUBMIT'
+  | 'material_read'
+  | 'material_unread'
+  | 'exercise_answer'
+  | 'exercise_submitted'
+  | 'quiz_submit';
+
+export interface CourseDeltaPayload {
+  userId?: string;
+  courseId?: string;
+  entityId?: string;
+  type?: CourseDeltaType;
+  entityType?: CourseDeltaType;
+  score?: number;
+  payload?: unknown;
+  timestamp?: number;
+  [key: string]: unknown;
+}
+
 export interface UserCourseProgress {
   id: string;
   user_id: string;
@@ -184,5 +258,19 @@ export interface UserCourseProgress {
   quiz_scores: Record<string, number>;
   overall_progress: number;
   updated_at: string;
+}
+
+export interface CourseEnrollment {
+  id: string;
+  user_id: string; // ID Siswa, misal 'SMA-001'
+  course_id: string; // UUID Kursus
+  status: 'active' | 'completed' | 'suspended';
+  policy: 'mandatory' | 'elective';
+  assigned_at: string;
+  due_date?: string | null;
+  completed_at?: string | null;
+  progress_pct?: number;
+  course?: Course;
+  student?: StudentRow;
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBankSoalVM } from '@/viewmodels/useBankSoalVM';
+import { useIsClient } from '@/hooks/useIsClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +28,8 @@ export function BankSoalPickerModal({ onClose, onAddSelected }: BankSoalPickerMo
     filterLabels, setFilterLabels,
     selectedIds, toggleSelection, selectAllVisible,
   } = useBankSoalVM();
+
+  const mounted = useIsClient();
 
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [randomCount, setRandomCount] = useState<string>('10');
@@ -88,6 +91,8 @@ export function BankSoalPickerModal({ onClose, onAddSelected }: BankSoalPickerMo
     const selectedRows = questionsList.filter(q => selectedIds.includes(q.id));
     onAddSelected(selectedRows);
   };
+
+  if (!mounted) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-[100] bg-background/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
@@ -267,7 +272,7 @@ export function BankSoalPickerModal({ onClose, onAddSelected }: BankSoalPickerMo
                   )}
                 </div>
               </div>
-              <LabelSelector selectedLabels={filterLabels as any} onChange={setFilterLabels as any} />
+              <LabelSelector selectedLabels={filterLabels} onChange={setFilterLabels} />
             </div>
             <div className="p-4 border-t bg-muted/10 flex justify-end">
               <Button onClick={() => setFilterModalOpen(false)} className="font-bold px-8">Terapkan Filter</Button>

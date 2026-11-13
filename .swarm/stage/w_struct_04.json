@@ -1,0 +1,1435 @@
+{
+  "folders": [
+    {
+      "path": "app",
+      "name": "app",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components",
+      "name": "components",
+      "convention": "lowercase"
+    },
+    {
+      "path": "data",
+      "name": "data",
+      "convention": "lowercase"
+    },
+    {
+      "path": "hooks",
+      "name": "hooks",
+      "convention": "lowercase"
+    },
+    {
+      "path": "lib",
+      "name": "lib",
+      "convention": "lowercase"
+    },
+    {
+      "path": "viewmodels",
+      "name": "viewmodels",
+      "convention": "lowercase"
+    },
+    {
+      "path": "__tests__",
+      "name": "__tests__",
+      "convention": "snake_case"
+    },
+    {
+      "path": "app\\adminDoor",
+      "name": "adminDoor",
+      "convention": "camelCase"
+    },
+    {
+      "path": "app\\course",
+      "name": "course",
+      "convention": "lowercase"
+    },
+    {
+      "path": "app\\exam",
+      "name": "exam",
+      "convention": "lowercase"
+    },
+    {
+      "path": "app\\student",
+      "name": "student",
+      "convention": "lowercase"
+    },
+    {
+      "path": "app\\course\\[id]",
+      "name": "[id]",
+      "convention": "lowercase"
+    },
+    {
+      "path": "app\\course\\[id]\\learn",
+      "name": "learn",
+      "convention": "lowercase"
+    },
+    {
+      "path": "app\\course\\[id]\\learn\\[subChapterId]",
+      "name": "[subChapterId]",
+      "convention": "other"
+    },
+    {
+      "path": "app\\exam\\[id]",
+      "name": "[id]",
+      "convention": "lowercase"
+    },
+    {
+      "path": "app\\exam\\[id]\\review",
+      "name": "review",
+      "convention": "lowercase"
+    },
+    {
+      "path": "app\\student\\[id]",
+      "name": "[id]",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\admin",
+      "name": "admin",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\auth",
+      "name": "auth",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\course",
+      "name": "course",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\exam",
+      "name": "exam",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\student",
+      "name": "student",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\ui",
+      "name": "ui",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\admin\\bankSoal",
+      "name": "bankSoal",
+      "convention": "camelCase"
+    },
+    {
+      "path": "components\\admin\\course",
+      "name": "course",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\admin\\editor",
+      "name": "editor",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\admin\\modals",
+      "name": "modals",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\admin\\course\\modals",
+      "name": "modals",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\course\\hooks",
+      "name": "hooks",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\course\\interactive",
+      "name": "interactive",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\course\\learn",
+      "name": "learn",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\course\\openbook",
+      "name": "openbook",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\course\\parts",
+      "name": "parts",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\course\\quiz",
+      "name": "quiz",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\course\\syllabus",
+      "name": "syllabus",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\course\\theory",
+      "name": "theory",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\exam\\parts",
+      "name": "parts",
+      "convention": "lowercase"
+    },
+    {
+      "path": "components\\exam\\review",
+      "name": "review",
+      "convention": "lowercase"
+    },
+    {
+      "path": "viewmodels\\admin",
+      "name": "admin",
+      "convention": "lowercase"
+    }
+  ],
+  "files": [
+    {
+      "path": "app\\actions.ts",
+      "name": "actions.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "app\\favicon.ico",
+      "name": "favicon.ico",
+      "convention": "lowercase",
+      "extension": ".ico"
+    },
+    {
+      "path": "app\\globals.css",
+      "name": "globals.css",
+      "convention": "lowercase",
+      "extension": ".css"
+    },
+    {
+      "path": "app\\layout.tsx",
+      "name": "layout.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "app\\page.tsx",
+      "name": "page.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "app\\adminDoor\\page.tsx",
+      "name": "page.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "app\\course\\page.tsx",
+      "name": "page.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "app\\course\\[id]\\page.tsx",
+      "name": "page.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "app\\course\\[id]\\learn\\[subChapterId]\\page.tsx",
+      "name": "page.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "app\\exam\\[id]\\page.tsx",
+      "name": "page.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "app\\exam\\[id]\\review\\page.tsx",
+      "name": "page.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "app\\student\\[id]\\page.tsx",
+      "name": "page.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\AdminDashboard.tsx",
+      "name": "AdminDashboard.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\AdminDashboardHeader.tsx",
+      "name": "AdminDashboardHeader.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\AdminDashboardSidebar.tsx",
+      "name": "AdminDashboardSidebar.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\AdminEditorTabContainer.tsx",
+      "name": "AdminEditorTabContainer.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\AdminPrintContainer.tsx",
+      "name": "AdminPrintContainer.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\AdminPromptTabContainer.tsx",
+      "name": "AdminPromptTabContainer.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\AnalyticsTab.tsx",
+      "name": "AnalyticsTab.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\AttemptsTab.tsx",
+      "name": "AttemptsTab.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\BankSoalPickerModal.tsx",
+      "name": "BankSoalPickerModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\BankSoalTab.tsx",
+      "name": "BankSoalTab.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\CoursesTab.tsx",
+      "name": "CoursesTab.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\DangerZoneTab.tsx",
+      "name": "DangerZoneTab.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\EditorTab.tsx",
+      "name": "EditorTab.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\PrintModal.tsx",
+      "name": "PrintModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\PromptTab.tsx",
+      "name": "PromptTab.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\StudentRosterCard.tsx",
+      "name": "StudentRosterCard.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\StudentsTab.tsx",
+      "name": "StudentsTab.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\TestsTab.tsx",
+      "name": "TestsTab.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\bankSoal\\BankSoalInspector.tsx",
+      "name": "BankSoalInspector.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\bankSoal\\BankSoalModals.tsx",
+      "name": "BankSoalModals.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\bankSoal\\BankSoalQuestionCard.tsx",
+      "name": "BankSoalQuestionCard.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\bankSoal\\BankSoalQuestionModal.tsx",
+      "name": "BankSoalQuestionModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\bankSoal\\BankSoalToolbar.tsx",
+      "name": "BankSoalToolbar.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\bankSoal\\bankSoalUtils.ts",
+      "name": "bankSoalUtils.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\admin\\course\\CourseActiveUnitStage.tsx",
+      "name": "CourseActiveUnitStage.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\CourseAssignmentModal.tsx",
+      "name": "CourseAssignmentModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\CourseNodeEditor.tsx",
+      "name": "CourseNodeEditor.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\CurriculumTree.tsx",
+      "name": "CurriculumTree.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\CurriculumTreeNode.tsx",
+      "name": "CurriculumTreeNode.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\HierarchyNodeEditor.tsx",
+      "name": "HierarchyNodeEditor.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\UnitNodeEditor.tsx",
+      "name": "UnitNodeEditor.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\useCourseHierarchyModals.ts",
+      "name": "useCourseHierarchyModals.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\admin\\course\\modals\\CourseCategoryModal.tsx",
+      "name": "CourseCategoryModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\modals\\CourseChapterModal.tsx",
+      "name": "CourseChapterModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\modals\\CourseDeleteConfirmModal.tsx",
+      "name": "CourseDeleteConfirmModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\modals\\CourseExerciseModal.tsx",
+      "name": "CourseExerciseModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\modals\\CourseMaterialModal.tsx",
+      "name": "CourseMaterialModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\modals\\CourseQuizModal.tsx",
+      "name": "CourseQuizModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\modals\\CourseSubChapterModal.tsx",
+      "name": "CourseSubChapterModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\course\\modals\\index.ts",
+      "name": "index.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\admin\\editor\\EditorPreviewPanel.tsx",
+      "name": "EditorPreviewPanel.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\editor\\EditorSettingsPanel.tsx",
+      "name": "EditorSettingsPanel.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\editor\\EditorToolbar.tsx",
+      "name": "EditorToolbar.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\modals\\DiagramBuilderModal.tsx",
+      "name": "DiagramBuilderModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\admin\\modals\\ImageInsertModal.tsx",
+      "name": "ImageInsertModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\auth\\StudentLogin.tsx",
+      "name": "StudentLogin.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\ActivePracticeCanvas.tsx",
+      "name": "ActivePracticeCanvas.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\CourseCatalog.tsx",
+      "name": "CourseCatalog.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\CourseCommandBar.tsx",
+      "name": "CourseCommandBar.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\CourseSyllabus.tsx",
+      "name": "CourseSyllabus.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\CurriculumTreeSidebar.tsx",
+      "name": "CurriculumTreeSidebar.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\OpenBookStudio.tsx",
+      "name": "OpenBookStudio.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\QuizAssessment.tsx",
+      "name": "QuizAssessment.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\ResizableSplitter.tsx",
+      "name": "ResizableSplitter.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\TheoryCanvas.tsx",
+      "name": "TheoryCanvas.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\hooks\\quizSessionUtils.ts",
+      "name": "quizSessionUtils.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\hooks\\useQuizSession.ts",
+      "name": "useQuizSession.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\interactive\\AnimeSimulationEngine.tsx",
+      "name": "AnimeSimulationEngine.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\interactive\\mathMotionDrawer.ts",
+      "name": "mathMotionDrawer.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\interactive\\simulationDrawers.ts",
+      "name": "simulationDrawers.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\learn\\CurriculumSubUnitList.tsx",
+      "name": "CurriculumSubUnitList.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\learn\\LearnCommandBarControls.tsx",
+      "name": "LearnCommandBarControls.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\learn\\LearnFocusWorkspace.tsx",
+      "name": "LearnFocusWorkspace.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\learn\\LearnGuards.tsx",
+      "name": "LearnGuards.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\learn\\LearnSidebarDrawer.tsx",
+      "name": "LearnSidebarDrawer.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\learn\\LearnSplitWorkspace.tsx",
+      "name": "LearnSplitWorkspace.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\learn\\LearnUnitPills.tsx",
+      "name": "LearnUnitPills.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\learn\\LearnWorkspaceRouter.tsx",
+      "name": "LearnWorkspaceRouter.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\learn\\SubChapterFallbackBank.ts",
+      "name": "SubChapterFallbackBank.ts",
+      "convention": "PascalCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\learn\\SubChapterFallbackGenerator.ts",
+      "name": "SubChapterFallbackGenerator.ts",
+      "convention": "PascalCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\learn\\useSubChapterGating.ts",
+      "name": "useSubChapterGating.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\learn\\useSubChapterNavigation.ts",
+      "name": "useSubChapterNavigation.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\learn\\useSubChapterProgress.ts",
+      "name": "useSubChapterProgress.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\learn\\useSubChapterStudioState.ts",
+      "name": "useSubChapterStudioState.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\openbook\\ExerciseResultCard.tsx",
+      "name": "ExerciseResultCard.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\openbook\\index.ts",
+      "name": "index.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\openbook\\OpenBookGuideDrawer.tsx",
+      "name": "OpenBookGuideDrawer.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\openbook\\OpenBookHeader.tsx",
+      "name": "OpenBookHeader.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\openbook\\OpenBookNavigation.tsx",
+      "name": "OpenBookNavigation.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\openbook\\OpenBookResetDialog.tsx",
+      "name": "OpenBookResetDialog.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\openbook\\types.ts",
+      "name": "types.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\openbook\\useOpenBookSession.ts",
+      "name": "useOpenBookSession.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\parts\\CurriculumSubChapterItem.tsx",
+      "name": "CurriculumSubChapterItem.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\parts\\CurriculumSubUnitList.tsx",
+      "name": "CurriculumSubUnitList.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\parts\\curriculumTreeUtils.ts",
+      "name": "curriculumTreeUtils.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\parts\\ExerciseResultCard.tsx",
+      "name": "ExerciseResultCard.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\quiz\\index.ts",
+      "name": "index.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\quiz\\QuizConfirmDialog.tsx",
+      "name": "QuizConfirmDialog.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\quiz\\QuizHeader.tsx",
+      "name": "QuizHeader.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\quiz\\QuizNavigationControls.tsx",
+      "name": "QuizNavigationControls.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\quiz\\QuizQuestionMatrixHUD.tsx",
+      "name": "QuizQuestionMatrixHUD.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\quiz\\QuizQuestionView.tsx",
+      "name": "QuizQuestionView.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\quiz\\QuizResultModal.tsx",
+      "name": "QuizResultModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\quiz\\types.ts",
+      "name": "types.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\syllabus\\index.ts",
+      "name": "index.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\syllabus\\SyllabusCelebrationCard.tsx",
+      "name": "SyllabusCelebrationCard.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\syllabus\\SyllabusChapterItem.tsx",
+      "name": "SyllabusChapterItem.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\syllabus\\SyllabusHeroBanner.tsx",
+      "name": "SyllabusHeroBanner.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\syllabus\\SyllabusMetricsBar.tsx",
+      "name": "SyllabusMetricsBar.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\syllabus\\SyllabusSubChapterRow.tsx",
+      "name": "SyllabusSubChapterRow.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\syllabus\\types.ts",
+      "name": "types.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\syllabus\\useSyllabusMetrics.ts",
+      "name": "useSyllabusMetrics.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\theory\\index.ts",
+      "name": "index.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\theory\\TheoryActionBar.tsx",
+      "name": "TheoryActionBar.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\theory\\TheoryCalloutBlock.tsx",
+      "name": "TheoryCalloutBlock.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\theory\\TheoryCodeSnippetBlock.tsx",
+      "name": "TheoryCodeSnippetBlock.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\theory\\TheoryHeader.tsx",
+      "name": "TheoryHeader.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\theory\\TheoryInlineFormatter.tsx",
+      "name": "TheoryInlineFormatter.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\theory\\TheoryMarkdownRenderer.tsx",
+      "name": "TheoryMarkdownRenderer.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\theory\\TheoryPillStepper.tsx",
+      "name": "TheoryPillStepper.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\theory\\TheorySimulationBlock.tsx",
+      "name": "TheorySimulationBlock.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\theory\\TheorySplitBlock.tsx",
+      "name": "TheorySplitBlock.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\course\\theory\\types.ts",
+      "name": "types.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\theory\\useSteppedTheoryTracker.ts",
+      "name": "useSteppedTheoryTracker.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\course\\theory\\useTheoryReadingTracker.ts",
+      "name": "useTheoryReadingTracker.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\exam\\ChartRenderer.tsx",
+      "name": "ChartRenderer.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\ContentBlockRenderer.tsx",
+      "name": "ContentBlockRenderer.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\DiagramRenderer.tsx",
+      "name": "DiagramRenderer.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\ExamRunner.tsx",
+      "name": "ExamRunner.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\LabelSelector.tsx",
+      "name": "LabelSelector.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\MathRenderer.tsx",
+      "name": "MathRenderer.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\QuestionRenderer.tsx",
+      "name": "QuestionRenderer.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\StimulusRenderer.tsx",
+      "name": "StimulusRenderer.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\parts\\ExamBottomBar.tsx",
+      "name": "ExamBottomBar.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\parts\\ExamCommandBar.tsx",
+      "name": "ExamCommandBar.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\parts\\ExamCommandPaletteDialog.tsx",
+      "name": "ExamCommandPaletteDialog.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\parts\\ExamHelpDialog.tsx",
+      "name": "ExamHelpDialog.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\parts\\ExamPaletteModal.tsx",
+      "name": "ExamPaletteModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\parts\\ExamScratchpadModal.tsx",
+      "name": "ExamScratchpadModal.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\parts\\ExamSubmitDialog.tsx",
+      "name": "ExamSubmitDialog.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\parts\\useExamShortcuts.ts",
+      "name": "useExamShortcuts.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\exam\\review\\ReviewBottomToolbar.tsx",
+      "name": "ReviewBottomToolbar.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\review\\ReviewCommandBar.tsx",
+      "name": "ReviewCommandBar.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\review\\ReviewMatrixDialog.tsx",
+      "name": "ReviewMatrixDialog.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\review\\ReviewStimulusPane.tsx",
+      "name": "ReviewStimulusPane.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\exam\\review\\useReviewKeyboardShortcuts.ts",
+      "name": "useReviewKeyboardShortcuts.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\exam\\review\\useReviewTopicClusters.ts",
+      "name": "useReviewTopicClusters.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "components\\student\\CourseBento.tsx",
+      "name": "CourseBento.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\student\\StudentTrendChart.tsx",
+      "name": "StudentTrendChart.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\AnimeBox.tsx",
+      "name": "AnimeBox.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\badge.tsx",
+      "name": "badge.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\button.tsx",
+      "name": "button.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\card.tsx",
+      "name": "card.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\dialog.tsx",
+      "name": "dialog.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\input.tsx",
+      "name": "input.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\label.tsx",
+      "name": "label.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\MockModeBanner.tsx",
+      "name": "MockModeBanner.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\progress.tsx",
+      "name": "progress.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\radio-group.tsx",
+      "name": "radio-group.tsx",
+      "convention": "kebab-case",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\scroll-area.tsx",
+      "name": "scroll-area.tsx",
+      "convention": "kebab-case",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\separator.tsx",
+      "name": "separator.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\tabs.tsx",
+      "name": "tabs.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\textarea.tsx",
+      "name": "textarea.tsx",
+      "convention": "lowercase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "components\\ui\\WelcomeAnimation.tsx",
+      "name": "WelcomeAnimation.tsx",
+      "convention": "PascalCase",
+      "extension": ".tsx"
+    },
+    {
+      "path": "data\\mockData.ts",
+      "name": "mockData.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "hooks\\useDebounce.ts",
+      "name": "useDebounce.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\batchSyncManager.ts",
+      "name": "batchSyncManager.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\cleanSlate.ts",
+      "name": "cleanSlate.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\courseParser.ts",
+      "name": "courseParser.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\coursesMockData.ts",
+      "name": "coursesMockData.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\db.ts",
+      "name": "db.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\leanDslParser.ts",
+      "name": "leanDslParser.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\mathLexer.ts",
+      "name": "mathLexer.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\mathMotionParser.ts",
+      "name": "mathMotionParser.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\mockData.ts",
+      "name": "mockData.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\mockSupabase.ts",
+      "name": "mockSupabase.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\parser.ts",
+      "name": "parser.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\psychometrics.ts",
+      "name": "psychometrics.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\questionResolver.ts",
+      "name": "questionResolver.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\questionSerializer.ts",
+      "name": "questionSerializer.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\randomizer.ts",
+      "name": "randomizer.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\scoring.ts",
+      "name": "scoring.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\supabase.ts",
+      "name": "supabase.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\types.ts",
+      "name": "types.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\utils.ts",
+      "name": "utils.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "lib\\viewTransitions.ts",
+      "name": "viewTransitions.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\useAdminDashboardVM.ts",
+      "name": "useAdminDashboardVM.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\useAnalyticsVM.ts",
+      "name": "useAnalyticsVM.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\useBankSoalVM.ts",
+      "name": "useBankSoalVM.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\useExamPageVM.ts",
+      "name": "useExamPageVM.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\useExamReviewVM.ts",
+      "name": "useExamReviewVM.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\useExamRunnerVM.ts",
+      "name": "useExamRunnerVM.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\useFocusTrackerVM.ts",
+      "name": "useFocusTrackerVM.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\useStudentDashboardVM.ts",
+      "name": "useStudentDashboardVM.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\useStudentPortalVM.ts",
+      "name": "useStudentPortalVM.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\admin\\index.ts",
+      "name": "index.ts",
+      "convention": "lowercase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\admin\\useAdminAttempts.ts",
+      "name": "useAdminAttempts.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\admin\\useAdminCourses.ts",
+      "name": "useAdminCourses.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\admin\\useAdminEditor.ts",
+      "name": "useAdminEditor.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\admin\\useAdminPrint.ts",
+      "name": "useAdminPrint.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\admin\\useAdminPrompt.ts",
+      "name": "useAdminPrompt.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\admin\\useAdminStudents.ts",
+      "name": "useAdminStudents.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    },
+    {
+      "path": "viewmodels\\admin\\useAdminTests.ts",
+      "name": "useAdminTests.ts",
+      "convention": "camelCase",
+      "extension": ".ts"
+    }
+  ],
+  "summary": {
+    "total_folders": 39,
+    "total_files": 205
+  }
+}

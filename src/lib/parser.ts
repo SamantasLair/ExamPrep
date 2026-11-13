@@ -19,7 +19,7 @@ const ChartConfigSchema = z.record(z.string(), z.unknown());
  * - `![alt](url)`                      — images
  */
 
-const QUESTION_HEADER_RE = /^#\s*Q(\d+)\s*\((PILGAN|ESSAY)\)\s*$/i;
+const QUESTION_HEADER_RE = /^#\s*Q(\d+)\s*\((PILGAN|MCQ|ESSAY|MULTI|MATCHING|FILL_BLANK)\)\s*$/i;
 const OPTION_RE = /^\[\[([A-E])\]\]\s*(.*)/;
 const ANSWER_RE = /^(?:Jawaban:\s*)?ANSWER:\s*(.+)$/i;
 const DISCUSSION_RE = /^(?:Pembahasan:\s*)?DISCUSSION:\s*([\s\S]*)$/i;
@@ -30,18 +30,18 @@ const STIMULUS_START_RE = /^(?:#\s*)?STIMULUS(?::\s*(.+))?$/i;
 const STIMULUS_END_RE = /^(?:#\s*)?(?:END_STIMULUS|ENDSTIMULUS)$/i;
 const CLEAR_STIMULUS_RE = /^(?:#\s*)?CLEAR_STIMULUS$/i;
 
-/* ── Inline content parsers ── */
+// Inline content parsers
 
 const CHART_START_RE = /\[CHART:(BAR|LINE|PIE)\]/gi;
 const DIAGRAM_START_RE = /\[DIAGRAM(?::([a-zA-Z0-9_-]+))?\]/gi;
-const CODE_BLOCK_RE = /```(\w*)\s*([\s\S]*?)```/g;
+const CODE_BLOCK_RE = /```([a-zA-Z0-9_-]*)\s*([\s\S]*?)```/g;
 
 export function parseInlineContent(raw: string): ContentBlock[] {
   if (!raw.trim()) return [];
   const blocks: ContentBlock[] = [];
   let remaining = raw;
 
-  // 0. Extract diagram blocks [DIAGRAM] / [DIAGRAM:type] ... [/DIAGRAM]
+  // Diagram blocks [DIAGRAM] / [DIAGRAM:type] ... [/DIAGRAM]
   let match;
   let newRemaining = '';
   let lastIndex = 0;
@@ -129,7 +129,7 @@ export function parseInlineContent(raw: string): ContentBlock[] {
   newRemaining += remaining.slice(lastIndex);
   remaining = newRemaining;
 
-  // 1. Extract chart blocks [CHART:BAR|LINE|PIE] ... [/CHART]
+  // Chart blocks [CHART:BAR|LINE|PIE] ... [/CHART]
   newRemaining = '';
   lastIndex = 0;
 
@@ -236,19 +236,32 @@ export function parseInlineContent(raw: string): ContentBlock[] {
   newRemaining += remaining.slice(lastIndex);
   remaining = newRemaining;
 
-  // 2. Extract code blocks ```...``` (protects code contents from math parsing)
+  // Code blocks ```...``` (protects code contents from math parsing)
   remaining = remaining.replace(CODE_BLOCK_RE, (_match, lang: string, code: string) => {
+    const l = (lang || '').trim().toLowerCase();
+    if (l === 'math-motion' || l === 'math-anime') {
+      blocks.push({
+        type: 'simulation',
+        content: code.trim(),
+        simulationData: {
+          simulationType: 'math-motion',
+          title: 'Simulasi Matematika Dinamis',
+          config: { dsl: code.trim() },
+        },
+      });
+      return '\u0000SIMULATION\u0000';
+    }
     blocks.push({ type: 'code-block', content: code.trim(), language: lang.trim() });
     return '\u0000CODE\u0000';
   });
 
-  // 3. Process remaining text segments with scanMathDelimiters & images
+  // Remaining text segments with scanMathDelimiters & images
   const segments = remaining.split('\u0000');
   const finalBlocks: ContentBlock[] = [];
   let blockIdx = 0;
 
   for (const seg of segments) {
-    if (seg === 'CHART' || seg === 'CODE' || seg === 'DIAGRAM') {
+    if (seg === 'CHART' || seg === 'CODE' || seg === 'DIAGRAM' || seg === 'SIMULATION') {
       finalBlocks.push(blocks[blockIdx++]);
       continue;
     }
@@ -280,7 +293,8 @@ function parseTextSegment(text: string): ContentBlock[] {
           const preceding = token.content.slice(lastIndex, match.index);
           if (preceding) result.push({ type: 'text', content: preceding });
         }
-        result.push({ type: 'image', content: match[2] });
+        const altText = match[1]?.trim() || undefined;
+        result.push({ type: 'image', content: match[2], ...(altText ? { altText } : {}) });
         lastIndex = match.index + match[0].length;
       }
 
@@ -294,7 +308,7 @@ function parseTextSegment(text: string): ContentBlock[] {
   return result;
 }
 
-/* ── Main parser ── */
+// Main parser
 
 export function parseMarkdown(markdown: string): Question[] {
   if (!markdown || !markdown.trim()) return [];
@@ -307,7 +321,7 @@ export function parseMarkdown(markdown: string): Question[] {
 
   let current: {
     id: number;
-    type: 'MCQ' | 'ESSAY';
+    type: 'MCQ' | 'ESSAY' | 'MULTI' | 'MATCHING' | 'FILL_BLANK';
     bodyLines: string[];
     options: { key: string; textLines: string[] }[];
     answerRaw: string;
@@ -360,7 +374,6 @@ export function parseMarkdown(markdown: string): Question[] {
   }
 
   for (const line of lines) {
-    // Check for stimulus block
     const stimulusStartMatch = line.match(STIMULUS_START_RE);
     if (stimulusStartMatch) {
       flushQuestion();
@@ -386,13 +399,20 @@ export function parseMarkdown(markdown: string): Question[] {
       continue;
     }
 
-    // Check for question header
     const headerMatch = line.match(QUESTION_HEADER_RE);
     if (headerMatch) {
       flushQuestion();
+      const rawType = headerMatch[2].toUpperCase();
+      let qType: 'MCQ' | 'ESSAY' | 'MULTI' | 'MATCHING' | 'FILL_BLANK' = 'MCQ';
+      if (rawType === 'PILGAN' || rawType === 'MCQ') qType = 'MCQ';
+      else if (rawType === 'ESSAY') qType = 'ESSAY';
+      else if (rawType === 'MULTI') qType = 'MULTI';
+      else if (rawType === 'MATCHING') qType = 'MATCHING';
+      else if (rawType === 'FILL_BLANK') qType = 'FILL_BLANK';
+
       current = {
         id: parseInt(headerMatch[1], 10),
-        type: headerMatch[2].toUpperCase() === 'PILGAN' ? 'MCQ' : 'ESSAY',
+        type: qType,
         bodyLines: [],
         options: [],
         answerRaw: '',
@@ -420,14 +440,13 @@ export function parseMarkdown(markdown: string): Question[] {
       inDiagramBlock = false;
     }
 
-    // Check for ANSWER line
     const answerMatch = !inChartBlock && !inDiagramBlock ? line.match(ANSWER_RE) : null;
     if (answerMatch) {
       current.answerRaw = answerMatch[1].trim();
       continue;
     }
 
-    // Check for DISCUSSION line (can be multi-line, collects until next header)
+    // Discussion can be multi-line, collects until next header
     const discussionMatch = !inChartBlock && !inDiagramBlock ? line.match(DISCUSSION_RE) : null;
     if (discussionMatch) {
       section = 'discussion';
@@ -476,7 +495,6 @@ export function parseMarkdown(markdown: string): Question[] {
       continue;
     }
 
-    // Check for option line [[A]]
     const optionMatch = line.match(OPTION_RE);
     if (optionMatch && current.type === 'MCQ') {
       section = 'options';
@@ -492,7 +510,6 @@ export function parseMarkdown(markdown: string): Question[] {
       }
     }
 
-    // Default: append to body
     current.bodyLines.push(line);
   }
 
@@ -518,8 +535,10 @@ export function getPenaltyForTip(configStr: string, tipIndex: number): number {
   const numbers = numParts.map(s => parseFloat(s)).filter(n => !isNaN(n));
   if (numbers.length === 0) return 0;
 
+  const clamp = (val: number) => Math.min(100, Math.max(0, val));
+
   if (tipIndex <= numbers.length) {
-    return numbers[tipIndex - 1];
+    return clamp(numbers[tipIndex - 1]);
   }
 
   if (!hasEllipsis) {
@@ -528,13 +547,13 @@ export function getPenaltyForTip(configStr: string, tipIndex: number): number {
 
   // Extrapolate
   if (numbers.length === 1) {
-    return numbers[0]; // Constant if only 1 number
+    return clamp(numbers[0]); // Constant if only 1 number
   }
 
   const lastNum = numbers[numbers.length - 1];
   const prevNum = numbers[numbers.length - 2];
-  const diff = lastNum - prevNum;
+  const diff = Math.max(0, lastNum - prevNum);
 
   const extraSteps = tipIndex - numbers.length;
-  return lastNum + (diff * extraSteps);
+  return clamp(lastNum + (diff * extraSteps));
 }

@@ -92,7 +92,6 @@ export const QuestionRenderer = memo(function QuestionRenderer({
 
   const innerContent = (
     <div className="space-y-5">
-      {/* Header - Hidden in Print Mode or when hideHeader is set */}
       {!printMode && !hideHeader && (
         <div className="flex items-center justify-between gap-3 pb-3 border-b border-border/60">
           <div className="flex items-center gap-2">
@@ -136,7 +135,6 @@ export const QuestionRenderer = memo(function QuestionRenderer({
         </div>
       )}
 
-      {/* Question Body with Clean Natural Typography (max-w-[75ch] line-length guard) */}
       <div className={cn(
         "font-normal leading-relaxed text-foreground/95 tracking-normal max-w-[75ch]",
         printMode ? "text-[1em]" : textSize === 'large' ? 'text-lg' : textSize === 'medium' ? 'text-base' : 'text-[15px]'
@@ -144,7 +142,6 @@ export const QuestionRenderer = memo(function QuestionRenderer({
         <ContentBlockList blocks={question.body} compactLayout={compactLayout} />
       </div>
 
-      {/* MCQ Options with Clean Modern Natural Rows */}
       {question.type === 'MCQ' && question.options && (
         <div className="space-y-2.5 pt-1 max-w-[75ch]">
           {!printMode ? (
@@ -159,7 +156,7 @@ export const QuestionRenderer = memo(function QuestionRenderer({
                     onClick={() => !disabled && onAnswer?.(question.id, opt.key)}
                     className={cn(
                       "group relative flex items-start gap-3.5 p-3.5 sm:p-4 rounded-xl border transition-all duration-150 cursor-pointer select-none text-sm",
-                      "hover:border-zinc-400 dark:hover:border-zinc-600 hover:bg-muted/30",
+                      "hover:border-primary/50 hover:bg-muted/30",
                       isThisSelected && !showCorrectAnswer && "border-primary bg-primary/[0.04] ring-1 ring-primary/25 shadow-2xs",
                       isThisCorrect && "border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/25 shadow-2xs",
                       isThisWrongPick && "border-rose-500 bg-rose-500/10 ring-1 ring-rose-500/25 shadow-2xs",
@@ -168,7 +165,6 @@ export const QuestionRenderer = memo(function QuestionRenderer({
                       disabled && "cursor-default opacity-85 hover:border-border/70 hover:bg-card"
                     )}
                   >
-                    {/* Clean Keycap Badge */}
                     <div className={cn(
                       "w-7 h-7 rounded-lg text-xs font-semibold flex items-center justify-center shrink-0 border transition-all mt-0.5",
                       isThisSelected
@@ -177,17 +173,15 @@ export const QuestionRenderer = memo(function QuestionRenderer({
                           ? "bg-emerald-600 text-white border-emerald-600 shadow-2xs"
                           : isThisWrongPick
                             ? "bg-rose-600 text-white border-rose-600 shadow-2xs"
-                            : "bg-muted/60 text-muted-foreground border-border/80 group-hover:border-zinc-400 group-hover:text-foreground"
+                            : "bg-muted/60 text-muted-foreground border-border/80 group-hover:border-primary/50 group-hover:text-foreground"
                     )}>
                       {opt.key}
                     </div>
 
-                    {/* Option Text Content */}
                     <div className="flex-1 text-sm font-normal leading-relaxed text-foreground/90 pt-0.5">
                       <ContentBlockList blocks={opt.body} compactLayout={compactLayout} />
                     </div>
 
-                    {/* Selection status */}
                     <div className="shrink-0 flex items-center justify-center pt-0.5">
                       {isThisSelected && !showCorrectAnswer && (
                         <div className="w-4 h-4 rounded-full bg-primary/15 flex items-center justify-center">
@@ -206,7 +200,6 @@ export const QuestionRenderer = memo(function QuestionRenderer({
               })}
             </div>
           ) : (
-            // PRINT MODE OPTIONS
             <div className="space-y-1.5 pl-4">
               {question.options.map((opt) => (
                 <div key={opt.key} className="flex items-start gap-2">
@@ -221,7 +214,6 @@ export const QuestionRenderer = memo(function QuestionRenderer({
         </div>
       )}
 
-      {/* Essay Input (Only show textarea if not printing) */}
       {question.type === 'ESSAY' && !printMode && (
         <div className="pt-2">
           <Textarea
@@ -238,10 +230,9 @@ export const QuestionRenderer = memo(function QuestionRenderer({
         </div>
       )}
       {question.type === 'ESSAY' && printMode && (
-        <div className="border border-dashed border-gray-400 min-h-[150px] mt-4 w-full" />
+        <div className="border border-dashed border-border min-h-[150px] mt-4 w-full" />
       )}
 
-      {/* Discussion */}
       {showDiscussion && question.discussion && question.discussion.length > 0 && (
         <div className={cn(
           "mt-4 p-4 sm:p-5 rounded-xl relative overflow-visible", 
@@ -261,7 +252,6 @@ export const QuestionRenderer = memo(function QuestionRenderer({
         </div>
       )}
 
-      {/* Tips Section */}
       {question.tips && question.tips.length > 0 && !printMode && (
         <div className="mt-4 space-y-2.5">
           {question.tips.map((tip, idx) => {
@@ -341,7 +331,7 @@ export const QuestionRenderer = memo(function QuestionRenderer({
       tabIndex={-1}
       className={cn(
         'transition-all duration-200 rounded-xl border bg-card shadow-xs [contain:layout_style_paint]',
-        flagged ? 'border-amber-500/50 ring-1 ring-amber-500/20' : 'border-border/70 hover:border-zinc-300 dark:hover:border-zinc-700',
+        flagged ? 'border-amber-500/50 ring-1 ring-amber-500/20' : 'border-border/70 hover:border-border',
         isCorrect && 'border-emerald-500/40 bg-emerald-500/[0.03]',
         isWrong && 'border-rose-500/40 bg-rose-500/[0.03]',
         isNeutral && answer !== undefined && 'border-muted-foreground/30 bg-muted/20',
@@ -352,5 +342,45 @@ export const QuestionRenderer = memo(function QuestionRenderer({
       </CardContent>
     </Card>
   );
-});
+}, areQuestionRendererPropsEqual);
+
+function areQuestionRendererPropsEqual(
+  prev: QuestionRendererProps,
+  next: QuestionRendererProps
+): boolean {
+  if (prev.question.id !== next.question.id) return false;
+  if (prev.answer !== next.answer) return false;
+  if (prev.flagged !== next.flagged) return false;
+  if (prev.showCorrectAnswer !== next.showCorrectAnswer) return false;
+  if (prev.showDiscussion !== next.showDiscussion) return false;
+  if (prev.showOnlyDiscussion !== next.showOnlyDiscussion) return false;
+  if (prev.feedbackMode !== next.feedbackMode) return false;
+  if (prev.disabled !== next.disabled) return false;
+  if (prev.printMode !== next.printMode) return false;
+  if (prev.compactLayout !== next.compactLayout) return false;
+  if (prev.answerStyle !== next.answerStyle) return false;
+  if (prev.textSize !== next.textSize) return false;
+  if (prev.borderless !== next.borderless) return false;
+  if (prev.hideHeader !== next.hideHeader) return false;
+  if (prev.enableTipPenalty !== next.enableTipPenalty) return false;
+  if (prev.tipPenaltyTheory !== next.tipPenaltyTheory) return false;
+  if (prev.tipPenaltyPractice !== next.tipPenaltyPractice) return false;
+
+  const prevTips = prev.usedTips || [];
+  const nextTips = next.usedTips || [];
+  if (prevTips.length !== nextTips.length) return false;
+  for (let i = 0; i < prevTips.length; i++) {
+    if (prevTips[i] !== nextTips[i]) return false;
+  }
+
+  if (prev.question !== next.question) {
+    if (prev.question.body?.length !== next.question.body?.length) return false;
+    if (prev.question.options?.length !== next.question.options?.length) return false;
+    if (prev.question.correctAnswer !== next.question.correctAnswer) return false;
+    if (prev.question.stimulus_content !== next.question.stimulus_content) return false;
+  }
+
+  return true;
+}
+
 

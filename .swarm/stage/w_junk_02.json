@@ -1,0 +1,21 @@
+{
+  "empty_directories": [
+    "Soal\\Matematika",
+    "Soal\\PengetahuanAlam",
+    "Soal\\S1Ilkom\\BigData",
+    "demo\\soal\\Matematika",
+    "demo\\soal\\PengetahuanAlam",
+    "demo\\soal\\S1Ilkom\\BigData",
+    "src\\__tests__"
+  ],
+  "cache_folders": [
+    ".agents",
+    ".next",
+    ".next\\cache",
+    ".next\\dev\\cache",
+    ".swarm"
+  ],
+  "temporary_files": [
+    ".next\\dev\\logs\\next-development.log"
+  ]
+}

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { GripVertical, Columns, Eye, SplitSquareVertical } from 'lucide-react';
+import { GripVertical, Eye, SplitSquareVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 

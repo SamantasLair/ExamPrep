@@ -7,6 +7,7 @@ import {
   type CourseProgressRecord
 } from './db';
 import { supabase } from './supabase';
+import { getCourseByIdOrSlug } from './coursesMockData';
 
 export interface BatchSyncStatus {
   isOnline: boolean;
@@ -125,7 +126,7 @@ class BatchSyncManager {
   /**
    * Enqueue full exam submission to Dexie when offline or on failure
    */
-  public async enqueueSubmission(examId: string, studentId: string | null, payload: any): Promise<number> {
+  public async enqueueSubmission(examId: string, studentId: string | null, payload: unknown): Promise<number> {
     const id = await db.offlineSubmissions.add({
       examId,
       studentId,
@@ -174,22 +175,71 @@ class BatchSyncManager {
         const localRecord: CourseProgressRecord | undefined = await getCourseProgressLocal(group.courseId, group.userId);
 
         let completedMaterials = localRecord ? [...localRecord.completedMaterials] : [];
-        let exerciseScores = localRecord ? { ...localRecord.exerciseScores } : {};
-        let quizScores = localRecord ? { ...localRecord.quizScores } : {};
-        let overallProgress = localRecord ? localRecord.overallProgress : 0;
+        const exerciseScores = localRecord ? { ...localRecord.exerciseScores } : {};
+        const quizScores = localRecord ? { ...localRecord.quizScores } : {};
+        const overallProgress = localRecord ? localRecord.overallProgress : 0;
+
+        // Determine retryPolicy for course (default: 'best_attempt')
+        let retryPolicy: 'best_attempt' | 'latest_attempt' | 'average' = 'best_attempt';
+        const matchedCourse = getCourseByIdOrSlug(group.courseId);
+        if (matchedCourse?.settings?.retryPolicy) {
+          retryPolicy = matchedCourse.settings.retryPolicy;
+        }
 
         // Apply deltas in memory if needed
         for (const d of group.deltas) {
-          if (d.entityType === 'MATERIAL_READ') {
+          const deltaType = (d.entityType || d.type || '').toUpperCase();
+          if (deltaType === 'MATERIAL_READ') {
             if (!completedMaterials.includes(d.entityId)) {
               completedMaterials.push(d.entityId);
             }
-          } else if (d.entityType === 'EXERCISE_ANSWER') {
-            const score = typeof d.payload === 'number' ? d.payload : Number((d.payload as any)?.score ?? 100);
-            exerciseScores[d.entityId] = score;
-          } else if (d.entityType === 'QUIZ_SUBMIT') {
-            const score = typeof d.payload === 'number' ? d.payload : Number((d.payload as any)?.score ?? 100);
-            quizScores[d.entityId] = score;
+          } else if (deltaType === 'MATERIAL_UNREAD') {
+            completedMaterials = completedMaterials.filter((id) => id !== d.entityId);
+          } else if (deltaType === 'EXERCISE_ANSWER' || deltaType === 'EXERCISE_SUBMITTED') {
+            // If entityId is a per-question answer (contains underscore like 'ex-01_q-1'), only treat as audit trail
+            if (deltaType === 'EXERCISE_ANSWER' && d.entityId.includes('_')) {
+              // Audit trail only, no exerciseScores mutation
+              continue;
+            }
+            let score = 0;
+            if (typeof d.payload === 'number') {
+              score = d.payload;
+            } else if (d.payload && typeof d.payload === 'object') {
+              const p = d.payload as Record<string, unknown>;
+              if (typeof p.score === 'number') {
+                score = p.score;
+              } else if (typeof p.isCorrect === 'boolean') {
+                score = p.isCorrect ? 100 : 0;
+              } else if (p.score !== undefined && !isNaN(Number(p.score))) {
+                score = Number(p.score);
+              }
+            }
+            if (retryPolicy === 'best_attempt' && exerciseScores[d.entityId] !== undefined) {
+              exerciseScores[d.entityId] = Math.max(exerciseScores[d.entityId] || 0, score);
+            } else if (retryPolicy === 'average' && exerciseScores[d.entityId] !== undefined) {
+              exerciseScores[d.entityId] = Math.round(((exerciseScores[d.entityId] || 0) + score) / 2);
+            } else {
+              exerciseScores[d.entityId] = score;
+            }
+          } else if (deltaType === 'QUIZ_SUBMIT') {
+            let score = 0;
+            if (typeof d.payload === 'number') {
+              score = d.payload;
+            } else if (d.payload && typeof d.payload === 'object') {
+              const p = d.payload as Record<string, unknown>;
+              if (typeof p.score === 'number') {
+                score = p.score;
+              } else if (p.score !== undefined && !isNaN(Number(p.score))) {
+                score = Number(p.score);
+              }
+            }
+            if (retryPolicy === 'best_attempt' && quizScores[d.entityId] !== undefined) {
+              quizScores[d.entityId] = Math.max(quizScores[d.entityId] || 0, score);
+            } else if (retryPolicy === 'average' && quizScores[d.entityId] !== undefined) {
+              quizScores[d.entityId] = Math.round(((quizScores[d.entityId] || 0) + score) / 2);
+            } else {
+              quizScores[d.entityId] = score;
+            }
           }
         }
 
@@ -219,11 +269,84 @@ class BatchSyncManager {
         console.warn('[BatchSyncManager] RPC call exception, trying REST fallback:', rpcErr);
       }
 
-      // REST Fallback if RPC failed or not available
+      // REST Fallback if RPC failed or not available (with deep merge of existing server data)
       if (!syncSuccess) {
+        const mergedPayloadList: typeof payloadList = [];
+
+        for (const item of payloadList) {
+          try {
+            const { data: serverRow } = await supabase
+              .from('user_course_progress')
+              .select('completed_materials, exercise_scores, quiz_scores, overall_progress')
+              .eq('user_id', item.user_id)
+              .eq('course_id', item.course_id)
+              .maybeSingle();
+
+            if (serverRow) {
+              const serverMaterials: string[] = Array.isArray(serverRow.completed_materials) ? serverRow.completed_materials : [];
+              const serverExerciseScores: Record<string, number> = (serverRow.exercise_scores && typeof serverRow.exercise_scores === 'object') ? serverRow.exercise_scores : {};
+              const serverQuizScores: Record<string, number> = (serverRow.quiz_scores && typeof serverRow.quiz_scores === 'object') ? serverRow.quiz_scores : {};
+
+              const groupItem = grouped.get(`${item.course_id}_${item.user_id}`);
+              const unreadIds = new Set(
+                (groupItem?.deltas || [])
+                  .filter((d) => (d.entityType || d.type || '').toUpperCase() === 'MATERIAL_UNREAD')
+                  .map((d) => d.entityId)
+              );
+
+              const activeServerMaterials = serverMaterials.filter((id) => !unreadIds.has(id));
+              const mergedMaterials = Array.from(new Set([...activeServerMaterials, ...item.completed_materials]));
+
+              // Resolve retryPolicy: if best_attempt (or undefined default), use Math.max
+              let retryPolicy: 'best_attempt' | 'latest_attempt' | 'average' = 'best_attempt';
+              const matchedCourse = getCourseByIdOrSlug(item.course_id);
+              if (matchedCourse?.settings?.retryPolicy) {
+                retryPolicy = matchedCourse.settings.retryPolicy;
+              }
+
+              const mergedExerciseScores = { ...serverExerciseScores };
+              for (const [exId, incomingScore] of Object.entries(item.exercise_scores)) {
+                if (retryPolicy === 'best_attempt') {
+                  mergedExerciseScores[exId] = Math.max(serverExerciseScores[exId] || 0, incomingScore);
+                } else if (retryPolicy === 'average' && serverExerciseScores[exId] !== undefined) {
+                  mergedExerciseScores[exId] = Math.round(((serverExerciseScores[exId] || 0) + incomingScore) / 2);
+                } else {
+                  mergedExerciseScores[exId] = incomingScore;
+                }
+              }
+
+              const mergedQuizScores = { ...serverQuizScores };
+              for (const [quizId, incomingScore] of Object.entries(item.quiz_scores)) {
+                if (retryPolicy === 'best_attempt') {
+                  mergedQuizScores[quizId] = Math.max(serverQuizScores[quizId] || 0, incomingScore);
+                } else if (retryPolicy === 'average' && serverQuizScores[quizId] !== undefined) {
+                  mergedQuizScores[quizId] = Math.round(((serverQuizScores[quizId] || 0) + incomingScore) / 2);
+                } else {
+                  mergedQuizScores[quizId] = incomingScore;
+                }
+              }
+
+              const mergedProgress = Math.max(serverRow.overall_progress || 0, item.overall_progress || 0);
+
+              mergedPayloadList.push({
+                ...item,
+                completed_materials: mergedMaterials,
+                exercise_scores: mergedExerciseScores,
+                quiz_scores: mergedQuizScores,
+                overall_progress: mergedProgress
+              });
+            } else {
+
+              mergedPayloadList.push(item);
+            }
+          } catch {
+            mergedPayloadList.push(item);
+          }
+        }
+
         const { error: restError } = await supabase
           .from('user_course_progress')
-          .upsert(payloadList, { onConflict: 'user_id,course_id' });
+          .upsert(mergedPayloadList, { onConflict: 'user_id,course_id' });
 
         if (restError) {
           throw new Error(`REST fallback sync failed: ${restError.message}`);
@@ -239,9 +362,9 @@ class BatchSyncManager {
       }
 
       return syncSuccess;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[BatchSyncManager] Course progress sync error:', err);
-      this.lastError = err?.message || 'Gagal sync course progress';
+      this.lastError = err instanceof Error ? err.message : String(err);
       this.notify();
       return false;
     }
@@ -276,7 +399,7 @@ class BatchSyncManager {
     this.notify();
 
     try {
-      // 1. Process Offline Submissions first
+      // Process offline submissions first
       const pendingSubmissions = await db.offlineSubmissions.where('status').equals('pending').toArray();
       for (const sub of pendingSubmissions) {
         try {
@@ -295,29 +418,29 @@ class BatchSyncManager {
           } else {
             throw error || new Error('Sync attempt returned no data');
           }
-        } catch (subErr: any) {
+        } catch (subErr: unknown) {
           console.warn('[BatchSyncManager] Submission sync retry failed:', subErr);
           await db.offlineSubmissions.update(sub.id!, {
             attempts: sub.attempts + 1,
-            errorMessage: subErr?.message || 'Network error'
+            errorMessage: subErr instanceof Error ? subErr.message : String(subErr)
           });
         }
       }
 
-      // 2. Mark processed answer queue items
+      // Mark processed answer queue items
       const pendingAnswers = await db.answersQueue.where('synced').equals(0).toArray();
       if (pendingAnswers.length > 0) {
         const ids = pendingAnswers.map(a => a.id!).filter(Boolean);
         await db.answersQueue.where('id').anyOf(ids).modify({ synced: 1 });
       }
 
-      // 3. Process Course Progress Deltas
+      // Process course progress deltas
       await this.syncCourseProgress();
 
       this.lastSyncedAt = Date.now();
       return true;
-    } catch (err: any) {
-      this.lastError = err?.message || 'Gagal sinkronisasi';
+    } catch (err: unknown) {
+      this.lastError = err instanceof Error ? err.message : String(err);
       return false;
     } finally {
       this.isSyncing = false;

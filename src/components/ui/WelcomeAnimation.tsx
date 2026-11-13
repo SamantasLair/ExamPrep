@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useIsClient } from '@/hooks/useIsClient';
 import { animate } from 'animejs';
 import {
   Compass,
@@ -96,7 +97,7 @@ const THEMES: ThemeConfig[] = [
 ];
 
 export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
-  const [mounted, setMounted] = useState<boolean>(false);
+  const mounted = useIsClient();
   const [theme] = useState<ThemeConfig>(() => {
     if (typeof window !== 'undefined') {
       const lastIndexStr = localStorage.getItem('exaprep_welcome_theme_idx');
@@ -119,10 +120,6 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
   const wipeRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
     if (!mounted) return;
 
     const originalOverflow = document.body.style.overflow;
@@ -134,7 +131,6 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
       onComplete();
     }, 2800);
 
-    // 1. Central Welcome Card Pop In
     if (cardRef.current) {
       animate(cardRef.current, {
         scale: [0.85, 1],
@@ -144,7 +140,6 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
       });
     }
 
-    // 2. Continuous Hero Icon Animation
     let iconAnim: { revert: () => void } | null = null;
     if (iconRef.current) {
       iconAnim = animate(iconRef.current, {
@@ -157,7 +152,6 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
       }) as unknown as { revert: () => void };
     }
 
-    // 3. Title drop-down
     if (titleRef.current) {
       animate(titleRef.current, {
         opacity: [0, 1],
@@ -168,7 +162,6 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
       });
     }
 
-    // 4. Name Badge slide-up
     if (nameRef.current) {
       animate(nameRef.current, {
         opacity: [0, 1],
@@ -180,7 +173,6 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
       });
     }
 
-    // 5. Subtitle fade
     if (subtitleRef.current) {
       animate(subtitleRef.current, {
         opacity: [0, 1],
@@ -191,7 +183,6 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
       });
     }
 
-    // 6. Floating Theme Geometric Elements (Full Page)
     const elements = containerRef.current?.querySelectorAll('.theme-geo-shape');
     if (elements && elements.length > 0) {
       elements.forEach((el, idx) => {
@@ -209,7 +200,6 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
       });
     }
 
-    // 7. Screen Wipe Out at the end
     if (wipeRef.current) {
       animate(wipeRef.current, {
         top: ['100%', '0%'],
@@ -240,7 +230,6 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
       ref={containerRef}
       className={`fixed inset-0 w-screen h-screen z-[99999] flex items-center justify-center ${theme.bg} text-white overflow-hidden select-none p-4`}
     >
-      {/* Dynamic Geometric Decorative Shapes (No Emojis) */}
       {[...Array(12)].map((_, i) => (
         <div
           key={i}
@@ -255,7 +244,6 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
         />
       ))}
 
-      {/* Central Interactive Presentation Card - Precision Centered */}
       <div ref={cardRef} className="text-center z-10 max-w-lg w-full px-4 flex flex-col items-center justify-center opacity-0 my-auto">
         <div
           ref={iconRef}
@@ -286,7 +274,6 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
         </p>
       </div>
 
-      {/* Screen Wipe Out Curtain */}
       <div
         ref={wipeRef}
         className="absolute inset-0 bg-background z-20 pointer-events-none"

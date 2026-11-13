@@ -312,4 +312,57 @@ describe('Course Offline-First & Batch Sync Stress Test Suite (SW-T05)', () => {
     expect(row.exercise_scores['ex-alpha']).toBe(95);
     expect(Object.keys(row.exercise_scores).length).toBe(1);
   });
+
+  // 6. Pengujian unmark MATERIAL_UNREAD: menghapus materi dari completed_materials saat sync
+  it('6. should sync MATERIAL_UNREAD delta and remove material from completed_materials on Supabase', async () => {
+    const courseId = 'course-snbt-2026';
+    const userId = 'user-test-006';
+
+    // 1. Mark mat-01 and mat-02 read
+    await enqueueCourseDelta({
+      courseId,
+      userId,
+      entityType: 'MATERIAL_READ',
+      entityId: 'mat-01',
+      payload: { materialId: 'mat-01' },
+      timestamp: 1000
+    });
+    await enqueueCourseDelta({
+      courseId,
+      userId,
+      entityType: 'MATERIAL_READ',
+      entityId: 'mat-02',
+      payload: { materialId: 'mat-02' },
+      timestamp: 1001
+    });
+
+    await batchSyncManager.syncCourseProgress(courseId, userId);
+
+    let { data: remoteData } = await mockSupabaseClient
+      .from('user_course_progress')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('course_id', courseId);
+    expect(remoteData![0].completed_materials).toEqual(['mat-01', 'mat-02']);
+
+    // 2. Unmark mat-01
+    await enqueueCourseDelta({
+      courseId,
+      userId,
+      entityType: 'MATERIAL_UNREAD',
+      entityId: 'mat-01',
+      payload: { materialId: 'mat-01', unreadAt: Date.now() },
+      timestamp: 2000
+    });
+
+    await batchSyncManager.syncCourseProgress(courseId, userId);
+
+    const { data: updatedRemote } = await mockSupabaseClient
+      .from('user_course_progress')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('course_id', courseId);
+    expect(updatedRemote![0].completed_materials).toEqual(['mat-02']);
+    expect(updatedRemote![0].completed_materials).not.toContain('mat-01');
+  });
 });

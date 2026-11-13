@@ -12,5 +12,5 @@ export const isMockMode =
   supabaseUrl.includes('dummy');
 
 export const supabase = isMockMode
-  ? (mockSupabaseClient as any)
+  ? (mockSupabaseClient as unknown as ReturnType<typeof createClient>)
   : createClient(supabaseUrl, supabaseAnonKey);

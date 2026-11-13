@@ -1,0 +1,16 @@
+{
+  "relocation_matrix": [
+    {
+      "source_file": "src/components/ui/radio-group.tsx",
+      "suggested_destination": "src/components/ui/primitives/radio-group.tsx",
+      "affected_imports": [],
+      "status": "orphan",
+      "rationale": "Move standalone UI primitives into primitives subfolder for clean modularization."
+    }
+  ],
+  "summary": {
+    "total_files_evaluated": 1,
+    "total_relocations": 1,
+    "timestamp": "2026-10-11T04:44:00Z"
+  }
+}

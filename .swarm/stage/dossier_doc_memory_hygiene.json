@@ -1,0 +1,129 @@
+{
+  "captainId": "Cap-DOC-01",
+  "domain": "doc_memory_hygiene",
+  "findings": [
+    {
+      "id": "FINDING-DOC-01",
+      "category": "Root Directory Dossier Clutter",
+      "severity": "MEDIUM",
+      "files": [
+        "RESEARCH_DOSSIER.md",
+        "RESEARCH_DOSSIER_100.md",
+        "TIMEBOXED_EVOLUTION_DOSSIER.md"
+      ],
+      "description": "Tiga file dossier historis hasil eksekusi swarm riset dan timeboxed council per 10 Oktober 2026 menumpuk di root folder (~24.3 KB). File ini bukan konfigurasi atau instruksi root operasional utama melainkan artefak laporan audit berkala.",
+      "impact": "Mengotori ruang kerja root, meningkatkan cognitive overhead saat navigasi direktori root, dan berpotensi terindeks berlebihan oleh agen baru."
+    },
+    {
+      "id": "FINDING-DOC-02",
+      "category": "Changelog Drift & Dual-Track Inconsistency",
+      "severity": "HIGH",
+      "files": [
+        "CHANGELOG.md",
+        "_memory/CHANGELOG.md"
+      ],
+      "description": "Terdapat dua berkas pencatatan changelog dengan status drift. Berkas root CHANGELOG.md (10.4 KB) memuat entri terbaru bertanggal 2026-09-30 (Stepped Paging & Split Directives), sedangkan _memory/CHANGELOG.md (140.2 KB) berhenti pada 2026-09-25 (Dream-RSI Meta-Exploration) dan belum menyerap entri 2026-09-30 serta pembaruan Oktober 2026.",
+      "impact": "Pelanggaran prinsip Stateless Reasoning & External Memory (§9 Sovereign Protocol). Agen yang merujuk _memory/CHANGELOG.md akan kehilangan konteks fitur stepped paging dan split directives."
+    },
+    {
+      "id": "FINDING-DOC-03",
+      "category": "Numbering Collision & Legacy Architectural Duplication",
+      "severity": "MEDIUM",
+      "files": [
+        "_fondasi/01_MVVM_CLEAN_ARCHITECTURE.md",
+        "_fondasi/01_VERTICAL_SLICE_ARCHITECTURE.md"
+      ],
+      "description": "Kedua berkas menggunakan prefix nomor 01 di dalam direktori _fondasi/. Sesuai evolusi sistem dan AGENTS.md Rule 5, arsitektur yang aktif adalah Vertical Slice Architecture, sedangkan MVVM Clean Architecture merupakan artefak historis dari versi awal.",
+      "impact": "Ambiguitas nomor file pada auto-complete wiki-link Obsidian dan pembacaan referensi doktrin arsitektur sistem."
+    },
+    {
+      "id": "FINDING-DOC-04",
+      "category": "Functional Duplication between Theory Foundation and Operational Doctrine",
+      "severity": "LOW",
+      "files": [
+        "_fondasi/06_PLAYFUL_CLEAN_UI.md",
+        "_doctrine/PLAYFUL_CLEAN_UI_DOCTRINE.md"
+      ],
+      "description": "_fondasi/06_PLAYFUL_CLEAN_UI.md dan _doctrine/PLAYFUL_CLEAN_UI_DOCTRINE.md memiliki tumpang tindih topik. _doctrine/ memuat aturan operasional agent UI, sedangkan _fondasi/ memuat teori HCI/Cognitive Load Theory untuk kebutuhan akademik/sidang.",
+      "impact": "Redundansi teks jika tidak ditegaskan batas fungsinya (Teori Akademik vs Doktrin Operasional AI)."
+    },
+    {
+      "id": "FINDING-DOC-05",
+      "category": "Obsolete / Out-of-Scope Doctrine Files",
+      "severity": "MEDIUM",
+      "files": [
+        "_doctrine/BIG_DATA_DOCTRINE.md",
+        "_doctrine/RELATIONAL_TAXONOMY_DOCTRINE.md"
+      ],
+      "description": "_doctrine/BIG_DATA_DOCTRINE.md membahas distributed sharding dan backend push-down agg yang kini out-of-scope karena ExamPreparer telah berevolusi menjadi offline-first Dexie.js single-page application. _doctrine/RELATIONAL_TAXONOMY_DOCTRINE.md telah tersubstitusi oleh skema Dexie lokal.",
+      "impact": "Membingungkan subagen saat melakukan JIT doctrine context retrieval karena memuat paradigma arsitektur yang tidak lagi dieksekusi di codebase aktual."
+    },
+    {
+      "id": "FINDING-DOC-06",
+      "category": "Documentation Status Misalignment in Swarm Stage",
+      "severity": "LOW",
+      "files": [
+        ".swarm/stage/w_doc_03.json"
+      ],
+      "description": "Laporan worker w_doc_03.json menyatakan ledgerExists=false dan memoryExists=false, padahal direktori _dream_ledger/ dan _memory/ ada dan aktif di filesystem.",
+      "impact": "False-negative metadata pada tahap pemindaian awal yang berhasil dikoreksi secara otonom oleh Captain."
+    }
+  ],
+  "docCleanlinessPlan": [
+    {
+      "step": 1,
+      "action": "RELOCATE_DOSSIERS",
+      "targetFiles": [
+        "RESEARCH_DOSSIER.md",
+        "RESEARCH_DOSSIER_100.md",
+        "TIMEBOXED_EVOLUTION_DOSSIER.md"
+      ],
+      "destination": "docs/dossiers/",
+      "rationale": "Memindahkan seluruh berkas laporan audit swarm historis ke direktori terdedikasi docs/dossiers/ agar direktori root bersih dan hanya memuat berkas operasional kanonikal (README.md, PROJECT.md, AGENTS.md, tasks.md, CHANGELOG.md).",
+      "risk": "Low (tidak ada modul kode TypeScript yang mengimpor berkas markdown root ini)."
+    },
+    {
+      "step": 2,
+      "action": "RECONCILE_CHANGELOG",
+      "targetFiles": [
+        "CHANGELOG.md",
+        "_memory/CHANGELOG.md"
+      ],
+      "destination": null,
+      "rationale": "Sinkronisasi entri 2026-09-30 (Stepped Paging, Split Container AST & Anime.js v4 Simulation) dari root CHANGELOG.md ke dalam _memory/CHANGELOG.md, serta menambahkan catatan pengarsipan changelog masa lalu ke _memory/CHANGELOG_ARCHIVE.md bila ukuran 140KB perlu dirampingkan.",
+      "risk": "Low (menjamin konsistensi riwayat eksternal memori agen)."
+    },
+    {
+      "step": 3,
+      "action": "ARCHIVE_OR_RENAME_FONDASI_COLLISION",
+      "targetFiles": [
+        "_fondasi/01_MVVM_CLEAN_ARCHITECTURE.md"
+      ],
+      "destination": "_fondasi/01_ARCHIVED_MVVM_CLEAN_ARCHITECTURE.md",
+      "rationale": "Mengeliminasi tabrakan nomor prefix 01 di direktori _fondasi/ dengan menandai secara eksplisit status arsip historis untuk MVVM, mempertahankan 01_VERTICAL_SLICE_ARCHITECTURE.md sebagai primer aktif, dan memperbarui rujukan di _fondasi/00_FONDASI_INDEX.md.",
+      "risk": "Low (hanya memperjelas status historis tanpa merusak tautan)."
+    },
+    {
+      "step": 4,
+      "action": "DEPRECATE_STALE_DOCTRINES",
+      "targetFiles": [
+        "_doctrine/BIG_DATA_DOCTRINE.md",
+        "_doctrine/RELATIONAL_TAXONOMY_DOCTRINE.md"
+      ],
+      "destination": "_doctrine/archive/",
+      "rationale": "Memindahkan doktrin usang ke folder _doctrine/archive/ dengan header [DEPRECATED / ARCHIVED] agar subagen AI tidak memuat doktrin sharding distributed postgres yang tidak relevan dengan client-first Dexie.js.",
+      "risk": "Low (mencegah halusinasi arsitektur pada subagen generasi mendatang)."
+    },
+    {
+      "step": 5,
+      "action": "ALIGN_THEORY_VS_DOCTRINE_SCOPE",
+      "targetFiles": [
+        "_fondasi/06_PLAYFUL_CLEAN_UI.md",
+        "_doctrine/PLAYFUL_CLEAN_UI_DOCTRINE.md"
+      ],
+      "destination": null,
+      "rationale": "Memastikan batas tegas: _fondasi/06_PLAYFUL_CLEAN_UI.md bertindak sebagai landasan teori kognitif & HCI murni, sementara _doctrine/PLAYFUL_CLEAN_UI_DOCTRINE.md memegang otoritas aturan operasional desain AI.",
+      "risk": "Zero."
+    }
+  ]
+}

@@ -7,8 +7,6 @@ import {
   ChevronRight,
   PanelLeft,
   PanelLeftClose,
-  Sparkles,
-  BookOpen,
   Award,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';

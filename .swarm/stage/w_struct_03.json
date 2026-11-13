@@ -1,0 +1,79 @@
+{
+  "module": "src/components/exam/",
+  "subfolders": [
+    "parts",
+    "review"
+  ],
+  "files": [
+    { "path": "ChartRenderer.tsx", "lines": 75 },
+    { "path": "ContentBlockRenderer.tsx", "lines": 287 },
+    { "path": "DiagramRenderer.tsx", "lines": 275 },
+    { "path": "ExamRunner.tsx", "lines": 776 },
+    { "path": "LabelSelector.tsx", "lines": 194 },
+    { "path": "MathRenderer.tsx", "lines": 95 },
+    { "path": "QuestionRenderer.tsx", "lines": 364 },
+    { "path": "StimulusRenderer.tsx", "lines": 39 },
+    { "path": "parts/ExamBottomBar.tsx", "lines": 202 },
+    { "path": "parts/ExamCommandBar.tsx", "lines": 297 },
+    { "path": "parts/ExamCommandPaletteDialog.tsx", "lines": 106 },
+    { "path": "parts/ExamHelpDialog.tsx", "lines": 114 },
+    { "path": "parts/ExamPaletteModal.tsx", "lines": 179 },
+    { "path": "parts/ExamScratchpadModal.tsx", "lines": 101 },
+    { "path": "parts/ExamSubmitDialog.tsx", "lines": 63 },
+    { "path": "parts/useExamShortcuts.ts", "lines": 168 },
+    { "path": "review/ReviewBottomToolbar.tsx", "lines": 132 },
+    { "path": "review/ReviewCommandBar.tsx", "lines": 159 },
+    { "path": "review/ReviewMatrixDialog.tsx", "lines": 278 },
+    { "path": "review/ReviewStimulusPane.tsx", "lines": 71 },
+    { "path": "review/useReviewKeyboardShortcuts.ts", "lines": 78 },
+    { "path": "review/useReviewTopicClusters.ts", "lines": 68 }
+  ],
+  "violations": [
+    {
+      "file": "ExamRunner.tsx",
+      "lines": 776,
+      "rule": "Extreme God-Component (>350 lines rule, limit 200 lines for subcomponents). Heavy logic sprawl."
+    },
+    {
+      "file": "QuestionRenderer.tsx",
+      "lines": 364,
+      "rule": "Line count ceiling exceeded (>200 lines). Multiple rendering concerns bundled."
+    },
+    {
+      "file": "ContentBlockRenderer.tsx",
+      "lines": 287,
+      "rule": "Line count ceiling exceeded (>200 lines)."
+    },
+    {
+      "file": "DiagramRenderer.tsx",
+      "lines": 275,
+      "rule": "Line count ceiling exceeded (>200 lines)."
+    },
+    {
+      "file": "parts/ExamCommandBar.tsx",
+      "lines": 297,
+      "rule": "Line count ceiling exceeded (>200 lines for presentation sub-component)."
+    },
+    {
+      "file": "parts/ExamBottomBar.tsx",
+      "lines": 202,
+      "rule": "Line count ceiling slightly exceeded (>200 lines)."
+    },
+    {
+      "file": "parts/useExamShortcuts.ts",
+      "lines": 168,
+      "rule": "Custom hook ceiling exceeded (>150 lines rule)."
+    },
+    {
+      "file": "review/ReviewMatrixDialog.tsx",
+      "lines": 278,
+      "rule": "Line count ceiling exceeded (>200 lines)."
+    }
+  ],
+  "architectural_placement_findings": [
+    {
+      "issue": "Renderers (ChartRenderer, DiagramRenderer, MathRenderer, ContentBlockRenderer, QuestionRenderer) live in exam/ but represent general interactive curriculum/question content renderers.",
+      "note": "They are shared across Exam Runner, Review Studio, Admin Preview, and Course Quiz."
+    }
+  ]
+}

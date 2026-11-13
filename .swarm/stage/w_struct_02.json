@@ -1,0 +1,46 @@
+{
+  "module": "src/components/course/",
+  "subfolders": [
+    "hooks",
+    "learn",
+    "openbook",
+    "parts",
+    "quiz",
+    "syllabus",
+    "theory"
+  ],
+  "cohesion_audit": {
+    "status": "HEALTHY",
+    "findings": [
+      {
+        "directory": "src/components/course/hooks",
+        "assessment": "High cohesion. Contains custom hooks for sub-chapter gating, navigation, progress, and studio state."
+      },
+      {
+        "directory": "src/components/course/learn",
+        "assessment": "High cohesion. Contains workspace routers, split views, drawers, and guard components for the learning session."
+      },
+      {
+        "directory": "src/components/course/openbook",
+        "assessment": "High cohesion. Houses openbook session hooks, headers, navigation, and guide drawers."
+      },
+      {
+        "directory": "src/components/course/parts",
+        "assessment": "High cohesion. Contains curriculum subchapter items and tree utilities."
+      },
+      {
+        "directory": "src/components/course/quiz",
+        "assessment": "High cohesion. Implements quiz headers, navigation, matrix HUDs, question views, and result modals."
+      },
+      {
+        "directory": "src/components/course/syllabus",
+        "assessment": "High cohesion. Manages syllabus items, celebration cards, hero banners, and metrics."
+      },
+      {
+        "directory": "src/components/course/theory",
+        "assessment": "High cohesion. Encapsulates theory renderers, action bars, callouts, markdown renderers, and stepped tracking."
+      }
+    ],
+    "recommendation": "File placement strictly adheres to vertical feature slices. No cross-contamination or God-components detected."
+  }
+}

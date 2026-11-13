@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import { animate } from 'animejs';
+import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
@@ -18,38 +17,7 @@ export function StudentLogin({ onLogin }: StudentLoginProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const blob1Ref = useRef<HTMLDivElement | null>(null);
-  const blob2Ref = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    let anim1: { revert: () => void } | null = null;
-    let anim2: { revert: () => void } | null = null;
-
-    if (blob1Ref.current) {
-      anim1 = animate(blob1Ref.current, {
-        scale: [1, 1.06, 1],
-        rotate: [0, 5, 0],
-        duration: 5000,
-        loop: true,
-        ease: 'inOutSine'
-      }) as unknown as { revert: () => void };
-    }
-
-    if (blob2Ref.current) {
-      anim2 = animate(blob2Ref.current, {
-        scale: [1, 1.1, 1],
-        rotate: [0, -6, 0],
-        duration: 6500,
-        loop: true,
-        ease: 'inOutSine'
-      }) as unknown as { revert: () => void };
-    }
-
-    return () => {
-      anim1?.revert();
-      anim2?.revert();
-    };
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,14 +25,28 @@ export function StudentLogin({ onLogin }: StudentLoginProps) {
     setLoading(true);
     setError('');
 
-    const { data, error: dbErr } = await supabase
+    const input = studentId.trim();
+
+    let { data, error: dbErr } = await supabase
       .from('students')
       .select('*')
-      .eq('id', studentId.trim())
+      .eq('id', input)
       .single();
 
+    if (!data) {
+      const { data: nameData } = await supabase
+        .from('students')
+        .select('*')
+        .ilike('name', input)
+        .single();
+      if (nameData) {
+        data = nameData;
+        dbErr = null;
+      }
+    }
+
     if (dbErr || !data) {
-      setError('ID Siswa tidak ditemukan atau belum terdaftar.');
+      setError('ID atau nama siswa tidak ditemukan atau belum terdaftar.');
       setLoading(false);
       return;
     }
@@ -74,15 +56,6 @@ export function StudentLogin({ onLogin }: StudentLoginProps) {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted/20 p-4 relative overflow-hidden">
-      {/* Decorative blobs powered by anime.js */}
-      <div 
-        ref={blob1Ref}
-        className="absolute -top-20 -left-20 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none" 
-      />
-      <div 
-        ref={blob2Ref}
-        className="absolute -bottom-20 -right-20 w-80 h-80 bg-accent/5 rounded-full blur-3xl pointer-events-none" 
-      />
 
       <AnimeBox 
         preset="pop" 

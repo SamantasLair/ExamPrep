@@ -1,0 +1,781 @@
+{
+  "results": [
+    {
+      "file": "src\\components\\admin\\AdminDashboard.tsx",
+      "basename": "AdminDashboard",
+      "potentialConsumers": 7
+    },
+    {
+      "file": "src\\components\\admin\\AdminDashboardHeader.tsx",
+      "basename": "AdminDashboardHeader",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\AdminDashboardSidebar.tsx",
+      "basename": "AdminDashboardSidebar",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\AdminEditorTabContainer.tsx",
+      "basename": "AdminEditorTabContainer",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\AdminPrintContainer.tsx",
+      "basename": "AdminPrintContainer",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\AdminPromptTabContainer.tsx",
+      "basename": "AdminPromptTabContainer",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\AnalyticsTab.tsx",
+      "basename": "AnalyticsTab",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\AttemptsTab.tsx",
+      "basename": "AttemptsTab",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\bankSoal\\BankSoalInspector.tsx",
+      "basename": "BankSoalInspector",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\bankSoal\\BankSoalModals.tsx",
+      "basename": "BankSoalModals",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\bankSoal\\BankSoalQuestionCard.tsx",
+      "basename": "BankSoalQuestionCard",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\bankSoal\\BankSoalQuestionModal.tsx",
+      "basename": "BankSoalQuestionModal",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\bankSoal\\BankSoalToolbar.tsx",
+      "basename": "BankSoalToolbar",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\bankSoal\\bankSoalUtils.ts",
+      "basename": "bankSoalUtils",
+      "potentialConsumers": 3
+    },
+    {
+      "file": "src\\components\\admin\\BankSoalPickerModal.tsx",
+      "basename": "BankSoalPickerModal",
+      "potentialConsumers": 4
+    },
+    {
+      "file": "src\\components\\admin\\BankSoalTab.tsx",
+      "basename": "BankSoalTab",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\CourseActiveUnitStage.tsx",
+      "basename": "CourseActiveUnitStage",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\CourseAssignmentModal.tsx",
+      "basename": "CourseAssignmentModal",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\CourseNodeEditor.tsx",
+      "basename": "CourseNodeEditor",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\CurriculumTree.tsx",
+      "basename": "CurriculumTree",
+      "potentialConsumers": 6
+    },
+    {
+      "file": "src\\components\\admin\\course\\CurriculumTreeNode.tsx",
+      "basename": "CurriculumTreeNode",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\HierarchyNodeEditor.tsx",
+      "basename": "HierarchyNodeEditor",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\modals\\CourseCategoryModal.tsx",
+      "basename": "CourseCategoryModal",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\modals\\CourseChapterModal.tsx",
+      "basename": "CourseChapterModal",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\modals\\CourseDeleteConfirmModal.tsx",
+      "basename": "CourseDeleteConfirmModal",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\modals\\CourseExerciseModal.tsx",
+      "basename": "CourseExerciseModal",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\modals\\CourseMaterialModal.tsx",
+      "basename": "CourseMaterialModal",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\modals\\CourseQuizModal.tsx",
+      "basename": "CourseQuizModal",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\modals\\CourseSubChapterModal.tsx",
+      "basename": "CourseSubChapterModal",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\modals\\index.ts",
+      "basename": "index",
+      "potentialConsumers": 31
+    },
+    {
+      "file": "src\\components\\admin\\course\\UnitNodeEditor.tsx",
+      "basename": "UnitNodeEditor",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\course\\useCourseHierarchyModals.ts",
+      "basename": "useCourseHierarchyModals",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\CoursesTab.tsx",
+      "basename": "CoursesTab",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\DangerZoneTab.tsx",
+      "basename": "DangerZoneTab",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\editor\\EditorPreviewPanel.tsx",
+      "basename": "EditorPreviewPanel",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\editor\\EditorSettingsPanel.tsx",
+      "basename": "EditorSettingsPanel",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\editor\\EditorToolbar.tsx",
+      "basename": "EditorToolbar",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\EditorTab.tsx",
+      "basename": "EditorTab",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\admin\\modals\\DiagramBuilderModal.tsx",
+      "basename": "DiagramBuilderModal",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\admin\\modals\\ImageInsertModal.tsx",
+      "basename": "ImageInsertModal",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\admin\\PrintModal.tsx",
+      "basename": "PrintModal",
+      "potentialConsumers": 4
+    },
+    {
+      "file": "src\\components\\admin\\PromptTab.tsx",
+      "basename": "PromptTab",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\admin\\StudentRosterCard.tsx",
+      "basename": "StudentRosterCard",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\StudentsTab.tsx",
+      "basename": "StudentsTab",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\admin\\TestsTab.tsx",
+      "basename": "TestsTab",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\auth\\StudentLogin.tsx",
+      "basename": "StudentLogin",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\ActivePracticeCanvas.tsx",
+      "basename": "ActivePracticeCanvas",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\CourseCatalog.tsx",
+      "basename": "CourseCatalog",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\CourseCommandBar.tsx",
+      "basename": "CourseCommandBar",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\CourseSyllabus.tsx",
+      "basename": "CourseSyllabus",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\CurriculumTreeSidebar.tsx",
+      "basename": "CurriculumTreeSidebar",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\hooks\\quizSessionUtils.ts",
+      "basename": "quizSessionUtils",
+      "potentialConsumers": 5
+    },
+    {
+      "file": "src\\components\\course\\hooks\\useQuizSession.ts",
+      "basename": "useQuizSession",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\interactive\\AnimeSimulationEngine.tsx",
+      "basename": "AnimeSimulationEngine",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\interactive\\mathMotionDrawer.ts",
+      "basename": "mathMotionDrawer",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\interactive\\simulationDrawers.ts",
+      "basename": "simulationDrawers",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\learn\\CurriculumSubUnitList.tsx",
+      "basename": "CurriculumSubUnitList",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\learn\\LearnCommandBarControls.tsx",
+      "basename": "LearnCommandBarControls",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\learn\\LearnFocusWorkspace.tsx",
+      "basename": "LearnFocusWorkspace",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\learn\\LearnGuards.tsx",
+      "basename": "LearnGuards",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\learn\\LearnSidebarDrawer.tsx",
+      "basename": "LearnSidebarDrawer",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\learn\\LearnSplitWorkspace.tsx",
+      "basename": "LearnSplitWorkspace",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\learn\\LearnUnitPills.tsx",
+      "basename": "LearnUnitPills",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\learn\\LearnWorkspaceRouter.tsx",
+      "basename": "LearnWorkspaceRouter",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\learn\\SubChapterFallbackBank.ts",
+      "basename": "SubChapterFallbackBank",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\learn\\SubChapterFallbackGenerator.ts",
+      "basename": "SubChapterFallbackGenerator",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\learn\\useSubChapterGating.ts",
+      "basename": "useSubChapterGating",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\learn\\useSubChapterNavigation.ts",
+      "basename": "useSubChapterNavigation",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\learn\\useSubChapterProgress.ts",
+      "basename": "useSubChapterProgress",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\learn\\useSubChapterStudioState.ts",
+      "basename": "useSubChapterStudioState",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\openbook\\ExerciseResultCard.tsx",
+      "basename": "ExerciseResultCard",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\openbook\\index.ts",
+      "basename": "index",
+      "potentialConsumers": 31
+    },
+    {
+      "file": "src\\components\\course\\openbook\\OpenBookGuideDrawer.tsx",
+      "basename": "OpenBookGuideDrawer",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\openbook\\OpenBookHeader.tsx",
+      "basename": "OpenBookHeader",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\openbook\\OpenBookNavigation.tsx",
+      "basename": "OpenBookNavigation",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\openbook\\OpenBookResetDialog.tsx",
+      "basename": "OpenBookResetDialog",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\openbook\\types.ts",
+      "basename": "types",
+      "potentialConsumers": 119
+    },
+    {
+      "file": "src\\components\\course\\openbook\\useOpenBookSession.ts",
+      "basename": "useOpenBookSession",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\OpenBookStudio.tsx",
+      "basename": "OpenBookStudio",
+      "potentialConsumers": 3
+    },
+    {
+      "file": "src\\components\\course\\parts\\CurriculumSubChapterItem.tsx",
+      "basename": "CurriculumSubChapterItem",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\parts\\CurriculumSubUnitList.tsx",
+      "basename": "CurriculumSubUnitList",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\parts\\curriculumTreeUtils.ts",
+      "basename": "curriculumTreeUtils",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\parts\\ExerciseResultCard.tsx",
+      "basename": "ExerciseResultCard",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\quiz\\index.ts",
+      "basename": "index",
+      "potentialConsumers": 31
+    },
+    {
+      "file": "src\\components\\course\\quiz\\QuizConfirmDialog.tsx",
+      "basename": "QuizConfirmDialog",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\quiz\\QuizHeader.tsx",
+      "basename": "QuizHeader",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\quiz\\QuizNavigationControls.tsx",
+      "basename": "QuizNavigationControls",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\quiz\\QuizQuestionMatrixHUD.tsx",
+      "basename": "QuizQuestionMatrixHUD",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\quiz\\QuizQuestionView.tsx",
+      "basename": "QuizQuestionView",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\quiz\\QuizResultModal.tsx",
+      "basename": "QuizResultModal",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\quiz\\types.ts",
+      "basename": "types",
+      "potentialConsumers": 119
+    },
+    {
+      "file": "src\\components\\course\\QuizAssessment.tsx",
+      "basename": "QuizAssessment",
+      "potentialConsumers": 3
+    },
+    {
+      "file": "src\\components\\course\\ResizableSplitter.tsx",
+      "basename": "ResizableSplitter",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\syllabus\\index.ts",
+      "basename": "index",
+      "potentialConsumers": 31
+    },
+    {
+      "file": "src\\components\\course\\syllabus\\SyllabusCelebrationCard.tsx",
+      "basename": "SyllabusCelebrationCard",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\syllabus\\SyllabusChapterItem.tsx",
+      "basename": "SyllabusChapterItem",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\syllabus\\SyllabusHeroBanner.tsx",
+      "basename": "SyllabusHeroBanner",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\syllabus\\SyllabusMetricsBar.tsx",
+      "basename": "SyllabusMetricsBar",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\syllabus\\SyllabusSubChapterRow.tsx",
+      "basename": "SyllabusSubChapterRow",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\syllabus\\types.ts",
+      "basename": "types",
+      "potentialConsumers": 119
+    },
+    {
+      "file": "src\\components\\course\\syllabus\\useSyllabusMetrics.ts",
+      "basename": "useSyllabusMetrics",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\theory\\index.ts",
+      "basename": "index",
+      "potentialConsumers": 31
+    },
+    {
+      "file": "src\\components\\course\\theory\\TheoryActionBar.tsx",
+      "basename": "TheoryActionBar",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\theory\\TheoryCalloutBlock.tsx",
+      "basename": "TheoryCalloutBlock",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\theory\\TheoryCodeSnippetBlock.tsx",
+      "basename": "TheoryCodeSnippetBlock",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\theory\\TheoryHeader.tsx",
+      "basename": "TheoryHeader",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\theory\\TheoryInlineFormatter.tsx",
+      "basename": "TheoryInlineFormatter",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\theory\\TheoryMarkdownRenderer.tsx",
+      "basename": "TheoryMarkdownRenderer",
+      "potentialConsumers": 3
+    },
+    {
+      "file": "src\\components\\course\\theory\\TheoryPillStepper.tsx",
+      "basename": "TheoryPillStepper",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\theory\\TheorySimulationBlock.tsx",
+      "basename": "TheorySimulationBlock",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\theory\\TheorySplitBlock.tsx",
+      "basename": "TheorySplitBlock",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\course\\theory\\types.ts",
+      "basename": "types",
+      "potentialConsumers": 119
+    },
+    {
+      "file": "src\\components\\course\\theory\\useSteppedTheoryTracker.ts",
+      "basename": "useSteppedTheoryTracker",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\theory\\useTheoryReadingTracker.ts",
+      "basename": "useTheoryReadingTracker",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\course\\TheoryCanvas.tsx",
+      "basename": "TheoryCanvas",
+      "potentialConsumers": 3
+    },
+    {
+      "file": "src\\components\\exam\\ChartRenderer.tsx",
+      "basename": "ChartRenderer",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\exam\\ContentBlockRenderer.tsx",
+      "basename": "ContentBlockRenderer",
+      "potentialConsumers": 10
+    },
+    {
+      "file": "src\\components\\exam\\DiagramRenderer.tsx",
+      "basename": "DiagramRenderer",
+      "potentialConsumers": 3
+    },
+    {
+      "file": "src\\components\\exam\\ExamRunner.tsx",
+      "basename": "ExamRunner",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\exam\\LabelSelector.tsx",
+      "basename": "LabelSelector",
+      "potentialConsumers": 5
+    },
+    {
+      "file": "src\\components\\exam\\MathRenderer.tsx",
+      "basename": "MathRenderer",
+      "potentialConsumers": 7
+    },
+    {
+      "file": "src\\components\\exam\\parts\\ExamBottomBar.tsx",
+      "basename": "ExamBottomBar",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\exam\\parts\\ExamCommandBar.tsx",
+      "basename": "ExamCommandBar",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\exam\\parts\\ExamCommandPaletteDialog.tsx",
+      "basename": "ExamCommandPaletteDialog",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\exam\\parts\\ExamHelpDialog.tsx",
+      "basename": "ExamHelpDialog",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\exam\\parts\\ExamPaletteModal.tsx",
+      "basename": "ExamPaletteModal",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\exam\\parts\\ExamScratchpadModal.tsx",
+      "basename": "ExamScratchpadModal",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\exam\\parts\\ExamSubmitDialog.tsx",
+      "basename": "ExamSubmitDialog",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\exam\\parts\\useExamShortcuts.ts",
+      "basename": "useExamShortcuts",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\exam\\QuestionRenderer.tsx",
+      "basename": "QuestionRenderer",
+      "potentialConsumers": 4
+    },
+    {
+      "file": "src\\components\\exam\\review\\ReviewBottomToolbar.tsx",
+      "basename": "ReviewBottomToolbar",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\exam\\review\\ReviewCommandBar.tsx",
+      "basename": "ReviewCommandBar",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\exam\\review\\ReviewMatrixDialog.tsx",
+      "basename": "ReviewMatrixDialog",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\exam\\review\\ReviewStimulusPane.tsx",
+      "basename": "ReviewStimulusPane",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\exam\\review\\useReviewKeyboardShortcuts.ts",
+      "basename": "useReviewKeyboardShortcuts",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\exam\\review\\useReviewTopicClusters.ts",
+      "basename": "useReviewTopicClusters",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\exam\\StimulusRenderer.tsx",
+      "basename": "StimulusRenderer",
+      "potentialConsumers": 2
+    },
+    {
+      "file": "src\\components\\student\\CourseBento.tsx",
+      "basename": "CourseBento",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\student\\StudentTrendChart.tsx",
+      "basename": "StudentTrendChart",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\ui\\AnimeBox.tsx",
+      "basename": "AnimeBox",
+      "potentialConsumers": 6
+    },
+    {
+      "file": "src\\components\\ui\\badge.tsx",
+      "basename": "badge",
+      "potentialConsumers": 36
+    },
+    {
+      "file": "src\\components\\ui\\button.tsx",
+      "basename": "button",
+      "potentialConsumers": 93
+    },
+    {
+      "file": "src\\components\\ui\\card.tsx",
+      "basename": "card",
+      "potentialConsumers": 84
+    },
+    {
+      "file": "src\\components\\ui\\dialog.tsx",
+      "basename": "dialog",
+      "potentialConsumers": 16
+    },
+    {
+      "file": "src\\components\\ui\\input.tsx",
+      "basename": "input",
+      "potentialConsumers": 33
+    },
+    {
+      "file": "src\\components\\ui\\label.tsx",
+      "basename": "label",
+      "potentialConsumers": 56
+    },
+    {
+      "file": "src\\components\\ui\\MockModeBanner.tsx",
+      "basename": "MockModeBanner",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\ui\\progress.tsx",
+      "basename": "progress",
+      "potentialConsumers": 34
+    },
+    {
+      "file": "src\\components\\ui\\radio-group.tsx",
+      "basename": "radio-group",
+      "potentialConsumers": 0
+    },
+    {
+      "file": "src\\components\\ui\\scroll-area.tsx",
+      "basename": "scroll-area",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\ui\\separator.tsx",
+      "basename": "separator",
+      "potentialConsumers": 5
+    },
+    {
+      "file": "src\\components\\ui\\tabs.tsx",
+      "basename": "tabs",
+      "potentialConsumers": 1
+    },
+    {
+      "file": "src\\components\\ui\\textarea.tsx",
+      "basename": "textarea",
+      "potentialConsumers": 16
+    },
+    {
+      "file": "src\\components\\ui\\WelcomeAnimation.tsx",
+      "basename": "WelcomeAnimation",
+      "potentialConsumers": 1
+    }
+  ],
+  "orphans": [
+    {
+      "file": "src\\components\\ui\\radio-group.tsx",
+      "basename": "radio-group",
+      "potentialConsumers": 0
+    }
+  ]
+}

@@ -1,15 +1,10 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 
 import { MockModeBanner } from "@/components/ui/MockModeBanner";
 
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
+// Offline-first system font stack with typography metrics smoothing
+// display: "swap", subsets: ["latin"]
 export const metadata: Metadata = {
   title: "ExaPrep",
   description: "Platform ujian minimalis berkinerja tinggi",
@@ -22,7 +17,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body className="font-sans antialiased" suppressHydrationWarning>
         <MockModeBanner />
         {children}
       </body>

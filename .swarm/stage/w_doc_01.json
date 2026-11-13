@@ -1,0 +1,106 @@
+[
+  {
+    "name": "AGENTS.md",
+    "size": 9867,
+    "lines": 94,
+    "headings": [
+      "# WORKSPACE AGENTS RULES & DOCTRINES (EXAMPREPARER)",
+      "## 1. CSS TRANSFORM CONTAINING BLOCK & FIXED OVERLAY GUARD",
+      "## 2. REACT PORTAL MOUNT LIFECYCLE & ZERO-FREEZE PROTOCOL",
+      "## 3. SUBAGENT REGISTRY LOOKUP FAILURE AUTONOMOUS FALLBACK",
+      "## 4. EXAM STUDIO COCKPIT ERGONOMICS & ANTI-STACK SPRAWL"
+    ]
+  },
+  {
+    "name": "CHANGELOG.md",
+    "size": 10467,
+    "lines": 122,
+    "headings": [
+      "# CHANGELOG - ExamPreparer",
+      "## [2026-09-30] - Teamwork Swarm: Stepped Paging, Split Directives & Anime.js v4 Simulation Engine",
+      "### 1. AST Lexer, Parser & Grammar Slice",
+      "### 2. Multi-Page Stepper UI & Reading Tracker Slice",
+      "### 3. Responsive Split Container & Interactive Simulation Engine"
+    ]
+  },
+  {
+    "name": "PROJECT.md",
+    "size": 11755,
+    "lines": 163,
+    "headings": [
+      "# Project: ExamPreparer Modern Web Optimization Fortress",
+      "## Architecture",
+      "## Feature Inventory",
+      "## Milestones",
+      "## Interface Contracts"
+    ]
+  },
+  {
+    "name": "README.md",
+    "size": 1450,
+    "lines": 36,
+    "headings": [
+      "## Getting Started",
+      "# or",
+      "# or",
+      "# or",
+      "## Learn More"
+    ]
+  },
+  {
+    "name": "RESEARCH_DOSSIER.md",
+    "size": 6480,
+    "lines": 73,
+    "headings": [
+      "# RESEARCH DOSSIER: PEMETAAN & AUDIT ARSITEKTUR EXAMPREPARER",
+      "## 1. RINGKASAN EKSEKUTIF",
+      "### Metrik Kuantitatif Swarm:",
+      "## 2. ARSITEKTUR UTAMA SISTEM (EXAMPREPARER)",
+      "### 2.1. App Router & Navigation Flow (`src/app/`)"
+    ]
+  },
+  {
+    "name": "RESEARCH_DOSSIER_100.md",
+    "size": 8461,
+    "lines": 104,
+    "headings": [
+      "# RESEARCH DOSSIER: AUDIT 100 AGENT SWARM",
+      "## EFISIENSI DOM, PLAYFUL UX, RENDERER RUMUS & GRAFIK 2D/3D, SERTA KEPATUHAN LEAN MATH",
+      "## 1. RINGKASAN EKSEKUTIF",
+      "## 2. TEMUAN KRITIS & MATRIKS REKOMENDASI ARSITEKTUR",
+      "### 2.1. Efisiensi & Ketahanan DOM (Bottleneck Ditemukan)"
+    ]
+  },
+  {
+    "name": "tasks.md",
+    "size": 477,
+    "lines": 6,
+    "headings": [
+      "# Tasks: Optimasi Efisiensi DOM & Math Tokenizer Cache"
+    ]
+  },
+  {
+    "name": "TEST_READY.md",
+    "size": 11922,
+    "lines": 192,
+    "headings": [
+      "# TEST_READY \u2014 ExamPreparer Modern Web Optimization Fortress",
+      "## 1. Test Runner Command & Environment",
+      "# 1. Eksekusi Vitest Unit & Stress Regression Suite",
+      "# 2. Verifikasi Konsistensi Tipe TypeScript (Zero Emit)",
+      "# 3. Verifikasi Kompilasi & Build Produksi Next.js"
+    ]
+  },
+  {
+    "name": "TIMEBOXED_EVOLUTION_DOSSIER.md",
+    "size": 9418,
+    "lines": 117,
+    "headings": [
+      "# TIMEBOXED COUNCIL SWARM: CONTINUOUS EVOLUTION DOSSIER",
+      "## 1. Ringkasan Eksekutif & Metrik Evolusi",
+      "## 2. Matriks Temuan & Rekayasa 5 Domain Kursus",
+      "## 3. Investigasi Mendalam Cacat Kritis & Solusi Bedah",
+      "### 3.1. Cacat Kritis SPLIT-ADV-01: Premature Split Termination & Simulation Eviction"
+    ]
+  }
+]

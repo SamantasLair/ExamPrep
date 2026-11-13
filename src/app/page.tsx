@@ -82,8 +82,8 @@ export default function HomePage() {
         <WelcomeAnimation name={student.name} onComplete={() => setShowWelcome(false)} />
       )}
 
-      {/* TOP STUDIO APP BAR (Slim 52px) */}
-      <header className="h-13 border-b border-border/60 bg-card/90 backdrop-blur-md sticky top-0 z-20 px-4 md:px-6 flex items-center justify-between shrink-0">
+      {/* TOP STUDIO APP BAR (Unified 56px / h-14) */}
+      <header className="h-14 border-b border-border/60 bg-card/90 backdrop-blur-md sticky top-0 z-20 px-4 md:px-6 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
             <BookOpen className="w-3.5 h-3.5" />
@@ -98,6 +98,7 @@ export default function HomePage() {
             <div className="flex items-center gap-2 pr-2 border-r border-border/60">
               <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-muted-foreground overflow-hidden text-xs font-medium">
                 {student.avatar_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={student.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
                 ) : (
                   <User className="w-3.5 h-3.5" />
@@ -258,12 +259,12 @@ export default function HomePage() {
                   className={cn(
                     "w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer",
                     activeTab === 'past' 
-                      ? "bg-zinc-500/10 text-zinc-800 dark:text-zinc-200 font-semibold" 
+                      ? "bg-muted text-foreground font-semibold" 
                       : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                   )}
                 >
                   <div className="flex items-center gap-2.5">
-                    <Award className="w-3.5 h-3.5 text-zinc-500" />
+                    <Award className="w-3.5 h-3.5 text-muted-foreground" />
                     <span>Arsip / Selesai</span>
                   </div>
                   <span className="text-[11px] tabular-nums font-mono px-1.5 py-0.2 rounded-md bg-muted text-muted-foreground">
@@ -349,7 +350,7 @@ export default function HomePage() {
                   return (
                     <Card 
                       key={test.id} 
-                      className="rounded-xl border border-border/70 bg-card hover:border-zinc-400 dark:hover:border-zinc-600 transition-all p-4 flex flex-col justify-between space-y-3 shadow-2xs"
+                      className="rounded-xl border border-border/70 bg-card hover:border-primary/50 transition-all p-4 flex flex-col justify-between space-y-3 shadow-2xs"
                     >
                       <div>
                         {/* Pill Status Strip */}

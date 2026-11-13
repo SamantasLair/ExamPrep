@@ -1,0 +1,397 @@
+{
+  "captainId": "Cap-STR-01",
+  "domain": "structural_layout",
+  "auditSummary": {
+    "totalDirectoriesAudited": 39,
+    "totalFilesAudited": 205,
+    "architectureStatus": "MIXED_HEALTH",
+    "courseSliceStatus": "EXEMPLARY",
+    "adminSliceStatus": "NEEDS_REFACTORING",
+    "examSliceStatus": "HIGH_COMPLEXITY_MONOLITHS",
+    "studentSliceStatus": "NEEDS_SLICING",
+    "libSliceStatus": "HIGH_FIXTURE_POLLUTION",
+    "viewmodelsSliceStatus": "PARTIAL_SLICING"
+  },
+  "findings": [
+    {
+      "id": "FINDING-STR-01",
+      "severity": "CRITICAL",
+      "rule": "Vertical Slice & Anti-God-Component (<350 lines max, <200 lines sub-components)",
+      "component": "src/components/exam/ExamRunner.tsx",
+      "lines": 776,
+      "description": "ExamRunner.tsx adalah God-Component terbesar di repositori (776 baris). Menggabungkan orchestration kuis, timer countdown, virtualized item rendering, layout split-screen, HUD dialogs, dan state persistence.",
+      "impact": "Sulit dipelihara, rawan regresi rendering, dan menghabiskan context window saat debugging."
+    },
+    {
+      "id": "FINDING-STR-02",
+      "severity": "HIGH",
+      "rule": "Vertical Slice & Anti-God-Component (<200 lines ceiling)",
+      "component": "src/components/student/CourseBento.tsx",
+      "lines": 463,
+      "description": "CourseBento.tsx (463 baris) menggabungkan kalkulasi progres Dexie, daftar kelas wajib, rekomendasi kurikulum, dan render grid UI Bento dalam satu berkas monolitik.",
+      "impact": "Melanggar batas baris presentasi student slice, mencampurkan query data Dexie dengan komponen kartu presentasi."
+    },
+    {
+      "id": "FINDING-STR-03",
+      "severity": "HIGH",
+      "rule": "Vertical Slice & Anti-God-Component (<200 lines ceiling)",
+      "component": "Admin Monoliths (src/components/admin/)",
+      "lines": null,
+      "description": "Sejumlah komponen admin melebihi batas batas 200 baris: BankSoalInspector.tsx (379 baris), PrintModal.tsx (378 baris), BankSoalModals.tsx (301 baris), BankSoalPickerModal.tsx (287 baris), BankSoalTab.tsx (274 baris), PromptTab.tsx (225 baris).",
+      "impact": "Kompleksitas tinggi pada fitur bank soal dan administrasi cetak soal."
+    },
+    {
+      "id": "FINDING-STR-04",
+      "severity": "HIGH",
+      "rule": "Composable Sub-Hooks Ceiling (<150 lines ceiling)",
+      "component": "God-Hooks di src/viewmodels/ dan sub-hooks",
+      "lines": null,
+      "description": "Beberapa hook melebihi batas 150 baris: useBankSoalVM.ts (336 baris), useExamRunnerVM.ts (269 baris), useExamPageVM.ts (181 baris), useExamShortcuts.ts (168 baris), useAdminCourses.ts (162 baris), useAdminPrompt.ts (157 baris).",
+      "impact": "Hook memegang terlalu banyak tanggung jawab state yang seharusnya di-decompose ke sub-hooks composable."
+    },
+    {
+      "id": "FINDING-STR-05",
+      "severity": "MEDIUM",
+      "rule": "Architectural Placement & Separation of Concerns",
+      "component": "src/components/exam/ (Renderers & Shared UI)",
+      "lines": null,
+      "description": "Renderers konten (ChartRenderer.tsx, ContentBlockRenderer.tsx, DiagramRenderer.tsx, MathRenderer.tsx, StimulusRenderer.tsx, QuestionRenderer.tsx) ditaruh di root exam/, padahal digunakan bersama oleh Course, Admin Print, dan Review. Komponen LabelSelector.tsx bahkan hanya dipakai oleh admin, tetapi ditaruh di exam/.",
+      "impact": "Batas domain antara Exam Runner dan Question Rendering Engine kabur."
+    },
+    {
+      "id": "FINDING-STR-06",
+      "severity": "MEDIUM",
+      "rule": "Folder Flatness & Anti-Stack Sprawl",
+      "component": "src/components/admin/",
+      "lines": null,
+      "description": "Root src/components/admin/ menampung 18 berkas flat. Sembilan tab (AnalyticsTab, AttemptsTab, BankSoalTab, CoursesTab, DangerZoneTab, EditorTab, PromptTab, StudentsTab, TestsTab) tercampur dengan layout container dan modal. Modal terfragmentasi: PrintModal dan BankSoalPickerModal di root admin, sementara ImageInsertModal dan DiagramBuilderModal di modals/.",
+      "impact": "Navigasi struktur folder membingungkan dan tidak konsisten."
+    },
+    {
+      "id": "FINDING-STR-07",
+      "severity": "MEDIUM",
+      "rule": "Domain Isolation in ViewModels",
+      "component": "src/viewmodels/",
+      "lines": null,
+      "description": "Pemisahan domain subfolder hanya diterapkan pada src/viewmodels/admin/. Viewmodels untuk domain exam, student, dan bankSoal dibiarkan flat di root src/viewmodels/.",
+      "impact": "Pola arsitektur tidak seragam antar domain."
+    },
+    {
+      "id": "FINDING-STR-08",
+      "severity": "MEDIUM",
+      "rule": "Library vs Fixture Cleanliness",
+      "component": "src/lib/ (Mock pollution & Parsers)",
+      "lines": 3770,
+      "description": "src/lib/ tercemar lebih dari 2.000 baris mock data fixtures (mockData.ts: 801 baris, coursesMockData.ts: 746 baris, mockSupabase.ts: 523 baris) dan ~1.700 baris parser AST khusus. Terdapat juga duplikasi konsep di src/data/mockData.ts.",
+      "impact": "src/lib/ menjadi folder 'tong sampah' untuk utilitas, mock fixtures, dan parser kompleks."
+    },
+    {
+      "id": "FINDING-STR-09",
+      "severity": "LOW",
+      "rule": "Naming Convention Consistency",
+      "component": "Folder & File Naming Anomalies",
+      "lines": null,
+      "description": "Folder src/components/admin/bankSoal/ menggunakan camelCase sementara sibling-nya (course, editor, modals) lowercase. Di src/components/ui/, komponen radix menggunakan kebab-case/lowercase sementara komponen custom menggunakan PascalCase (AnimeBox.tsx, MockModeBanner.tsx, WelcomeAnimation.tsx). Route src/app/adminDoor menggunakan camelCase.",
+      "impact": "Ketidakkonsistenan kosmetik yang sedikit mengurangi kerapian konvensi."
+    },
+    {
+      "id": "FINDING-STR-10",
+      "severity": "CRITICAL_IMMUTABLE_SANCTUARY",
+      "rule": "Rule 12 Test Sanctuary & Rule 5 AST Anchors Protection",
+      "component": "tests/m1_challenger2_stress.test.tsx & tests/m2_challenger2_vestibular_typography.test.tsx",
+      "lines": null,
+      "description": "Pengujian otomatis membaca fisik file '../src/components/exam/ExamRunner.tsx' dan '../src/components/exam/QuestionRenderer.tsx' via path.resolve(). Mengharuskan keberadaan string AST pasti: 'const singleStimulusBlocks = useMemo(', '[content-visibility:auto]', 'virtualizer.getVirtualItems().map', 'animate-autosave-pulse', 'Tersimpan Otomatis', 'exam-viewport-transition', dan '[contain:layout_style_paint]'.",
+      "impact": "File ExamRunner.tsx dan QuestionRenderer.tsx TIDAK BOLEH dihapus atau dipindahkan jalurnya tanpa menjaga file asli dengan jangkar AST tersebut."
+    }
+  ],
+  "restructuringProposals": [
+    {
+      "id": "PROP-STR-01",
+      "title": "Admin Tabs & Modals Re-grouping",
+      "priority": "HIGH",
+      "category": "folder_reorganization",
+      "description": "Rapikan 18 file flat di src/components/admin/ dengan memindahkan seluruh Tab ke src/components/admin/tabs/ dan seluruh Modal ke src/components/admin/modals/.",
+      "proposedChanges": [
+        {
+          "action": "MOVE",
+          "from": "src/components/admin/AnalyticsTab.tsx",
+          "to": "src/components/admin/tabs/AnalyticsTab.tsx"
+        },
+        {
+          "action": "MOVE",
+          "from": "src/components/admin/AttemptsTab.tsx",
+          "to": "src/components/admin/tabs/AttemptsTab.tsx"
+        },
+        {
+          "action": "MOVE",
+          "from": "src/components/admin/BankSoalTab.tsx",
+          "to": "src/components/admin/tabs/BankSoalTab.tsx"
+        },
+        {
+          "action": "MOVE",
+          "from": "src/components/admin/CoursesTab.tsx",
+          "to": "src/components/admin/tabs/CoursesTab.tsx"
+        },
+        {
+          "action": "MOVE",
+          "from": "src/components/admin/DangerZoneTab.tsx",
+          "to": "src/components/admin/tabs/DangerZoneTab.tsx"
+        },
+        {
+          "action": "MOVE",
+          "from": "src/components/admin/EditorTab.tsx",
+          "to": "src/components/admin/tabs/EditorTab.tsx"
+        },
+        {
+          "action": "MOVE",
+          "from": "src/components/admin/PromptTab.tsx",
+          "to": "src/components/admin/tabs/PromptTab.tsx"
+        },
+        {
+          "action": "MOVE",
+          "from": "src/components/admin/StudentsTab.tsx",
+          "to": "src/components/admin/tabs/StudentsTab.tsx"
+        },
+        {
+          "action": "MOVE",
+          "from": "src/components/admin/StudentRosterCard.tsx",
+          "to": "src/components/admin/tabs/StudentRosterCard.tsx"
+        },
+        {
+          "action": "MOVE",
+          "from": "src/components/admin/TestsTab.tsx",
+          "to": "src/components/admin/tabs/TestsTab.tsx"
+        },
+        {
+          "action": "MOVE",
+          "from": "src/components/admin/BankSoalPickerModal.tsx",
+          "to": "src/components/admin/modals/BankSoalPickerModal.tsx"
+        },
+        {
+          "action": "MOVE",
+          "from": "src/components/admin/PrintModal.tsx",
+          "to": "src/components/admin/modals/PrintModal.tsx"
+        },
+        {
+          "action": "CREATE_BARREL",
+          "path": "src/components/admin/tabs/index.ts",
+          "description": "Export all tabs cleanly"
+        },
+        {
+          "action": "CREATE_BARREL",
+          "path": "src/components/admin/modals/index.ts",
+          "description": "Export all modals cleanly"
+        }
+      ],
+      "affectedConsumers": [
+        "src/components/admin/AdminDashboard.tsx",
+        "src/components/admin/AdminEditorTabContainer.tsx",
+        "src/components/admin/AdminPromptTabContainer.tsx",
+        "src/components/admin/AdminPrintContainer.tsx"
+      ],
+      "backwardCompatibilityShim": "Sediakan file barrel re-export sementara di src/components/admin/index.ts jika diperlukan konsumen luar."
+    },
+    {
+      "id": "PROP-STR-02",
+      "title": "Exam Renderers Modularization with Immutable AST Protection",
+      "priority": "HIGH",
+      "category": "god_component_slice",
+      "description": "Kelompokkan renderers konten soal (Chart, Diagram, Math, ContentBlock, Question, Stimulus) ke subfolder terisolasi src/components/exam/renderers/ atau pisahkan subkomponen tanpa menghapus file kanonikal demi menjaga AST check pada test suite.",
+      "proposedChanges": [
+        {
+          "action": "CREATE_FOLDER",
+          "path": "src/components/exam/renderers/"
+        },
+        {
+          "action": "SLICE_SUBCOMPONENTS",
+          "target": "src/components/exam/QuestionRenderer.tsx",
+          "description": "Ekstrak sub-renderer pilihan ganda dan pembahasan ke src/components/exam/renderers/parts/ (MultipleChoiceOptions.tsx, DiscussionPanel.tsx). Pertahankan QuestionRenderer.tsx di path kanonikal dengan [contain:layout_style_paint] untuk mematuhi tes m1_stress_challenge."
+        },
+        {
+          "action": "SLICE_SUBCOMPONENTS",
+          "target": "src/components/exam/ExamRunner.tsx",
+          "description": "Dekomposisi ExamRunner.tsx dari 776 baris menjadi sub-kanvas terisolasi di src/components/exam/parts/ (ExamActiveQuestionCanvas.tsx, ExamVirtualListMode.tsx, ExamAutoSaveStatus.tsx). Pertahankan jangkar AST kanonikal di ExamRunner.tsx (singleStimulusBlocks, [content-visibility:auto], virtualizer.getVirtualItems().map, animate-autosave-pulse, Tersimpan Otomatis, exam-viewport-transition)."
+        },
+        {
+          "action": "MOVE",
+          "from": "src/components/exam/LabelSelector.tsx",
+          "to": "src/components/admin/tabs/LabelSelector.tsx",
+          "note": "Atau src/components/common/LabelSelector.tsx dengan re-export shim di src/components/exam/LabelSelector.tsx karena hanya digunakan oleh admin prompt dan picker."
+        }
+      ],
+      "affectedConsumers": [
+        "src/app/exam/[id]/review/page.tsx",
+        "src/components/admin/PrintModal.tsx",
+        "src/components/course/ActivePracticeCanvas.tsx",
+        "src/components/admin/BankSoalPickerModal.tsx",
+        "src/components/admin/PromptTab.tsx"
+      ],
+      "backwardCompatibilityShim": "File kanonikal di src/components/exam/ tetap ada sebagai entry point dan AST anchor per Rule 12."
+    },
+    {
+      "id": "PROP-STR-03",
+      "title": "Student CourseBento Vertical Slicing",
+      "priority": "MEDIUM",
+      "category": "god_component_slice",
+      "description": "Dekomposisi CourseBento.tsx (463 baris) menjadi modul slice kohesif di bawah src/components/student/bento/.",
+      "proposedChanges": [
+        {
+          "action": "CREATE_SUBFOLDER",
+          "path": "src/components/student/bento/"
+        },
+        {
+          "action": "CREATE_HOOK",
+          "path": "src/components/student/bento/useStudentCourseProgress.ts",
+          "description": "Ekstrak pemuatan Dexie progress, perhitungan masteryScore, dan filtering enrolled/mandatory courses (<120 baris)."
+        },
+        {
+          "action": "CREATE_COMPONENT",
+          "path": "src/components/student/bento/EnrolledCourseCard.tsx",
+          "description": "Render kartu progress kelas yang sedang diikuti (<120 baris)."
+        },
+        {
+          "action": "CREATE_COMPONENT",
+          "path": "src/components/student/bento/MandatoryAssignmentsCard.tsx",
+          "description": "Render daftar penugasan wajib siswa (<100 baris)."
+        },
+        {
+          "action": "CREATE_COMPONENT",
+          "path": "src/components/student/bento/ExploreCoursesSection.tsx",
+          "description": "Render rekomendasi dan eksplorasi katalog (<120 baris)."
+        },
+        {
+          "action": "REFACTOR_PARENT",
+          "target": "src/components/student/CourseBento.tsx",
+          "description": "Rampingkan CourseBento.tsx menjadi container layout murni <150 baris."
+        }
+      ],
+      "affectedConsumers": [
+        "src/app/student/[id]/page.tsx",
+        "src/components/student/StudentDashboard.tsx"
+      ],
+      "backwardCompatibilityShim": "CourseBentoProps dan ekspor CourseBento tetap identik di src/components/student/CourseBento.tsx."
+    },
+    {
+      "id": "PROP-STR-04",
+      "title": "ViewModels Domain Modularization & Hook Decomposition",
+      "priority": "MEDIUM",
+      "category": "god_hook_slice",
+      "description": "Terapkan pemisahan domain pada viewmodels menyerupai src/viewmodels/admin/ ke domain exam/, student/, dan bankSoal/.",
+      "proposedChanges": [
+        {
+          "action": "CREATE_DOMAIN_FOLDER",
+          "path": "src/viewmodels/exam/",
+          "files": [
+            "src/viewmodels/exam/useExamRunnerVM.ts",
+            "src/viewmodels/exam/useExamPageVM.ts",
+            "src/viewmodels/exam/useExamReviewVM.ts",
+            "src/viewmodels/exam/useFocusTrackerVM.ts",
+            "src/viewmodels/exam/index.ts"
+          ]
+        },
+        {
+          "action": "CREATE_DOMAIN_FOLDER",
+          "path": "src/viewmodels/student/",
+          "files": [
+            "src/viewmodels/student/useStudentDashboardVM.ts",
+            "src/viewmodels/student/useStudentPortalVM.ts",
+            "src/viewmodels/student/index.ts"
+          ]
+        },
+        {
+          "action": "CREATE_DOMAIN_FOLDER",
+          "path": "src/viewmodels/bankSoal/",
+          "files": [
+            "src/viewmodels/bankSoal/useBankSoalVM.ts",
+            "src/viewmodels/bankSoal/index.ts"
+          ]
+        },
+        {
+          "action": "SLICE_HOOK",
+          "target": "useBankSoalVM.ts",
+          "description": "Pecah hook 336 baris menjadi useBankSoalFilters.ts (<100 baris) dan useBankSoalCrud.ts (<120 baris)."
+        },
+        {
+          "action": "SLICE_HOOK",
+          "target": "useExamRunnerVM.ts",
+          "description": "Pecah hook 269 baris menjadi useExamAnswers.ts (<100 baris) dan useExamTimerPersistence.ts (<120 baris)."
+        },
+        {
+          "action": "CREATE_BARREL_SHIMS",
+          "path": "src/viewmodels/",
+          "description": "Tetap sediakan re-export di src/viewmodels/useExamRunnerVM.ts dsb. agar impor yang ada tetap berfungsi tanpa breakages."
+        }
+      ],
+      "affectedConsumers": [
+        "src/app/exam/[id]/page.tsx",
+        "src/app/exam/[id]/review/page.tsx",
+        "src/app/student/[id]/page.tsx",
+        "src/components/admin/BankSoalTab.tsx"
+      ],
+      "backwardCompatibilityShim": "Sediakan re-export shims di root src/viewmodels/ untuk semua hook yang dipindahkan."
+    },
+    {
+      "id": "PROP-STR-05",
+      "title": "Lib & Data Architecture Segregation",
+      "priority": "LOW",
+      "category": "folder_reorganization",
+      "description": "Pisahkan fixture data pengujian/demo ke direktori data khusus (src/data/mock/ atau src/data/) dan kelompokkan parser ke src/lib/parsers/.",
+      "proposedChanges": [
+        {
+          "action": "CONSOLIDATE_MOCKS",
+          "source": [
+            "src/lib/mockData.ts",
+            "src/lib/coursesMockData.ts",
+            "src/lib/mockSupabase.ts"
+          ],
+          "target": "src/data/mocks/",
+          "note": "src/lib/mockData.ts dan coursesMockData.ts tetap menyediakan export shim karena banyak test suite (parser.test.ts, m1_stress_challenge.test.tsx) mengimpor langsung dari src/lib/mockData."
+        },
+        {
+          "action": "GROUP_PARSERS",
+          "source": [
+            "src/lib/parser.ts",
+            "src/lib/courseParser.ts",
+            "src/lib/leanDslParser.ts",
+            "src/lib/mathLexer.ts",
+            "src/lib/mathMotionParser.ts",
+            "src/lib/questionResolver.ts",
+            "src/lib/questionSerializer.ts"
+          ],
+          "target": "src/lib/parsers/",
+          "note": "Pertahankan barrel/shim di src/lib/ untuk mencegah kegagalan test suite leanDsl.test.ts dan parser.test.ts."
+        }
+      ],
+      "affectedConsumers": [
+        "tests/leanDsl.test.ts",
+        "tests/parser.test.ts",
+        "tests/m1_stress_challenge.test.tsx",
+        "tests/courseAuth.test.ts"
+      ],
+      "backwardCompatibilityShim": "Wajib mempertahankan file shim di src/lib/*.ts karena test suite mengimpor langsung jalur tersebut."
+    },
+    {
+      "id": "PROP-STR-06",
+      "title": "UI Components Directory Separation (Radix Primitives vs App Widgets)",
+      "priority": "LOW",
+      "category": "naming_unification",
+      "description": "Pisahkan komponen UI atomik shadcn/radix (kebab-case) dengan custom application presentation widgets (PascalCase) agar konvensi penamaan seragam.",
+      "proposedChanges": [
+        {
+          "action": "SEPARATE_SUBFOLDER",
+          "primitives": "src/components/ui/primitives/ (badge, button, card, dialog, input, label, progress, radio-group, scroll-area, separator, tabs, textarea)",
+          "widgets": "src/components/ui/widgets/ (AnimeBox.tsx, MockModeBanner.tsx, WelcomeAnimation.tsx)"
+        },
+        {
+          "action": "CREATE_BARREL",
+          "path": "src/components/ui/index.ts",
+          "description": "Re-export seluruh komponen primitive dan widget agar import path '@/components/ui/button' tetap valid via package export / path alias."
+        }
+      ],
+      "affectedConsumers": [
+        "Seluruh komponen di src/components/"
+      ],
+      "backwardCompatibilityShim": "Pertahankan file-file di root src/components/ui/ sebagai direct re-exports."
+    }
+  ]
+}

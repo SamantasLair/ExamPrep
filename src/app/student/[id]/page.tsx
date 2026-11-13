@@ -125,7 +125,6 @@ export default function StudentDashboardPage() {
               </Card>
             </div>
 
-            {/* Learning Trend Chart */}
             <Card className="shadow-2xs border-border/70 rounded-xl overflow-hidden">
               <CardHeader className="bg-muted/20 border-b p-3.5 sm:p-4 flex flex-row items-center justify-between">
                 <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
@@ -148,7 +147,6 @@ export default function StudentDashboardPage() {
             </Card>
           </div>
 
-          {/* RIGHT COLUMN: Exam History with Independent Internal Scroll */}
           <div className="lg:col-span-5 xl:col-span-5">
             <Card className="shadow-2xs border-border/70 rounded-xl flex flex-col h-full lg:max-h-[465px] bg-card overflow-hidden">
               <CardHeader className="bg-muted/20 border-b p-3.5 sm:p-4 flex flex-row items-center justify-between shrink-0">
@@ -176,16 +174,16 @@ export default function StudentDashboardPage() {
                           <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-md ${isPassing ? 'bg-green-500/10 text-green-700 dark:text-green-300' : 'bg-destructive/10 text-destructive'}`}>
                             KKM {att.tests?.passing_grade || 70}
                           </span>
-                          {(att as any).violation_count > 0 ? (
+                          {Number((att as unknown as Record<string, unknown>).violation_count) > 0 ? (
                             <span className="text-[10px] font-medium bg-destructive/10 text-destructive px-1.5 py-0.5 rounded-md">
-                              {(att as any).violation_count} Pelanggaran
+                              {String((att as unknown as Record<string, unknown>).violation_count)} Pelanggaran
                             </span>
                           ) : (
                             <span className="text-[10px] font-medium bg-green-500/10 text-green-700 dark:text-green-300 px-1.5 py-0.5 rounded-md">
                               Integritas Aman
                             </span>
                           )}
-                          {(att as any).offline_sync_at && (
+                          {Boolean((att as unknown as Record<string, unknown>).offline_sync_at) && (
                             <span className="text-[10px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded-md">
                               Offline Sync
                             </span>
@@ -200,7 +198,7 @@ export default function StudentDashboardPage() {
                         <Button 
                           size="sm" 
                           variant="outline" 
-                          onClick={() => router.push(`/exam/${att.test_id}/review`)}
+                          onClick={() => router.push(`/exam/${att.test_id}/review?attemptId=${att.id}`)}
                           className="h-7 px-2.5 text-[11px] font-medium rounded-lg border-border/80 hover:bg-muted"
                         >
                           Review
@@ -220,7 +218,6 @@ export default function StudentDashboardPage() {
           </div>
         </div>
 
-        {/* INTEGRATED COURSE LEARNING BENTO */}
         <div className="mt-8">
           <CourseBento studentId={studentId} />
         </div>

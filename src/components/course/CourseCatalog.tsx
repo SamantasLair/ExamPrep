@@ -9,7 +9,8 @@ import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import type { Course, CourseLevel } from '@/lib/types';
 import { INITIAL_COURSES } from '@/lib/coursesMockData';
-import { db, type CourseProgressRecord } from '@/lib/db';
+import { INITIAL_ENROLLMENTS } from '@/lib/mockData';
+import { db, type CourseProgressRecord, type CourseEnrollmentRecord } from '@/lib/db';
 import {
   Search,
   BookOpen,
@@ -20,7 +21,8 @@ import {
   Play,
   ArrowRight,
   Filter,
-  GraduationCap
+  GraduationCap,
+  AlertCircle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -67,32 +69,57 @@ const LEVEL_COLORS: Record<CourseLevel, { badge: string; border: string; bg: str
     bg: 'from-purple-500/10 to-transparent'
   },
   UMUM: {
-    badge: 'bg-zinc-500/10 text-zinc-700 dark:text-zinc-300 border-zinc-500/20',
-    border: 'border-zinc-500/30',
-    bg: 'from-zinc-500/10 to-transparent'
+    badge: 'bg-muted text-muted-foreground border-border',
+    border: 'border-border',
+    bg: 'from-muted/40 to-transparent'
+  },
+  KULIAH: {
+    badge: 'bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20',
+    border: 'border-violet-500/30',
+    bg: 'from-violet-500/10 to-transparent'
   }
 };
+
+type AssignmentFilter = 'ALL' | 'ASSIGNED' | 'ELECTIVE';
 
 export function CourseCatalog({ studentId }: CourseCatalogProps) {
   const [courses] = useState<Course[]>(INITIAL_COURSES);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua Kategori');
   const [selectedLevel, setSelectedLevel] = useState<string>('ALL');
+  const [assignmentFilter, setAssignmentFilter] = useState<AssignmentFilter>('ALL');
   const [progressMap, setProgressMap] = useState<Record<string, number>>({});
+  const [enrollments, setEnrollments] = useState<CourseEnrollmentRecord[]>([]);
 
   useEffect(() => {
-    async function loadProgress() {
+    async function loadData() {
       if (!studentId) {
-        // Fallback default sample progress when not logged in or testing
+        // Fallback default sample progress and enrollments when not logged in or testing
         setProgressMap({
           'course-geom-01': 65,
           'course-alj-01': 30
         });
+        const defaultEnrollments: CourseEnrollmentRecord[] = INITIAL_ENROLLMENTS.map((e) => ({
+          id: e.id,
+          userId: 'default_guest',
+          courseId: e.course_id,
+          status: e.status,
+          policy: e.policy,
+          assignedAt: e.assigned_at,
+          dueDate: e.due_date,
+          completedAt: e.completed_at,
+          progressPct: e.progress_pct ?? 0
+        }));
+        setEnrollments(defaultEnrollments);
         return;
       }
 
       try {
-        const records = await db.courseProgress.where('userId').equals(studentId).toArray();
+        const [records, enrollRecords] = await Promise.all([
+          db.courseProgress.where('userId').equals(studentId).toArray(),
+          db.courseEnrollments.where('userId').equals(studentId).toArray()
+        ]);
+
         const map: Record<string, number> = {};
         records.forEach((rec: CourseProgressRecord) => {
           map[rec.courseId] = rec.overallProgress;
@@ -104,14 +131,53 @@ export function CourseCatalog({ studentId }: CourseCatalogProps) {
           map['course-kalk-01'] = 20;
         }
         setProgressMap(map);
+
+        if (enrollRecords.length > 0) {
+          setEnrollments(enrollRecords);
+        } else {
+          const userEnrollments = INITIAL_ENROLLMENTS.filter((e) => e.user_id === studentId);
+          const fallbackList: CourseEnrollmentRecord[] = (userEnrollments.length > 0
+            ? userEnrollments
+            : INITIAL_ENROLLMENTS
+          ).map((e) => ({
+            id: e.id,
+            userId: studentId,
+            courseId: e.course_id,
+            status: e.status,
+            policy: e.policy,
+            assignedAt: e.assigned_at,
+            dueDate: e.due_date,
+            completedAt: e.completed_at,
+            progressPct: e.progress_pct ?? 0
+          }));
+          setEnrollments(fallbackList);
+        }
       } catch {
         setProgressMap({
           'course-geom-01': 50
         });
+        setEnrollments(INITIAL_ENROLLMENTS.map((e) => ({
+          id: e.id,
+          userId: studentId,
+          courseId: e.course_id,
+          status: e.status,
+          policy: e.policy,
+          assignedAt: e.assigned_at,
+          dueDate: e.due_date,
+          completedAt: e.completed_at,
+          progressPct: e.progress_pct ?? 0
+        })));
       }
     }
-    loadProgress();
+    loadData();
   }, [studentId]);
+
+  // Fast mapping of course ID to enrollment record
+  const enrollmentMap = useMemo(() => {
+    const map = new Map<string, CourseEnrollmentRecord>();
+    enrollments.forEach((e) => map.set(e.courseId, e));
+    return map;
+  }, [enrollments]);
 
   const filteredCourses = useMemo(() => {
     return courses.filter((course) => {
@@ -128,14 +194,52 @@ export function CourseCatalog({ studentId }: CourseCatalogProps) {
 
       const matchLevel = selectedLevel === 'ALL' || course.level === selectedLevel;
 
-      return matchSearch && matchCategory && matchLevel;
+      // Assignment Tab Filtering
+      const enrollment = enrollmentMap.get(course.id);
+      let matchAssignment = true;
+      if (assignmentFilter === 'ASSIGNED') {
+        matchAssignment = enrollment?.policy === 'mandatory';
+      } else if (assignmentFilter === 'ELECTIVE') {
+        matchAssignment = !enrollment || enrollment.policy === 'elective';
+      }
+
+      return matchSearch && matchCategory && matchLevel && matchAssignment;
     });
-  }, [courses, searchQuery, selectedCategory, selectedLevel]);
+  }, [courses, searchQuery, selectedCategory, selectedLevel, assignmentFilter, enrollmentMap]);
 
   return (
     <div className="space-y-6">
       {/* FILTER & SEARCH COCKPIT */}
       <div className="p-4 rounded-xl border border-border/70 bg-card/60 backdrop-blur-sm space-y-4">
+        {/* Quick Assignment Tabs */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-border/40 scrollbar-none">
+          <span className="text-[11px] font-medium text-muted-foreground px-2 flex items-center gap-1 shrink-0">
+            <Layers className="w-3.5 h-3.5" />
+            Tampilan:
+          </span>
+          {[
+            { key: 'ALL', label: 'Semua Kursus' },
+            { key: 'ASSIGNED', label: 'Ditugaskan ke Saya' },
+            { key: 'ELECTIVE', label: 'Kursus Pilihan' }
+          ].map((tab) => {
+            const isActive = assignmentFilter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                onClick={() => setAssignmentFilter(tab.key as AssignmentFilter)}
+                className={cn(
+                  'px-3 py-1 text-xs font-medium rounded-lg transition-all shrink-0 cursor-pointer border',
+                  isActive
+                    ? 'bg-primary text-primary-foreground font-semibold border-primary shadow-2xs'
+                    : 'bg-muted/40 text-muted-foreground border-transparent hover:bg-muted hover:text-foreground'
+                )}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Instant Search Bar */}
           <div className="relative flex-1">
@@ -197,18 +301,19 @@ export function CourseCatalog({ studentId }: CourseCatalogProps) {
         </div>
       </div>
 
-      {/* COURSE CARDS GRID */}
       {filteredCourses.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {filteredCourses.map((course) => {
             const progress = progressMap[course.id] ?? 0;
             const isEnrolled = progress > 0;
             const levelStyle = LEVEL_COLORS[course.level] || LEVEL_COLORS.UMUM;
+            const enrollment = enrollmentMap.get(course.id);
+            const isMandatory = enrollment?.policy === 'mandatory';
 
             return (
               <Card
                 key={course.id}
-                className="rounded-xl border border-border/70 bg-card hover:border-zinc-400 dark:hover:border-zinc-600 transition-all flex flex-col justify-between overflow-hidden group shadow-2xs hover:shadow-xs"
+                className="rounded-xl border border-border/70 bg-card hover:border-primary/50 transition-all flex flex-col justify-between overflow-hidden group shadow-2xs hover:shadow-xs"
               >
                 <div>
                   {/* Visual Abstract Cover Pattern Header */}
@@ -222,12 +327,23 @@ export function CourseCatalog({ studentId }: CourseCatalogProps) {
                     <div className="absolute inset-0 bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none" />
 
                     <div className="flex items-center justify-between relative z-10">
-                      <Badge
-                        variant="outline"
-                        className={cn('text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5', levelStyle.badge)}
-                      >
-                        {course.level}
-                      </Badge>
+                      <div className="flex items-center gap-1.5">
+                        <Badge
+                          variant="outline"
+                          className={cn('text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5', levelStyle.badge)}
+                        >
+                          {course.level}
+                        </Badge>
+                        {isMandatory && (
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 border-amber-500/40 text-amber-700 dark:text-amber-300 bg-amber-500/10 flex items-center gap-1"
+                          >
+                            <AlertCircle className="w-2.5 h-2.5" />
+                            <span>Tugas Wajib</span>
+                          </Badge>
+                        )}
+                      </div>
                       <div className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground bg-background/80 backdrop-blur-xs px-2 py-0.5 rounded-md border border-border/50">
                         <Clock className="w-3 h-3 text-muted-foreground" />
                         <span>{course.estimated_hours} Jam</span>

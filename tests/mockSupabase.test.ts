@@ -75,5 +75,7 @@ describe('Mock Supabase Client Integration', () => {
     expect(data!.length).toBeGreaterThanOrEqual(1);
     expect(data![0].question_id).toBeDefined();
     expect(typeof data![0].p_score).toBe('number');
+    expect(typeof data![0].d_score).toBe('number');
+    expect(typeof data![0].d_status).toBe('string');
   });
 });

@@ -1,0 +1,56 @@
+[
+  {
+    "ticket_id": "TICKET-9-1",
+    "action": "REFINE",
+    "parent_id": "node-root-baseline",
+    "branch_id": "vertical-slice-baseline-refine",
+    "target_baseline_score": 1.0,
+    "role_assignment": "Pareto Refiner",
+    "instructions": "Refine parent node node-root-baseline. Aim to surpass baseline metric 1.0000."
+  },
+  {
+    "ticket_id": "TICKET-9-2",
+    "action": "REFINE",
+    "parent_id": "node-ui-refine-f01f99",
+    "branch_id": "ui-matrix-current-refine-refine",
+    "target_baseline_score": 1.0,
+    "role_assignment": "Pareto Refiner",
+    "instructions": "Refine parent node node-ui-refine-f01f99. Aim to surpass baseline metric 1.0000."
+  },
+  {
+    "ticket_id": "TICKET-9-3",
+    "action": "BATCH",
+    "parent_id": "node-root-baseline",
+    "branch_id": "vertical-slice-baseline-alt1",
+    "target_baseline_score": 1.0,
+    "role_assignment": "Alternative Variant Explorer",
+    "instructions": "Explore orthogonal design variations around node-root-baseline. Try contrasting algorithmic parameters."
+  },
+  {
+    "ticket_id": "TICKET-9-4",
+    "action": "BATCH",
+    "parent_id": "node-ui-refine-f01f99",
+    "branch_id": "ui-matrix-current-refine-alt2",
+    "target_baseline_score": 1.0,
+    "role_assignment": "Alternative Variant Explorer",
+    "instructions": "Explore orthogonal design variations around node-ui-refine-f01f99. Try contrasting algorithmic parameters."
+  },
+  {
+    "ticket_id": "TICKET-9-5",
+    "action": "OPEN_ROOT",
+    "parent_id": null,
+    "branch_id": "root-exploratory-5",
+    "target_baseline_score": 0.0,
+    "role_assignment": "Root Explorer",
+    "instructions": "Explore a fundamentally new hypothesis or formulation decoupled from existing branches."
+  },
+  {
+    "ticket_id": "TICKET-9-6",
+    "action": "OPEN_ROOT",
+    "parent_id": null,
+    "branch_id": "root-exploratory-6",
+    "target_baseline_score": 0.0,
+    "role_assignment": "Root Explorer",
+    "instructions": "Explore a fundamentally new hypothesis or formulation decoupled from existing branches."
+  }
+]

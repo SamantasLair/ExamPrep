@@ -233,5 +233,29 @@ Kata **KOMPREHENSIF** menurut KBBI berarti luas dan lengkap.
       expect(q.labels?.length).toBeGreaterThan(0);
     }
   });
+
+  it('should parse course callouts and extract inline and block math into calloutBlocks', async () => {
+    const { parseCourseMarkdown } = await import('../src/lib/courseParser');
+    const md = `
+### Sistem Koordinat
+
+> [!NOTE] Catatan Penting
+> Setiap titik $P(x, y, z)$ dalam ruang memiliki vektor posisi $\\vec{r} = x\\mathbf{i} + y\\mathbf{j} + z\\mathbf{k}$ dengan panjang $\\|\\vec{r}\\| = \\sqrt{x^2 + y^2 + z^2}$.
+`;
+    const blocks = parseCourseMarkdown(md);
+    const callout = blocks.find((b) => b.type === 'callout');
+    expect(callout).toBeDefined();
+    expect(callout?.calloutType).toBe('NOTE');
+    expect(callout?.calloutTitle).toBe('Catatan Penting');
+    expect(callout?.calloutBlocks).toBeDefined();
+    expect(callout?.calloutBlocks?.length).toBeGreaterThan(1);
+
+    const mathBlocks = callout?.calloutBlocks?.filter((b) => b.type === 'math-inline');
+    expect(mathBlocks?.length).toBe(3);
+    expect(mathBlocks?.[0].content).toBe('P(x, y, z)');
+    expect(mathBlocks?.[1].content).toBe('\\vec{r} = x\\mathbf{i} + y\\mathbf{j} + z\\mathbf{k}');
+    expect(mathBlocks?.[2].content).toBe('\\|\\vec{r}\\| = \\sqrt{x^2 + y^2 + z^2}');
+  });
 });
+
 

@@ -8,14 +8,15 @@ Konteks: File ini adalah *Index/Graph Hub* untuk seluruh pilar teoretis dan prak
 
 ## 🗺️ Peta Konsep (Graph View)
 
-\`\`\`mermaid
+```mermaid
 graph TD
     A[ExamPreparer Enterprise] --> B(Frontend Architecture)
     A --> C(Backend & Data Layer)
     A --> D(User Experience & HCI)
     A --> E(Security & Integrity)
 
-    B -->|Pattern| B1[[01_MVVM_CLEAN_ARCHITECTURE]]
+    B -->|Pattern| B1[[01_VERTICAL_SLICE_ARCHITECTURE]]
+    B -->|Legacy/Historical| B0[[01_ARCHIVED_MVVM_CLEAN_ARCHITECTURE]]
     B -->|Network| B2[[03_OFFLINE_FIRST_RESILIENCE]]
 
     C -->|Analytics| C1[[02_ITEM_RESPONSE_THEORY]]
@@ -24,14 +25,15 @@ graph TD
     D -->|Design System| D1[[06_PLAYFUL_CLEAN_UI]]
 
     E -->|Proctoring| E1[[05_BROWSER_HEURISTIC_PROCTORING]]
-\`\`\`
+```
 
 ## 📚 Daftar Dokumen
 
 Berikut adalah penjabaran mendalam dari masing-masing pilar yang dapat dipertanggungjawabkan secara akademis:
 
-1. **[[01_MVVM_CLEAN_ARCHITECTURE]]**
-   Membahas mengapa kita memisahkan logika ke dalam `use...VM.ts` (*ViewModel*) dan tidak mencampurnya di dalam *Component* React.
+1. **[[01_VERTICAL_SLICE_ARCHITECTURE]]** *(Primer)*
+   Arsitektur modern frontend React 19 & Next.js 16: Transisi dari monolitik MVVM God-Hooks menuju *Vertical Feature Slices* dan *Composable Domain Sub-Hooks*.
+   - *Arsip Historis:* [[01_ARCHIVED_MVVM_CLEAN_ARCHITECTURE]] (Pola dasar pemisahan ViewModel awal).
 2. **[[02_ITEM_RESPONSE_THEORY]]**
    Klarifikasi bahwa kita menggunakan formula deterministik statistik dari *Classical Test Theory* (CTT), **bukan** Model Machine Learning.
 3. **[[03_OFFLINE_FIRST_RESILIENCE]]**

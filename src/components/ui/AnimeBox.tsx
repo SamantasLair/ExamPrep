@@ -63,10 +63,23 @@ export function AnimeBox({
   ...rest
 }: AnimeBoxProps) {
   const elementRef = useRef<HTMLDivElement | null>(null);
+  const onCompleteRef = useRef(onComplete);
+  const animatePropsRef = useRef(animateProps);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+    animatePropsRef.current = animateProps;
+  });
+
+  const prefersReduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
   useEffect(() => {
     const el = elementRef.current;
-    if (!el) return;
+    if (!el || prefersReduced) {
+      if (el) el.style.opacity = '1';
+      onCompleteRef.current?.();
+      return;
+    }
 
     const baseConfig = PRESET_CONFIGS[preset] || PRESET_CONFIGS.page;
     const finalParams: Record<string, unknown> = {
@@ -74,25 +87,25 @@ export function AnimeBox({
       ...(duration !== undefined ? { duration } : {}),
       ...(delay !== undefined ? { delay } : {}),
       ...(ease !== undefined ? { ease } : {}),
-      ...(animateProps || {})
+      ...(animatePropsRef.current || {})
     };
 
-    if (onComplete) {
-      finalParams.onComplete = onComplete;
+    if (onCompleteRef.current) {
+      finalParams.onComplete = () => onCompleteRef.current?.();
     }
 
-    const anim = animate(el, finalParams as any);
+    const anim = animate(el, finalParams as Parameters<typeof animate>[1]);
 
     return () => {
       anim.revert();
     };
-  }, [preset, duration, delay, ease, animateProps, onComplete]);
+  }, [preset, duration, delay, ease, prefersReduced]);
 
   return (
     <Component
       ref={elementRef}
       className={className}
-      style={{ opacity: 0, ...style }}
+      style={{ opacity: prefersReduced ? 1 : 0, ...style }}
       {...rest}
     >
       {children}

@@ -45,8 +45,8 @@ export function useStudentDashboardVM(studentId: string) {
         if (!attemptsErr && attemptsData) {
           setAttempts(attemptsData as EnrichedAttempt[]);
         }
-      } catch (err: any) {
-        setError(err.message || 'Terjadi kesalahan sistem.');
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : String(err));
       } finally {
         setLoading(false);
       }

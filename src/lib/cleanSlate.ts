@@ -1,13 +1,9 @@
 import { db } from './db';
+import { clearFallbackCache } from '@/components/course/learn/SubChapterFallbackGenerator';
+import { clearSubChapterContextCache } from '@/lib/coursesMockData';
+import { resetMockData } from '@/lib/mockSupabase';
 
-/**
- * Cleanses all client-side persistent exam caches and Dexie tables.
- * Empties Dexie tables: sessions, answersQueue, scratchpads, flagged, testsCache,
- * offlineSubmissions, courseProgress, progressDeltas.
- * Cleanses localStorage keys starting with 'exaprep_' and 'exam_session_'.
- */
 export async function clearAllLocalExamData(): Promise<void> {
-  // 1. Clear Dexie IndexedDB tables
   try {
     await Promise.all([
       db.sessions.clear(),
@@ -18,12 +14,25 @@ export async function clearAllLocalExamData(): Promise<void> {
       db.offlineSubmissions.clear(),
       db.courseProgress.clear(),
       db.progressDeltas.clear(),
+      db.courseEnrollments.clear(),
+      db.coursesCache.clear(),
+      db.questions.clear(),
     ]);
   } catch (error) {
     console.error('Failed to clear some Dexie tables:', error);
   }
 
-  // 2. Clear matching localStorage keys
+  if (typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined') {
+    try {
+      sessionStorage.clear();
+    } catch (error) {
+      console.error('Failed to clear sessionStorage:', error);
+    }
+  }
+
+  clearFallbackCache();
+  clearSubChapterContextCache();
+
   if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
     try {
       const keysToRemove: string[] = [];
@@ -40,4 +49,6 @@ export async function clearAllLocalExamData(): Promise<void> {
       console.error('Failed to clear matching localStorage keys:', error);
     }
   }
+
+  resetMockData();
 }

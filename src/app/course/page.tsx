@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { CourseCatalog } from '@/components/course/CourseCatalog';
 import { Button } from '@/components/ui/button';
@@ -15,27 +15,34 @@ import {
 } from 'lucide-react';
 import type { StudentRow } from '@/lib/types';
 
-export default function CourseDiscoveryPage() {
-  const [student, setStudent] = useState<StudentRow | null>(null);
+function getSavedStudent(): StudentRow | null {
+  if (typeof window === 'undefined') return null;
+  const savedStudentStr = localStorage.getItem('exaprep_student');
+  if (!savedStudentStr) return null;
+  try {
+    return JSON.parse(savedStudentStr);
+  } catch {
+    return null;
+  }
+}
 
-  useEffect(() => {
-    const savedStudentStr = localStorage.getItem('exaprep_student');
-    if (savedStudentStr) {
-      try {
-        setStudent(JSON.parse(savedStudentStr));
-      } catch {
-        /* ignore invalid local storage */
-      }
-    }
-  }, []);
+export default function CourseDiscoveryPage() {
+  const student = useSyncExternalStore(
+    (onStoreChange) => {
+      window.addEventListener('storage', onStoreChange);
+      return () => window.removeEventListener('storage', onStoreChange);
+    },
+    getSavedStudent,
+    () => null
+  );
 
   return (
     <AnimeBox
       preset="page"
       className="min-h-screen flex flex-col bg-background text-foreground select-none"
     >
-      {/* MODERN COMMAND BAR (Slim 52px, Sticky Header) */}
-      <header className="h-13 border-b border-border/60 bg-card/90 backdrop-blur-md sticky top-0 z-20 px-4 md:px-6 flex items-center justify-between shrink-0">
+      {/* MODERN COMMAND BAR (Unified 56px / h-14, Sticky Header) */}
+      <header className="h-14 border-b border-border/60 bg-card/90 backdrop-blur-md sticky top-0 z-20 px-4 md:px-6 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
           <Link href="/">
             <Button
@@ -97,17 +104,14 @@ export default function CourseDiscoveryPage() {
             </p>
           </div>
 
-          {/* Abstract Pattern Graphic */}
           <div className="absolute right-4 bottom-2 opacity-5 pointer-events-none hidden md:block">
             <GraduationCap className="w-48 h-48" />
           </div>
         </div>
 
-        {/* Course Catalog Component */}
         <CourseCatalog studentId={student?.id || null} />
       </main>
 
-      {/* FOOTER BAR */}
       <footer className="border-t border-border/60 py-4 px-6 text-center text-xs text-muted-foreground bg-card/30">
         <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2">

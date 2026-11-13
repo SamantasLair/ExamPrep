@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import { createPortal } from 'react-dom';
+import { useIsClient } from '@/hooks/useIsClient';
 import type { Question } from '@/lib/types';
 import { QuestionRenderer } from '@/components/exam/QuestionRenderer';
 import { Button } from '@/components/ui/button';
@@ -15,7 +17,7 @@ interface PrintModalProps {
   printColumns: '1' | '2';
   setPrintColumns: (val: '1' | '2') => void;
   printPaperSize: string;
-  setPrintPaperSize: (val: any) => void;
+  setPrintPaperSize: (val: 'A4' | 'F4' | 'Custom') => void;
   customPaperWidth: number;
   setCustomPaperWidth: (val: number) => void;
   customPaperHeight: number;
@@ -27,7 +29,7 @@ interface PrintModalProps {
   printAnswersAtEnd: boolean;
   setPrintAnswersAtEnd: (val: boolean) => void;
   printAnswerStyle: 'solid' | 'outlined' | 'minimalist' | 'boxed' | 'bracket';
-  setPrintAnswerStyle: (val: any) => void;
+  setPrintAnswerStyle: (val: 'solid' | 'outlined' | 'minimalist' | 'boxed' | 'bracket') => void;
   printFontSize: number;
   setPrintFontSize: (val: number) => void;
   printGraphicScale: number;
@@ -76,7 +78,10 @@ export function PrintModal({
   duration,
   questions,
 }: PrintModalProps) {
-  return (
+  const mounted = useIsClient();
+  if (!mounted || typeof document === 'undefined') return null;
+
+  return createPortal(
     <div className="fixed inset-0 z-50 bg-background flex flex-col print:static print:h-auto print:bg-white print:overflow-visible print:block print-main-parent">
       <style>{printDocumentStyle.css}</style>
       <div className="border-b p-4 flex flex-col items-start gap-4 bg-card print:hidden shadow-sm">
@@ -117,7 +122,7 @@ export function PrintModal({
               <select 
                 className="h-7 text-xs border rounded px-1.5 bg-background flex-1"
                 value={printPaperSize}
-                onChange={(e) => setPrintPaperSize(e.target.value as any)}
+                onChange={(e) => setPrintPaperSize(e.target.value as 'A4' | 'F4' | 'Custom')}
               >
                 <option value="A4">A4 (210×297)</option>
                 <option value="F4">F4 / Folio (215.9×330.2)</option>
@@ -177,7 +182,7 @@ export function PrintModal({
                   <select 
                     className="h-6 text-[10px] border rounded px-1 flex-1 bg-background"
                     value={printAnswerStyle}
-                    onChange={(e) => setPrintAnswerStyle(e.target.value as any)}
+                    onChange={(e) => setPrintAnswerStyle(e.target.value as 'solid' | 'outlined' | 'minimalist' | 'boxed' | 'bracket')}
                   >
                     <option value="solid">Sirkel Solid</option>
                     <option value="outlined">Sirkel Outline</option>
@@ -300,7 +305,7 @@ export function PrintModal({
                         </div>
                       </div>
                       {printSideBySide && (
-                        <div className="pl-6 border-l border-dashed border-gray-300">
+                        <div className="pl-6 border-l border-dashed border-border">
                           <QuestionRenderer 
                             question={q} 
                             disabled 
@@ -367,6 +372,7 @@ export function PrintModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

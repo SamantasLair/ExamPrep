@@ -17,7 +17,7 @@ export interface TrendPoint {
   score: number;
   testName?: string;
   date?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface StudentTrendChartProps {
@@ -28,7 +28,7 @@ export interface StudentTrendChartProps {
     score: number;
     testName?: string;
     date?: string;
-    [key: string]: any;
+    [key: string]: unknown;
   }>;
 }
 
@@ -67,12 +67,12 @@ export function StudentTrendChart({ chartData }: StudentTrendChartProps) {
             boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
           }}
           labelStyle={{ fontWeight: 'bold', color: '#111827', marginBottom: '4px' }}
-          // @ts-ignore: Recharts types
-          formatter={(value: any, name: any, props: any) => [
+          // @ts-expect-error Recharts tooltip formatter prop variance
+          formatter={(value: unknown, _name: unknown, props: { payload?: { testName?: string; label?: string } }) => [
             <span key="score" className="font-bold">
-              {value}{' '}
+              {String(value)}{' '}
               <span className="font-normal text-xs text-muted-foreground">
-                ({props.payload.testName || props.payload.label || 'Ujian'})
+                ({props.payload?.testName || props.payload?.label || 'Ujian'})
               </span>
             </span>,
             'Skor',

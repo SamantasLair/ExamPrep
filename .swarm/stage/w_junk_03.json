@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-10-11T04:43:19Z",
+  "leaked_files": [
+    ".\\.next\\dev\\logs\\next-development.log",
+    ".\\scratch\\audit_courses.ts",
+    ".\\scratch\\customize_payload.py",
+    ".\\scratch\\deep_audit_engine.py",
+    ".\\scratch\\find_split.ts",
+    ".\\scratch\\generate_100_compact.py",
+    ".\\scratch\\generate_100_payload.py",
+    ".\\scratch\\prepare_timeboxed_payload.py",
+    ".\\scratch\\run_audit.ts",
+    ".\\scratch\\scan_junk.py",
+    ".\\scratch\\test_adversarial.test.ts"
+  ],
+  "status": "audited"
+}

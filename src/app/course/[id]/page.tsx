@@ -3,20 +3,18 @@
 import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AnimeBox } from '@/components/ui/AnimeBox';
 import { CourseSyllabus } from '@/components/course/CourseSyllabus';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { getCourseByIdOrSlug } from '@/lib/coursesMockData';
-import { getCourseProgressLocal, type CourseProgressRecord } from '@/lib/db';
+import { getCourseProgressLocal } from '@/lib/db';
 import type { Course, StudentRow, UserCourseProgress } from '@/lib/types';
 import {
   ArrowLeft,
   BookOpen,
   Compass,
   BarChart2,
-  AlertCircle,
-  PlayCircle
+  AlertCircle
 } from 'lucide-react';
 
 interface PageProps {
@@ -29,19 +27,17 @@ export default function CourseDetailPage(props: PageProps) {
   const courseId = resolvedParams.id;
 
   const router = useRouter();
-  const [course, setCourse] = useState<Course | null>(null);
+  const [course, setCourse] = useState<Course | null>(() => getCourseByIdOrSlug(courseId) || null);
   const [student, setStudent] = useState<StudentRow | null>(null);
   const [progress, setProgress] = useState<UserCourseProgress | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState<boolean>(() => !getCourseByIdOrSlug(courseId));
 
   useEffect(() => {
-    // 1. Resolve Course Data
     const foundCourse = getCourseByIdOrSlug(courseId);
     if (foundCourse) {
       setCourse(foundCourse);
     }
 
-    // 2. Resolve Active Student from localStorage
     let currentStudentId: string | null = null;
     const savedStudentStr = localStorage.getItem('exaprep_student');
     if (savedStudentStr) {
@@ -54,11 +50,11 @@ export default function CourseDetailPage(props: PageProps) {
       }
     }
 
-    // 3. Load User Course Progress from Dexie / Local Storage
     async function loadProgress() {
       const studentIdToQuery = currentStudentId || 'EXA-001';
+      const canonicalCourseId = foundCourse?.id || courseId;
       try {
-        const localRec = await getCourseProgressLocal(courseId, studentIdToQuery);
+        const localRec = await getCourseProgressLocal(canonicalCourseId, studentIdToQuery);
         if (localRec) {
           setProgress({
             id: localRec.id,
@@ -102,7 +98,7 @@ export default function CourseDetailPage(props: PageProps) {
           <div className="space-y-1">
             <h2 className="text-base font-bold text-foreground">Kursus Tidak Ditemukan</h2>
             <p className="text-xs text-muted-foreground">
-              Modul pembelajaran dengan pengenal <span className="font-mono font-semibold">"{courseId}"</span> tidak terdaftar dalam kurikulum aktif.
+              Modul pembelajaran dengan pengenal <span className="font-mono font-semibold">&quot;{courseId}&quot;</span> tidak terdaftar dalam kurikulum aktif.
             </p>
           </div>
           <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
@@ -128,12 +124,9 @@ export default function CourseDetailPage(props: PageProps) {
   }
 
   return (
-    <AnimeBox
-      preset="page"
-      className="min-h-screen flex flex-col bg-background text-foreground select-none"
-    >
-      {/* 1. UNIFIED COMMAND BAR (Slim 52px Sticky Header) */}
-      <header className="h-13 border-b border-border/60 bg-card/90 backdrop-blur-md sticky top-0 z-20 px-4 md:px-6 flex items-center justify-between shrink-0">
+    <div className="min-h-screen flex flex-col bg-background text-foreground select-none">
+      {/* 1. UNIFIED COMMAND BAR (Unified 56px / h-14 Sticky Header) */}
+      <header className="h-14 border-b border-border/60 bg-card/90 backdrop-blur-md sticky top-0 z-20 px-4 md:px-6 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <Link href="/course">
             <Button
@@ -194,6 +187,6 @@ export default function CourseDetailPage(props: PageProps) {
           </p>
         </div>
       </footer>
-    </AnimeBox>
+    </div>
   );
 }

@@ -1,0 +1,39 @@
+{
+  "target_directories": [
+    "_fondasi",
+    "_doctrine"
+  ],
+  "overlaps_identified": [
+    {
+      "category": "Numbering Collision & Scope Overlap",
+      "files": [
+        "_fondasi/01_MVVM_CLEAN_ARCHITECTURE.md",
+        "_fondasi/01_VERTICAL_SLICE_ARCHITECTURE.md"
+      ],
+      "description": "Both files share prefix 01 and address architectural boundaries in ExamPreparer. Vertical Slice Architecture supersedes MVVM Clean Architecture in modern React/Vite implementations."
+    },
+    {
+      "category": "Cross-Directory Functional Duplication",
+      "files": [
+        "_fondasi/06_PLAYFUL_CLEAN_UI.md",
+        "_doctrine/PLAYFUL_CLEAN_UI_DOCTRINE.md"
+      ],
+      "description": "Direct content duplication between _fondasi/06_PLAYFUL_CLEAN_UI.md and _doctrine/PLAYFUL_CLEAN_UI_DOCTRINE.md. Doctrine version is more comprehensive/recent."
+    }
+  ],
+  "obsolete_or_stale_files": [
+    {
+      "file": "_doctrine/BIG_DATA_DOCTRINE.md",
+      "reason": "ExamPreparer is a client-side IndexedDB/Dexie single-page exam application; big data database sharding/distributed doctrines are obsolete for current scope."
+    },
+    {
+      "file": "_doctrine/RELATIONAL_TAXONOMY_DOCTRINE.md",
+      "reason": "Dated relational taxonomy guidelines superseded by local Dexie schema definitions."
+    }
+  ],
+  "recommendations": [
+    "Consolidate 01 numbering in _fondasi to unique identifiers.",
+    "Merge _fondasi/06_PLAYFUL_CLEAN_UI.md into _doctrine/PLAYFUL_CLEAN_UI_DOCTRINE.md or vice versa.",
+    "Archive or remove obsolete doctrine files (_doctrine/BIG_DATA_DOCTRINE.md, _doctrine/RELATIONAL_TAXONOMY_DOCTRINE.md)."
+  ]
+}

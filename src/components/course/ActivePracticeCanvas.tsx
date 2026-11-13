@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useRef } from 'react';
 import type { Question } from '@/lib/types';
 import { ContentBlockList } from '@/components/exam/ContentBlockRenderer';
+import { isAnswerCorrect } from './hooks/quizSessionUtils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -27,6 +28,9 @@ export interface ActivePracticeCanvasProps {
   onSubmitAnswer?: (questionId: string | number, answerKey: string, isCorrect: boolean) => void;
   submitted?: boolean;
   disabled?: boolean;
+  onNextQuestion?: () => void;
+  isLastQuestion?: boolean;
+  onFinishExercise?: () => void;
 }
 
 export function ActivePracticeCanvas({
@@ -38,15 +42,19 @@ export function ActivePracticeCanvas({
   onSubmitAnswer,
   submitted = false,
   disabled = false,
+  onNextQuestion,
+  isLastQuestion = false,
+  onFinishExercise,
 }: ActivePracticeCanvasProps) {
   const [, startTransition] = useTransition();
   // Progressive Hint Disclosure level: 0 = none, 1 = concept (theory), 2 = related formula/practice
   const [hintLevel, setHintLevel] = useState<number>(0);
   const [showDiscussionManual, setShowDiscussionManual] = useState<boolean>(false);
+  const hintContainerRef = useRef<HTMLDivElement>(null);
+  const discussionContainerRef = useRef<HTMLDivElement>(null);
 
   const isGraded = submitted;
-  const isCorrect = isGraded && selectedAnswer === question.correctAnswer;
-  const isWrong = isGraded && !!selectedAnswer && selectedAnswer !== question.correctAnswer;
+  const isCorrect = isGraded && isAnswerCorrect(selectedAnswer, question.correctAnswer);
 
   const theoryTips = (question.tips || []).filter((t) => t.type === 'THEORY');
   const practiceTips = (question.tips || []).filter((t) => t.type === 'PRACTICE');
@@ -61,13 +69,35 @@ export function ActivePracticeCanvas({
   };
 
   const handleRevealNextHint = () => {
-    setHintLevel((prev) => Math.min(prev + 1, 2));
+    setHintLevel((prev) => {
+      const nextLevel = Math.min(prev + 1, 2);
+      // Auto-scroll to hint container smoothly after state update
+      setTimeout(() => {
+        hintContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+      return nextLevel;
+    });
+  };
+
+  const handleToggleDiscussion = () => {
+    setShowDiscussionManual((prev) => {
+      const next = !prev;
+      if (next) {
+        setTimeout(() => {
+          discussionContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 60);
+      }
+      return next;
+    });
   };
 
   const handleCheckAnswer = () => {
     if (!selectedAnswer || isGraded) return;
     const correct = selectedAnswer === question.correctAnswer;
     onSubmitAnswer?.(question.id, selectedAnswer, correct);
+    setTimeout(() => {
+      discussionContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 100);
   };
 
   return (
@@ -128,7 +158,7 @@ export function ActivePracticeCanvas({
                 onClick={() => handleSelect(opt.key)}
                 className={cn(
                   'group relative flex items-start gap-3.5 p-3.5 sm:p-4 rounded-xl border transition-all duration-150 select-none text-sm',
-                  !disabled && !isGraded && 'cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-600 hover:bg-muted/30',
+                  !disabled && !isGraded && 'cursor-pointer hover:border-foreground/30 hover:bg-muted/30',
                   isThisSelected && !isGraded && 'border-primary bg-primary/[0.04] ring-1 ring-primary/25 shadow-2xs',
                   isThisCorrect && 'border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/25 shadow-2xs',
                   isThisWrongPick && 'border-rose-500 bg-rose-500/10 ring-1 ring-rose-500/25 shadow-2xs',
@@ -139,11 +169,11 @@ export function ActivePracticeCanvas({
                 {/* Tactile Keycap Badge */}
                 <div
                   className={cn(
-                    'w-7 h-7 rounded-lg text-xs font-semibold flex items-center justify-center shrink-0 border transition-all mt-0.5 shadow-2xs',
-                    isThisSelected && !isGraded && 'bg-primary text-primary-foreground border-primary scale-105',
-                    isThisCorrect && 'bg-emerald-600 text-white border-emerald-600 scale-105',
-                    isThisWrongPick && 'bg-rose-600 text-white border-rose-600',
-                    !isThisSelected && !isThisCorrect && !isThisWrongPick && 'bg-muted/60 text-muted-foreground border-border/80 group-hover:border-zinc-400 group-hover:text-foreground'
+                    'w-8 h-8 rounded-xl font-mono text-xs font-bold flex items-center justify-center shrink-0 border transition-all mt-0.5 shadow-2xs',
+                    isThisSelected && !isGraded && 'bg-primary text-primary-foreground border-primary scale-105 animate-keycap-pop',
+                    isThisCorrect && 'bg-emerald-600 text-white border-emerald-600 scale-105 animate-keycap-pop',
+                    isThisWrongPick && 'bg-rose-600 text-white border-rose-600 animate-keycap-pop',
+                    !isThisSelected && !isThisCorrect && !isThisWrongPick && 'bg-muted/60 text-muted-foreground border-border/80 group-hover:border-foreground/30 group-hover:text-foreground'
                   )}
                 >
                   {opt.key}
@@ -191,7 +221,7 @@ export function ActivePracticeCanvas({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => setShowDiscussionManual((prev) => !prev)}
+              onClick={handleToggleDiscussion}
               className="text-xs font-medium text-muted-foreground hover:text-foreground gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5 text-primary" />
@@ -201,7 +231,7 @@ export function ActivePracticeCanvas({
           )}
         </div>
 
-        {!isGraded && (
+        {!isGraded ? (
           <Button
             type="button"
             size="sm"
@@ -212,12 +242,32 @@ export function ActivePracticeCanvas({
             <span>Cek Jawaban</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Button>
+        ) : !isLastQuestion ? (
+          <Button
+            type="button"
+            size="sm"
+            onClick={onNextQuestion}
+            className="text-xs font-semibold px-4 gap-1.5 shadow-2xs bg-primary text-primary-foreground hover:bg-primary/90 transition-all"
+          >
+            <span>Soal Berikutnya</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="sm"
+            onClick={onFinishExercise}
+            className="text-xs font-semibold px-4 gap-1.5 shadow-2xs bg-emerald-600 hover:bg-emerald-700 text-white transition-all"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>Selesaikan Latihan ✓</span>
+          </Button>
         )}
       </div>
 
       {/* Progressive Hint Disclosure Panels */}
       {hintLevel > 0 && (
-        <div className="space-y-3 pt-1">
+        <div ref={hintContainerRef} className="space-y-3 pt-1 scroll-mt-6">
           {/* Level 1: Konsep Dasar / Teori */}
           {hintLevel >= 1 && theoryTips.length > 0 && (
             <Card className="border-blue-200/80 dark:border-blue-900/40 bg-blue-50/40 dark:bg-blue-950/20 shadow-none">
@@ -256,7 +306,7 @@ export function ActivePracticeCanvas({
 
       {/* Instant Feedback: Pembahasan Lengkap */}
       {(isGraded || showDiscussionManual) && question.discussion && question.discussion.length > 0 && (
-        <Card className="border-border/80 bg-muted/40 shadow-none animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <Card ref={discussionContainerRef} className="border-border/80 bg-muted/40 shadow-none animate-in fade-in slide-in-from-bottom-2 duration-200 scroll-mt-6">
           <CardContent className="p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2">
               <div className="flex items-center gap-2">

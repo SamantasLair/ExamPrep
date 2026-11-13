@@ -1,0 +1,278 @@
+{
+  "captainId": "Cap-JNK-01",
+  "domain": "junk_artifacts",
+  "timestamp": "2026-10-11T04:46:00Z",
+  "summary": {
+    "totalSafeToDelete": 13,
+    "totalNeedsReview": 7,
+    "totalProtected": 5,
+    "totalSafeEmptyDirs": 1,
+    "totalProtectedEmptyDirs": 3,
+    "totalNeedsReviewEmptyDirs": 3
+  },
+  "findings": [
+    {
+      "path": "test_delete_this.txt",
+      "type": "file",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 956,
+      "description": "File teks sementara percontohan drafting soal dengan kesalahan ketik eksplisit ('[Delete this]', 'Maaf, terjadi kesalahan penulisan'). Ditinggalkan di root workspace.",
+      "rationale": "Tidak memiliki dependensi kode, tidak terikat ke test runner, dan sengaja dinamai untuk dihapus."
+    },
+    {
+      "path": "test-update.mjs",
+      "type": "file",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 1471,
+      "description": "Skrip ad-hoc Node.js lama (Maret 2026) untuk pengujian manual update baris database Supabase remote.",
+      "rationale": "Memuat hardcoded credential JWT anon key lama. Bukan bagian dari build, CI, maupun vitest suite. Berpotensi menjadi security leak bila ter-commit."
+    },
+    {
+      "path": "tsconfig.tsbuildinfo",
+      "type": "file",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 219035,
+      "description": "Cache kompilasi incremental TypeScript di root.",
+      "rationale": "Cache transien yang sudah terdaftar di .gitignore (line 41). Dibuat ulang secara otomatis saat tsc atau build berjalan."
+    },
+    {
+      "path": ".next/dev/logs/next-development.log",
+      "type": "file",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 1500,
+      "description": "Log runtime server Next.js dev.",
+      "rationale": "Log sementara yang berada di direktori .next/ yang ter-ignore di git."
+    },
+    {
+      "path": "scratch/audit_courses.ts",
+      "type": "file",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 5535,
+      "description": "Skrip audit course data sekali pakai dari sesi investigasi sebelumnya.",
+      "rationale": "Artefak scratch sisa yang tidak diimpor oleh aplikasi produksi maupun suite vitest."
+    },
+    {
+      "path": "scratch/customize_payload.py",
+      "type": "file",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 5282,
+      "description": "Skrip Python generator payload swarm sekali pakai.",
+      "rationale": "Artefak scratch sisa operasi swarm terdahulu."
+    },
+    {
+      "path": "scratch/deep_audit_engine.py",
+      "type": "file",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 14006,
+      "description": "Skrip engine audit swarm standalone dari sprint timeboxed.",
+      "rationale": "Skrip orkestrasi sementara yang dijalankan secara lokal di scratch/."
+    },
+    {
+      "path": "scratch/find_split.ts",
+      "type": "file",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 740,
+      "description": "Skrip analisis pemisahan string / delimiters.",
+      "rationale": "Skrip uji coba sekali pakai."
+    },
+    {
+      "path": "scratch/generate_100_compact.py",
+      "type": "file",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 4799,
+      "description": "Generator payload compact untuk 100 worker.",
+      "rationale": "Generator payload transien."
+    },
+    {
+      "path": "scratch/generate_100_payload.py",
+      "type": "file",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 7173,
+      "description": "Generator payload awal untuk 100 worker.",
+      "rationale": "Generator payload transien."
+    },
+    {
+      "path": "scratch/prepare_timeboxed_payload.py",
+      "type": "file",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 5440,
+      "description": "Skrip pembuat payload timeboxed evolution.",
+      "rationale": "Generator payload transien."
+    },
+    {
+      "path": "scratch/run_audit.ts",
+      "type": "file",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 4909,
+      "description": "Runner TypeScript audit sisa eksperimen.",
+      "rationale": "Skrip scratch sisa."
+    },
+    {
+      "path": "scratch/scan_junk.py",
+      "type": "file",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 1648,
+      "description": "Skrip pemindaian cepat yang dibuat oleh subagent worker Wkr-JNK-03.",
+      "rationale": "Skrip internal pencarian yang telah selesai bertugas."
+    },
+    {
+      "path": "src/__tests__",
+      "type": "directory",
+      "classification": "SAFE_TO_DELETE",
+      "sizeBytes": 0,
+      "description": "Direktori kosong tanpa file di dalam src/.",
+      "rationale": "Konfigurasi vitest.config.ts mendefinisikan lokasi test pada include: ['tests/**/*.{test,spec}.*']. Folder ini kosong dan tidak digunakan."
+    },
+    {
+      "path": "scratch/test_adversarial.test.ts",
+      "type": "file",
+      "classification": "NEEDS_REVIEW",
+      "sizeBytes": 7294,
+      "description": "Test suite adversarial untuk courseParser & coursesMockData di scratch/.",
+      "rationale": "Memuat pengujian batas sintaks stepped paging ('---page---') di dalam code block. Meskipun di scratch/, sebagian asersi mungkin bernilai tinggi untuk digabungkan ke tests/courseParserStepped.test.ts sebelum dihapus."
+    },
+    {
+      "path": "Teks.txt",
+      "type": "file",
+      "classification": "NEEDS_REVIEW",
+      "sizeBytes": 5277,
+      "description": "Dokumen instruksi prompt 'ExaPrep Question Generator' dengan contoh KaTeX, Recharts, dan JSXGraph.",
+      "rationale": "Sudah terdaftar di .gitignore (line 35). Berisi dokumentasi panduan prompt AI manual untuk pembuatan soal. Disarankan dipindahkan ke .agents/ atau folder dokumentasi daripada dihapus langsung."
+    },
+    {
+      "path": "scripts/evaluate_ui_matrix.py",
+      "type": "file",
+      "classification": "NEEDS_REVIEW",
+      "sizeBytes": 18418,
+      "description": "Skrip evaluasi kepatuhan 5 UI Rules (Rule Y, Z, H, P, K) untuk Dream-RSI Engine.",
+      "rationale": "Meskipun awalnya dikira junk oleh leaf worker, file ini adalah tooling audit deterministik untuk aturan UI di AGENTS.md. Wajib dipertahankan di scripts/."
+    },
+    {
+      "path": "database_schema_full.sql",
+      "type": "file",
+      "classification": "NEEDS_REVIEW",
+      "sizeBytes": 17086,
+      "description": "Dump skema database SQL lengkap.",
+      "rationale": "Terdaftar di .gitignore (line 49). Perlu konfirmasi pemilik apakah dump ini masih relevan untuk referensi schema atau sudah usang."
+    },
+    {
+      "path": "supabase_update_enterprise.sql",
+      "type": "file",
+      "classification": "NEEDS_REVIEW",
+      "sizeBytes": 14113,
+      "description": "Skrip SQL migrasi fitur enterprise Supabase.",
+      "rationale": "Perlu ditinjau apakah migrasi ini sudah dijalankan di database produksi atau perlu disimpan di folder migrations/."
+    },
+    {
+      "path": "Soal/Matematika",
+      "type": "directory",
+      "classification": "NEEDS_REVIEW",
+      "sizeBytes": 0,
+      "description": "Folder kosong kategori subjek pada bank soal lokal Soal/.",
+      "rationale": "Merupakan placeholder struktur kategori mata pelajaran untuk bank soal. Perlu konfirmasi user sebelum dihapus."
+    },
+    {
+      "path": "Soal/PengetahuanAlam",
+      "type": "directory",
+      "classification": "NEEDS_REVIEW",
+      "sizeBytes": 0,
+      "description": "Folder kosong kategori subjek pada bank soal lokal Soal/.",
+      "rationale": "Merupakan placeholder struktur kategori mata pelajaran untuk bank soal."
+    },
+    {
+      "path": "Soal/S1Ilkom/BigData",
+      "type": "directory",
+      "classification": "NEEDS_REVIEW",
+      "sizeBytes": 0,
+      "description": "Folder kosong sub-kategori prodi S1 Ilkom pada bank soal lokal Soal/.",
+      "rationale": "Merupakan placeholder struktur kategori mata pelajaran untuk bank soal."
+    },
+    {
+      "path": ".swarm/",
+      "type": "directory",
+      "classification": "NEEDS_REVIEW",
+      "sizeBytes": 150000,
+      "description": "Direktori stage dan koordinasi swarm aktif.",
+      "rationale": "Sedang digunakan oleh sesi pembersihan saat ini. Boleh dihapus secara aman HANYA SETELAH seluruh proses swarm selesai dan laporan disintesis."
+    },
+    {
+      "path": "demo/",
+      "type": "directory",
+      "classification": "IMMUTABLE_SANCTUARY",
+      "sizeBytes": 0,
+      "description": "Direktori aset percontohan dan demo soal.",
+      "rationale": "DILINDUNGI MUTLAK oleh AGENTS.md Rule 12 (IMMUTABLE SANCTUARY). Dilarang dimodifikasi, dipindahkan, atau dihapus (termasuk folder kosong di dalamnya seperti demo/soal/*) tanpa perintah tertulis eksplisit dari pengguna."
+    },
+    {
+      "path": "test/",
+      "type": "directory",
+      "classification": "IMMUTABLE_SANCTUARY",
+      "sizeBytes": 0,
+      "description": "Direktori rangkaian pengujian komprehensif (alias test/).",
+      "rationale": "DILINDUNGI MUTLAK oleh AGENTS.md Rule 12 (IMMUTABLE SANCTUARY) & Protocol §7 (Test Invariant)."
+    },
+    {
+      "path": "tests/",
+      "type": "directory",
+      "classification": "IMMUTABLE_SANCTUARY",
+      "sizeBytes": 0,
+      "description": "Direktori utama suite pengujian vitest (tests/).",
+      "rationale": "DILINDUNGI MUTLAK oleh AGENTS.md Rule 12 (IMMUTABLE SANCTUARY) & Protocol §7 (Test Invariant)."
+    },
+    {
+      "path": "_dream_ledger/",
+      "type": "directory",
+      "classification": "IMMUTABLE_SANCTUARY",
+      "sizeBytes": 34855,
+      "description": "Penyimpanan persistent discovery trees (SQLite & tickets) Dream-RSI.",
+      "rationale": "DILINDUNGI MUTLAK oleh Protocol §1 (DREAM-RSI SUPREME EXECUTIVE ENGINE). Menjadi world-model historis navigasi penjelajahan."
+    },
+    {
+      "path": "AGENTS.md",
+      "type": "file",
+      "classification": "IMMUTABLE_SANCTUARY",
+      "sizeBytes": 9867,
+      "description": "Konstitusi dan batasan arsitektur repositori ExamPreparer.",
+      "rationale": "Dokumen tata kelola tertinggi workspace."
+    }
+  ],
+  "safeToDeleteFiles": [
+    "test_delete_this.txt",
+    "test-update.mjs",
+    "tsconfig.tsbuildinfo",
+    ".next/dev/logs/next-development.log",
+    "scratch/audit_courses.ts",
+    "scratch/customize_payload.py",
+    "scratch/deep_audit_engine.py",
+    "scratch/find_split.ts",
+    "scratch/generate_100_compact.py",
+    "scratch/generate_100_payload.py",
+    "scratch/prepare_timeboxed_payload.py",
+    "scratch/run_audit.ts",
+    "scratch/scan_junk.py",
+    "src/__tests__"
+  ],
+  "protectedFiles": [
+    "demo/",
+    "demo/soal/Matematika",
+    "demo/soal/PengetahuanAlam",
+    "demo/soal/S1Ilkom/BigData",
+    "test/",
+    "tests/",
+    "_dream_ledger/",
+    "_dream_ledger/dream_history.db",
+    "_dream_ledger/tickets.json",
+    "AGENTS.md",
+    "scripts/evaluate_ui_matrix.py"
+  ],
+  "reviewRequiredFiles": [
+    "scratch/test_adversarial.test.ts",
+    "Teks.txt",
+    "database_schema_full.sql",
+    "supabase_update_enterprise.sql",
+    "Soal/Matematika",
+    "Soal/PengetahuanAlam",
+    "Soal/S1Ilkom/BigData",
+    ".swarm/"
+  ]
+}

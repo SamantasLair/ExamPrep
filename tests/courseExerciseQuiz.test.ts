@@ -341,7 +341,7 @@ describe('Course Exercise & Quiz Regression Test Suite (SW-T04)', () => {
       expect(getMasteryRating(25)).toBe('Novice');
       expect(getMasteryRating(49)).toBe('Novice');
       expect(getMasteryRating(49.9)).toBe('Novice');
-      expect(getMasteryBadgeClass('Novice')).toContain('border-zinc-500/30');
+      expect(getMasteryBadgeClass('Novice')).toContain('border-border');
     });
 
     it("classifies score 50 - 69 as 'Competent'", () => {
@@ -373,6 +373,65 @@ describe('Course Exercise & Quiz Regression Test Suite (SW-T04)', () => {
         expect(typeof badgeClass).toBe('string');
         expect(badgeClass.length).toBeGreaterThan(0);
       }
+    });
+  });
+
+  /* --------------------------------------------------------------------------
+   * 5. OpenBook Exercise Draft Persistence & Subchapter Mastery Calculation (Issue #4)
+   * -------------------------------------------------------------------------- */
+  describe('5. OpenBook Draft Persistence & Subchapter Mastery Calculation', () => {
+    it('verifies draft key construction and storage hydration format', () => {
+      const courseId = 'course-geom-01';
+      const subChapterId = 'sub-geom-101-1';
+      const exerciseId = 'ex-geom-101-1-1';
+      const draftKey = `practice-draft-${courseId}-${subChapterId}-${exerciseId}`;
+
+      expect(draftKey).toBe('practice-draft-course-geom-01-sub-geom-101-1-ex-geom-101-1-1');
+
+      const mockPayload = {
+        answers: { 'q-1': 'A', 'q-2': 'B' },
+        submittedStatus: { 'q-1': true, 'q-2': true },
+        updatedAt: Date.now(),
+      };
+
+      const serialized = JSON.stringify(mockPayload);
+      const parsed = JSON.parse(serialized);
+      expect(parsed.answers['q-1']).toBe('A');
+      expect(parsed.submittedStatus['q-1']).toBe(true);
+    });
+
+    it('calculates subchapter mastery incorporating completed exercises accurately', () => {
+      const activeSubChapter = {
+        id: 'sub-test',
+        chapter_id: 'chap-1',
+        title: 'Subchapter Test',
+        order_index: 1,
+        materials: [{ id: 'mat-1', subchapter_id: 'sub-test', title: 'Mat 1', content: '', order_index: 1 }],
+        exercises: [{ id: 'ex-1', subchapter_id: 'sub-test', title: 'Ex 1', question_ids: ['q1'], order_index: 1 }],
+        quizzes: [{ id: 'quiz-1', subchapter_id: 'sub-test', title: 'Quiz 1', question_ids: ['q2'], passing_score: 70, order_index: 1 }],
+      };
+
+      const total = activeSubChapter.materials.length + activeSubChapter.exercises.length + activeSubChapter.quizzes.length;
+      expect(total).toBe(3);
+
+      // Scenario 1: Only material done -> 33%
+      let completedMaterials = ['mat-1'];
+      let exerciseScores: Record<string, number> = {};
+      let quizScores: Record<string, number> = {};
+      let matDone = activeSubChapter.materials.filter((m) => completedMaterials.includes(m.id)).length;
+      let exDone = activeSubChapter.exercises.filter((e) => (exerciseScores[e.id] ?? 0) > 0).length;
+      let qzDone = activeSubChapter.quizzes.filter((q) => (quizScores[q.id] ?? 0) >= q.passing_score).length;
+      expect(Math.round(((matDone + exDone + qzDone) / total) * 100)).toBe(33);
+
+      // Scenario 2: Material + Exercise completed -> 67%
+      exerciseScores = { 'ex-1': 80 };
+      exDone = activeSubChapter.exercises.filter((e) => (exerciseScores[e.id] ?? 0) > 0).length;
+      expect(Math.round(((matDone + exDone + qzDone) / total) * 100)).toBe(67);
+
+      // Scenario 3: Material + Exercise + Quiz passed -> 100%
+      quizScores = { 'quiz-1': 85 };
+      qzDone = activeSubChapter.quizzes.filter((q) => (quizScores[q.id] ?? 0) >= q.passing_score).length;
+      expect(Math.round(((matDone + exDone + qzDone) / total) * 100)).toBe(100);
     });
   });
 });

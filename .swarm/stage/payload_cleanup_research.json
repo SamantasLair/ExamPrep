@@ -1,0 +1,144 @@
+{
+  "Subagents": [
+    {
+      "Role": "Cap-JNK-01 (Junk Artifacts & Ephemeral Leftovers Captain)",
+      "TypeName": "self",
+      "Model": "flash",
+      "Workspace": "inherit",
+      "Prompt": "[BOOST-CAPTAIN: JUNK ARTIFACTS]\nDomain: junk_artifacts\nObjective: Identifikasi dan audit menyeluruh semua junk file, file temporer (scratch scripts, .bak, .tmp, unneeded dumps, obsolete test scripts di root), empty directories, dan log sisa.\nTugas:\n1. Koordinasi temuan dari w_junk_01.json sampai w_junk_04.json di .swarm/stage/.\n2. Analisis risiko penghapusan per file (SAFE_TO_DELETE, NEEDS_REVIEW, IMMUTABLE_SANCTUARY).\n3. Sintesiskan laporan akhir ke .swarm/stage/dossier_junk_artifacts.json dengan format:\n{\n  \"captainId\": \"Cap-JNK-01\",\n  \"domain\": \"junk_artifacts\",\n  \"findings\": [...],\n  \"safeToDeleteFiles\": [...],\n  \"protectedFiles\": [...]\n}"
+    },
+    {
+      "Role": "Cap-ORP-01 (Dead Code & Orphan Components Captain)",
+      "TypeName": "self",
+      "Model": "flash",
+      "Workspace": "inherit",
+      "Prompt": "[BOOST-CAPTAIN: ORPHAN & DEAD CODE]\nDomain: orphan_dead_code\nObjective: Audit komponen, modul, hooks, dan dependensi package.json yang tidak pernah diimpor atau digunakan (dead code / zombie files) di src/.\nTugas:\n1. Koordinasi temuan dari w_orphan_01.json sampai w_orphan_04.json di .swarm/stage/.\n2. Lakukan call-graph reachability check: pastikan file yang dicurigai orphan benar-benar tidak memiliki consumer di app routes maupun tests.\n3. Sintesiskan laporan akhir ke .swarm/stage/dossier_orphan_dead_code.json dengan format:\n{\n  \"captainId\": \"Cap-ORP-01\",\n  \"domain\": \"orphan_dead_code\",\n  \"findings\": [...],\n  \"confirmedOrphanFiles\": [...],\n  \"unusedDependencies\": [...]\n}"
+    },
+    {
+      "Role": "Cap-STR-01 (Directory Architecture & Vertical Slice Captain)",
+      "TypeName": "self",
+      "Model": "flash",
+      "Workspace": "inherit",
+      "Prompt": "[BOOST-CAPTAIN: DIRECTORY ARCHITECTURE]\nDomain: structural_layout\nObjective: Audit penataan struktur folder src/, konsistensi konvensi penamaan (PascalCase vs camelCase), dan kepatuhan Vertical Slice Architecture (<200 baris, subfolder kohesif).\nTugas:\n1. Koordinasi temuan dari w_struct_01.json sampai w_struct_04.json di .swarm/stage/.\n2. Evaluasi layout folder: src/components/{admin,course,exam,student,ui}, src/lib, src/viewmodels.\n3. Buat rencana restrukturisasi (pemindahan berkas / re-grouping) yang bersih dengan daftar pembaruan import path.\n4. Sintesiskan ke .swarm/stage/dossier_structural_layout.json dengan format:\n{\n  \"captainId\": \"Cap-STR-01\",\n  \"domain\": \"structural_layout\",\n  \"findings\": [...],\n  \"restructuringProposals\": [...]\n}"
+    },
+    {
+      "Role": "Cap-DOC-01 (Documentation & Root Cleanliness Captain)",
+      "TypeName": "self",
+      "Model": "flash",
+      "Workspace": "inherit",
+      "Prompt": "[BOOST-CAPTAIN: DOC & MEMORY HYGIENE]\nDomain: doc_memory_hygiene\nObjective: Audit file dokumentasi di root (*.md), _fondasi/, _doctrine/, dan _memory/. Bersihkan duplikasi panduan, tata kelola changelog, dan arsip usang.\nTugas:\n1. Koordinasi temuan dari w_doc_01.json sampai w_doc_04.json di .swarm/stage/.\n2. Identifikasi dokumen yang dapat diarsipkan atau dirapikan ke direktori khusus dokumentasi.\n3. Sintesiskan ke .swarm/stage/dossier_doc_memory_hygiene.json dengan format:\n{\n  \"captainId\": \"Cap-DOC-01\",\n  \"domain\": \"doc_memory_hygiene\",\n  \"findings\": [...],\n  \"docCleanlinessPlan\": [...]\n}"
+    },
+    {
+      "Role": "Wkr-JNK-01",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Scan root directory dan scratch/ untuk skrip sementara, generator satu kali pakai, file dump (.bak, .tmp, .log, old scratch). Catat path, ukuran, dan peruntukannya. Tulis hasil ke .swarm/stage/w_junk_01.json"
+    },
+    {
+      "Role": "Wkr-JNK-02",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Scan direktori kosong, folder cache sisa (.turbo, .next cache sisa, .swarm sisa lama), dan file artefak sementara. Tulis hasil ke .swarm/stage/w_junk_02.json"
+    },
+    {
+      "Role": "Wkr-JNK-03",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Audit file log, transcript lama, atau file scratch di direktori luar yang tercecer ke repositori kerja. Tulis hasil ke .swarm/stage/w_junk_03.json"
+    },
+    {
+      "Role": "Wkr-JNK-04",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Periksa git status (untracked files), kategorisasikan mana yang file permanen vs junk yang aman dihapus vs sanctuary test/demo. Tulis hasil ke .swarm/stage/w_junk_04.json"
+    },
+    {
+      "Role": "Wkr-ORP-01",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Analisis semua file di src/components/: cek apakah ada komponen TS/TSX yang tidak di-import oleh file apapun (0 consumers). Tulis hasil ke .swarm/stage/w_orphan_01.json"
+    },
+    {
+      "Role": "Wkr-ORP-02",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Analisis package.json dependencies vs seluruh import statement di src/. Temukan dependencies yang tidak pernah digunakan sama sekali. Tulis hasil ke .swarm/stage/w_orphan_02.json"
+    },
+    {
+      "Role": "Wkr-ORP-03",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Analisis src/lib/ dan src/viewmodels/: cari fungsi utilitas, konstanta, atau hook yang di-export tapi tidak pernah dipakai di luar file definisinya. Tulis hasil ke .swarm/stage/w_orphan_03.json"
+    },
+    {
+      "Role": "Wkr-ORP-04",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Analisis src/components/ui/: periksa komponen shadcn/radix yang di-generate tapi belum pernah dipakai di halaman atau komponen manapun. Tulis hasil ke .swarm/stage/w_orphan_04.json"
+    },
+    {
+      "Role": "Wkr-STR-01",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Audit struktur folder src/components/admin/ dan subfolder (bankSoal, course, editor, modals): cek kedalaman folder, line count file, dan pelanggaran vertical slice. Tulis hasil ke .swarm/stage/w_struct_01.json"
+    },
+    {
+      "Role": "Wkr-STR-02",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Audit struktur folder src/components/course/ dan subfolder (hooks, learn, openbook, parts, quiz, syllabus, theory): cek kohesi modul dan penempatan file. Tulis hasil ke .swarm/stage/w_struct_02.json"
+    },
+    {
+      "Role": "Wkr-STR-03",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Audit struktur folder src/components/exam/ (parts, review): cek penempatan file dan konsistensi antar slice. Tulis hasil ke .swarm/stage/w_struct_03.json"
+    },
+    {
+      "Role": "Wkr-STR-04",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Audit konsistensi penamaan file & folder di seluruh src/ (kebab-case vs PascalCase vs camelCase). Temukan anomali penamaan. Tulis hasil ke .swarm/stage/w_struct_04.json"
+    },
+    {
+      "Role": "Wkr-DOC-01",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Audit file markdown di root (RESEARCH_DOSSIER*.md, TIMEBOXED_EVOLUTION_DOSSIER.md, CHANGELOG.md, tasks.md): inventarisasi ukuran dan duplikasi isi. Tulis hasil ke .swarm/stage/w_doc_01.json"
+    },
+    {
+      "Role": "Wkr-DOC-02",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Audit direktori _fondasi/ dan _doctrine/: identifikasi file panduan yang tumpang tindih atau usang. Tulis hasil ke .swarm/stage/w_doc_02.json"
+    },
+    {
+      "Role": "Wkr-DOC-03",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Audit direktori _dream_ledger/ dan _memory/: cek integritas state discovery tree dan riwayat evolusi. Tulis hasil ke .swarm/stage/w_doc_03.json"
+    },
+    {
+      "Role": "Wkr-DOC-04",
+      "TypeName": "self",
+      "Model": "flash_lite",
+      "Workspace": "inherit",
+      "Prompt": "[LEAF-SWP] Susun matriks pemindahan aman (relocation matrix) yang memetakan file asal, tujuan yang disarankan, dan referensi import yang terpengaruh. Tulis hasil ke .swarm/stage/w_doc_04.json"
+    }
+  ]
+}

@@ -1,6 +1,20 @@
-import type { StudentRow, TestRow, QuestionRow } from './types';
+import type { StudentRow, TestRow, QuestionRow, CourseEnrollment } from './types';
 
 export const INITIAL_STUDENTS: StudentRow[] = [
+  {
+    id: 'SEM',
+    name: 'Sem',
+    birthday: '2008-01-01',
+    avatar_url: null,
+    created_at: '2026-02-01T08:00:00.000Z'
+  },
+  {
+    id: 'SEM-001',
+    name: 'Sem',
+    birthday: '2008-01-01',
+    avatar_url: null,
+    created_at: '2026-02-01T08:00:00.000Z'
+  },
   {
     id: 'SMA-001',
     name: 'Budi Santoso',
@@ -767,3 +781,29 @@ export const INITIAL_ATTEMPTS: MockAttemptRecord[] = [
     created_at: '2026-02-15T09:45:00.000Z'
   }
 ];
+
+export const INITIAL_ENROLLMENTS: CourseEnrollment[] = [
+  {
+    id: 'enroll-001',
+    user_id: 'SMA-001',
+    course_id: 'course-geom-01',
+    status: 'active',
+    policy: 'mandatory',
+    assigned_at: '2026-03-20T08:00:00.000Z',
+    due_date: '2026-03-27T08:00:00.000Z',
+    completed_at: null,
+    progress_pct: 0
+  },
+  {
+    id: 'enroll-002',
+    user_id: 'SMA-002',
+    course_id: 'course-alj-01',
+    status: 'active',
+    policy: 'elective',
+    assigned_at: '2026-03-20T08:00:00.000Z',
+    due_date: null,
+    completed_at: null,
+    progress_pct: 0
+  }
+];
+

@@ -1,0 +1,434 @@
+{
+  "folders": {
+    ".": {
+      "path": ".",
+      "depth": 0,
+      "files": [
+        {
+          "path": "AdminDashboard.tsx",
+          "lines": 167
+        },
+        {
+          "path": "AdminDashboardHeader.tsx",
+          "lines": 55
+        },
+        {
+          "path": "AdminDashboardSidebar.tsx",
+          "lines": 72
+        },
+        {
+          "path": "AdminEditorTabContainer.tsx",
+          "lines": 56
+        },
+        {
+          "path": "AdminPrintContainer.tsx",
+          "lines": 51
+        },
+        {
+          "path": "AdminPromptTabContainer.tsx",
+          "lines": 39
+        },
+        {
+          "path": "AnalyticsTab.tsx",
+          "lines": 124
+        },
+        {
+          "path": "AttemptsTab.tsx",
+          "lines": 70
+        },
+        {
+          "path": "BankSoalPickerModal.tsx",
+          "lines": 287
+        },
+        {
+          "path": "BankSoalTab.tsx",
+          "lines": 274
+        },
+        {
+          "path": "CoursesTab.tsx",
+          "lines": 190
+        },
+        {
+          "path": "DangerZoneTab.tsx",
+          "lines": 164
+        },
+        {
+          "path": "EditorTab.tsx",
+          "lines": 179
+        },
+        {
+          "path": "PrintModal.tsx",
+          "lines": 378
+        },
+        {
+          "path": "PromptTab.tsx",
+          "lines": 225
+        },
+        {
+          "path": "StudentRosterCard.tsx",
+          "lines": 105
+        },
+        {
+          "path": "StudentsTab.tsx",
+          "lines": 191
+        },
+        {
+          "path": "TestsTab.tsx",
+          "lines": 120
+        }
+      ]
+    },
+    "bankSoal": {
+      "path": "bankSoal",
+      "depth": 1,
+      "files": [
+        {
+          "path": "bankSoal\\BankSoalInspector.tsx",
+          "lines": 379
+        },
+        {
+          "path": "bankSoal\\BankSoalModals.tsx",
+          "lines": 301
+        },
+        {
+          "path": "bankSoal\\BankSoalQuestionCard.tsx",
+          "lines": 194
+        },
+        {
+          "path": "bankSoal\\BankSoalQuestionModal.tsx",
+          "lines": 196
+        },
+        {
+          "path": "bankSoal\\BankSoalToolbar.tsx",
+          "lines": 192
+        },
+        {
+          "path": "bankSoal\\bankSoalUtils.ts",
+          "lines": 106
+        }
+      ]
+    },
+    "course": {
+      "path": "course",
+      "depth": 1,
+      "files": [
+        {
+          "path": "course\\CourseActiveUnitStage.tsx",
+          "lines": 184
+        },
+        {
+          "path": "course\\CourseAssignmentModal.tsx",
+          "lines": 179
+        },
+        {
+          "path": "course\\CourseNodeEditor.tsx",
+          "lines": 160
+        },
+        {
+          "path": "course\\CurriculumTree.tsx",
+          "lines": 141
+        },
+        {
+          "path": "course\\CurriculumTreeNode.tsx",
+          "lines": 143
+        },
+        {
+          "path": "course\\HierarchyNodeEditor.tsx",
+          "lines": 49
+        },
+        {
+          "path": "course\\UnitNodeEditor.tsx",
+          "lines": 132
+        },
+        {
+          "path": "course\\useCourseHierarchyModals.ts",
+          "lines": 145
+        }
+      ]
+    },
+    "course\\modals": {
+      "path": "course\\modals",
+      "depth": 2,
+      "files": [
+        {
+          "path": "course\\modals\\CourseCategoryModal.tsx",
+          "lines": 131
+        },
+        {
+          "path": "course\\modals\\CourseChapterModal.tsx",
+          "lines": 130
+        },
+        {
+          "path": "course\\modals\\CourseDeleteConfirmModal.tsx",
+          "lines": 86
+        },
+        {
+          "path": "course\\modals\\CourseExerciseModal.tsx",
+          "lines": 167
+        },
+        {
+          "path": "course\\modals\\CourseMaterialModal.tsx",
+          "lines": 142
+        },
+        {
+          "path": "course\\modals\\CourseQuizModal.tsx",
+          "lines": 164
+        },
+        {
+          "path": "course\\modals\\CourseSubChapterModal.tsx",
+          "lines": 130
+        },
+        {
+          "path": "course\\modals\\index.ts",
+          "lines": 7
+        }
+      ]
+    },
+    "editor": {
+      "path": "editor",
+      "depth": 1,
+      "files": [
+        {
+          "path": "editor\\EditorPreviewPanel.tsx",
+          "lines": 119
+        },
+        {
+          "path": "editor\\EditorSettingsPanel.tsx",
+          "lines": 155
+        },
+        {
+          "path": "editor\\EditorToolbar.tsx",
+          "lines": 131
+        }
+      ]
+    },
+    "modals": {
+      "path": "modals",
+      "depth": 1,
+      "files": [
+        {
+          "path": "modals\\DiagramBuilderModal.tsx",
+          "lines": 187
+        },
+        {
+          "path": "modals\\ImageInsertModal.tsx",
+          "lines": 189
+        }
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "AdminDashboard.tsx",
+      "lines": 167
+    },
+    {
+      "path": "AdminDashboardHeader.tsx",
+      "lines": 55
+    },
+    {
+      "path": "AdminDashboardSidebar.tsx",
+      "lines": 72
+    },
+    {
+      "path": "AdminEditorTabContainer.tsx",
+      "lines": 56
+    },
+    {
+      "path": "AdminPrintContainer.tsx",
+      "lines": 51
+    },
+    {
+      "path": "AdminPromptTabContainer.tsx",
+      "lines": 39
+    },
+    {
+      "path": "AnalyticsTab.tsx",
+      "lines": 124
+    },
+    {
+      "path": "AttemptsTab.tsx",
+      "lines": 70
+    },
+    {
+      "path": "BankSoalPickerModal.tsx",
+      "lines": 287
+    },
+    {
+      "path": "BankSoalTab.tsx",
+      "lines": 274
+    },
+    {
+      "path": "CoursesTab.tsx",
+      "lines": 190
+    },
+    {
+      "path": "DangerZoneTab.tsx",
+      "lines": 164
+    },
+    {
+      "path": "EditorTab.tsx",
+      "lines": 179
+    },
+    {
+      "path": "PrintModal.tsx",
+      "lines": 378
+    },
+    {
+      "path": "PromptTab.tsx",
+      "lines": 225
+    },
+    {
+      "path": "StudentRosterCard.tsx",
+      "lines": 105
+    },
+    {
+      "path": "StudentsTab.tsx",
+      "lines": 191
+    },
+    {
+      "path": "TestsTab.tsx",
+      "lines": 120
+    },
+    {
+      "path": "bankSoal\\BankSoalInspector.tsx",
+      "lines": 379
+    },
+    {
+      "path": "bankSoal\\BankSoalModals.tsx",
+      "lines": 301
+    },
+    {
+      "path": "bankSoal\\BankSoalQuestionCard.tsx",
+      "lines": 194
+    },
+    {
+      "path": "bankSoal\\BankSoalQuestionModal.tsx",
+      "lines": 196
+    },
+    {
+      "path": "bankSoal\\BankSoalToolbar.tsx",
+      "lines": 192
+    },
+    {
+      "path": "bankSoal\\bankSoalUtils.ts",
+      "lines": 106
+    },
+    {
+      "path": "course\\CourseActiveUnitStage.tsx",
+      "lines": 184
+    },
+    {
+      "path": "course\\CourseAssignmentModal.tsx",
+      "lines": 179
+    },
+    {
+      "path": "course\\CourseNodeEditor.tsx",
+      "lines": 160
+    },
+    {
+      "path": "course\\CurriculumTree.tsx",
+      "lines": 141
+    },
+    {
+      "path": "course\\CurriculumTreeNode.tsx",
+      "lines": 143
+    },
+    {
+      "path": "course\\HierarchyNodeEditor.tsx",
+      "lines": 49
+    },
+    {
+      "path": "course\\UnitNodeEditor.tsx",
+      "lines": 132
+    },
+    {
+      "path": "course\\useCourseHierarchyModals.ts",
+      "lines": 145
+    },
+    {
+      "path": "course\\modals\\CourseCategoryModal.tsx",
+      "lines": 131
+    },
+    {
+      "path": "course\\modals\\CourseChapterModal.tsx",
+      "lines": 130
+    },
+    {
+      "path": "course\\modals\\CourseDeleteConfirmModal.tsx",
+      "lines": 86
+    },
+    {
+      "path": "course\\modals\\CourseExerciseModal.tsx",
+      "lines": 167
+    },
+    {
+      "path": "course\\modals\\CourseMaterialModal.tsx",
+      "lines": 142
+    },
+    {
+      "path": "course\\modals\\CourseQuizModal.tsx",
+      "lines": 164
+    },
+    {
+      "path": "course\\modals\\CourseSubChapterModal.tsx",
+      "lines": 130
+    },
+    {
+      "path": "course\\modals\\index.ts",
+      "lines": 7
+    },
+    {
+      "path": "editor\\EditorPreviewPanel.tsx",
+      "lines": 119
+    },
+    {
+      "path": "editor\\EditorSettingsPanel.tsx",
+      "lines": 155
+    },
+    {
+      "path": "editor\\EditorToolbar.tsx",
+      "lines": 131
+    },
+    {
+      "path": "modals\\DiagramBuilderModal.tsx",
+      "lines": 187
+    },
+    {
+      "path": "modals\\ImageInsertModal.tsx",
+      "lines": 189
+    }
+  ],
+  "violations": [
+    {
+      "file": "BankSoalPickerModal.tsx",
+      "lines": 287,
+      "rule": "Line count ceiling exceeded (>200 lines)"
+    },
+    {
+      "file": "BankSoalTab.tsx",
+      "lines": 274,
+      "rule": "Line count ceiling exceeded (>200 lines)"
+    },
+    {
+      "file": "PrintModal.tsx",
+      "lines": 378,
+      "rule": "Line count ceiling exceeded (>200 lines)"
+    },
+    {
+      "file": "PromptTab.tsx",
+      "lines": 225,
+      "rule": "Line count ceiling exceeded (>200 lines)"
+    },
+    {
+      "file": "bankSoal\\BankSoalInspector.tsx",
+      "lines": 379,
+      "rule": "Line count ceiling exceeded (>200 lines)"
+    },
+    {
+      "file": "bankSoal\\BankSoalModals.tsx",
+      "lines": 301,
+      "rule": "Line count ceiling exceeded (>200 lines)"
+    }
+  ]
+}

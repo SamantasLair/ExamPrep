@@ -1,4 +1,5 @@
 import type { Course, CourseCategory } from '@/lib/types';
+import { AGENTIC_AI_COURSE } from '@/data/courses/agenticAI';
 
 export const SAMPLE_GEOM_CATEGORIES: CourseCategory[] = [
   {
@@ -25,8 +26,33 @@ export const SAMPLE_GEOM_CATEGORIES: CourseCategory[] = [
               {
                 id: 'mat-geom-101-1-1',
                 subchapter_id: 'sub-geom-101-1',
-                title: 'Konsep Dasar Vektor dan Sistem Sumbu Tiga Dimensi',
-                content: `### Sistem Koordinat Tiga Dimensi\n\nRuang Euclid tiga dimensi didefinisikan dengan tiga sumbu yang saling tegak lurus: sumbu-$X$, sumbu-$Y$, dan sumbu-$Z$.\n\n> [!NOTE]\n> Setiap titik $P(x, y, z)$ dalam ruang memiliki vektor posisi $\\vec{r} = x\\mathbf{i} + y\\mathbf{j} + z\\mathbf{k}$ dengan panjang $\\|\\vec{r}\\| = \\sqrt{x^2 + y^2 + z^2}$.\n\nBerikut sketsa diagram vektor posisi pada bidang proyeksi ortogonal:\n\n[DIAGRAM]\ntype: geometry\nbounds: -1, 5, 5, -1\naxis: on\ngrid: on\npoint O: 0, 0, color=#64748b, size=4\npoint P: 3, 4, color=#2563eb, size=5\nline O -> P, stroke=#2563eb, width=2\n[/DIAGRAM]\n\nOperasi penjumlahan dua vektor $\\vec{u} = \\langle u_1, u_2, u_3 \\rangle$ dan $\\vec{v} = \\langle v_1, v_2, v_3 \\rangle$ bersifat analitis komponen per komponen:\n$$\\vec{u} + \\vec{v} = \\langle u_1 + v_1, u_2 + v_2, u_3 + v_3 \\rangle$$`,
+                title: 'Pengantar Vektor dan Geometri Ruang 3D',
+                content: `# Pengantar Vektor dan Geometri Ruang 3D
+Vektor dalam ruang $\\mathbb{R}^3$ dinyatakan dalam tiga komponen basis:
+$$\\mathbf{v} = v_x \\mathbf{i} + v_y \\mathbf{j} + v_z \\mathbf{k}$$
+Penjelasan konsep panjang vektor dan vektor satuan: setiap titik $P(x, y, z)$ dalam ruang memiliki vektor posisi $\\vec{r} = x\\mathbf{i} + y\\mathbf{j} + z\\mathbf{k}$ dengan panjang $\\|\\vec{r}\\| = \\sqrt{x^2 + y^2 + z^2}$.
+
+---page: Simulasi Rotasi & Proyeksi Vektor 3D---
+### Visualisasi Interaktif & Analisis
+:::split[ratio=60:40]
+:::left
+#### Perkalian Titik (Dot Product)
+Sudut apit antara dua vektor $\\mathbf{a}$ dan $\\mathbf{b}$ dirumuskan sebagai:
+$$\\cos \\theta = \\frac{\\mathbf{a} \\cdot \\mathbf{b}}{\\|\\mathbf{a}\\| \\|\\mathbf{b}\\|}$$
+> [!TIP] Konsep Ortogonalitas
+> Dua vektor saling tegak lurus jika dan hanya jika perkalian titiknya bernilai nol ($\\mathbf{a} \\cdot \\mathbf{b} = 0$).
+:::
+:::right
+:::simulation[title="Rotasi Vektor 3D", type=anime]
+:::
+:::
+
+---page: Rangkuman & Konsep Kunci---
+### Ringkasan Materi Ruang 3D
+1. Komponen vektor pada sumbu X, Y, Z.
+2. Besaran panjang vektor: $\\|\\mathbf{v}\\| = \\sqrt{v_x^2 + v_y^2 + v_z^2}$.
+> [!IMPORTANT] Kesiapan Ujian
+> Pastikan memahami proyeksi skalar sebelum melanjutkan ke latihan soal.`,
                 order_index: 1,
                 estimated_read_minutes: 8
               }
@@ -84,6 +110,88 @@ export const SAMPLE_GEOM_CATEGORIES: CourseCategory[] = [
                 subchapter_id: 'sub-geom-101-2',
                 title: 'Kuis Evaluasi: Perkalian Titik & Ortogonalitas',
                 question_ids: ['q-geom-quiz-2'],
+                passing_score: 70,
+                order_index: 1
+              }
+            ]
+          },
+          {
+            id: 'sub-geom-101-3',
+            chapter_id: 'chap-geom-101',
+            title: 'Transformasi Geometri: Matriks Rotasi 2D',
+            description: 'Visualisasi kinetik perputaran bidang koordinat, basis i-hat dan j-hat, serta interpolasi matriks ortogonal.',
+            order_index: 3,
+            materials: [
+              {
+                id: 'mat-geom-101-3-1',
+                subchapter_id: 'sub-geom-101-3',
+                title: 'Transformasi Linear & Matriks Rotasi 2D',
+                content: `# Transformasi Linear & Matriks Rotasi
+Sebuah transformasi linear pada bidang $\\mathbb{R}^2$ memetakan setiap vektor $\\mathbf{x} = \\begin{pmatrix} x \\\\ y \\end{pmatrix}$ ke posisi baru $\\mathbf{x}' = R(\\theta) \\mathbf{x}$.
+
+Karakteristik penting dari transformasi rotasi murni terhadap titik pusat $(0,0)$ adalah **mempertahankan panjang vektor** dan **mempertahankan sudut relatif** antar vektor.
+
+> [!NOTE] Basis Vektor Standar
+> Perilaku seluruh bidang ditentukan sepenuhnya oleh ke mana basis standar $\\mathbf{\\hat{i}} = \\begin{pmatrix} 1 \\\\ 0 \\end{pmatrix}$ dan $\\mathbf{\\hat{j}} = \\begin{pmatrix} 0 \\\\ 1 \\end{pmatrix}$ dipetakan.
+
+---page: Simulasi Rotasi Matriks 2D---
+### Visualisasi Kinetik Perputaran Basis
+:::split[ratio=60:40]
+:::left
+#### Penurunan Matriks Rotasi $R(\\theta)$
+Jika basis $\\mathbf{\\hat{i}}$ diputar sebesar sudut $\\theta$ berlawanan arah jarum jam:
+$$\\mathbf{\\hat{i}}' = \\begin{pmatrix} \\cos\\theta \\\\ \\sin\\theta \\end{pmatrix}$$
+Dan basis $\\mathbf{\\hat{j}}$ yang tegak lurus terhadap $\\mathbf{\\hat{i}}$ berputar menjadi:
+$$\\mathbf{\\hat{j}}' = \\begin{pmatrix} -\\sin\\theta \\\\ \\cos\\theta \\end{pmatrix}$$
+
+Menggabungkan kedua vektor kolom bayangan menghasilkan matriks rotasi:
+$$R(\\theta) = \\begin{pmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{pmatrix}$$
+
+> [!TIP] Preservasi Luas & Determinan
+> Determinan matriks rotasi murni selalu bernilai $1$:
+> $$\\det(R) = (\\cos\\theta)(\\cos\\theta) - (-\\sin\\theta)(\\sin\\theta) = \\cos^2\\theta + \\sin^2\\theta = 1$$
+:::
+:::right
+:::simulation[title="Transformasi Matriks Rotasi 2D", type=math-motion]
+canvas: 2D, scale=60, center=(0,0), grid=true
+time: t = 0..360, duration=5s, loop=true
+matrix R(t) = [[cos(t), -sin(t)], [sin(t), cos(t)]]
+plot polygon = [[0,0], [1,0], [1,1], [0,1]], transform=R, fill="rgba(59,130,246,0.18)", stroke="#3b82f6"
+plot arc = radius=0.45, from=0, to=t, color="#f59e0b"
+plot vector u = [cos(t), sin(t)], color="#ef4444", label="i'"
+plot vector v = [-sin(t), cos(t)], color="#10b981", label="j'"
+display matrix: R, title="R(θ)"
+:::
+:::
+
+---page: Sifat Invers & Kesimpulan---
+### Sifat Aljabar Matriks Rotasi
+1. **Invers adalah Transpos**: Memutar balik sebesar $-\\theta$ setara dengan mencari inversnya, yang juga merupakan transpos matriks:
+   $$R(-\\theta) = R(\\theta)^{-1} = R(\\theta)^T = \\begin{pmatrix} \\cos\\theta & \\sin\\theta \\\\ -\\sin\\theta & \\cos\\theta \\end{pmatrix}$$
+2. **Matriks Ortogonal**: Karena $R^T R = I$, matriks rotasi merupakan anggota grup ortogonal khusus $\\mathrm{SO}(2)$.
+
+> [!IMPORTANT] Kesiapan Pemahaman
+> Perhatikan bahwa angka-angka di dalam matriks pada kanvas di kanan berubah secara kontinu dan serempak dengan perputaran vektor basis merah dan hijau tanpa terpotong batas layout.`,
+                order_index: 1,
+                estimated_read_minutes: 8
+              }
+            ],
+            exercises: [
+              {
+                id: 'ex-geom-101-3-1',
+                subchapter_id: 'sub-geom-101-3',
+                title: 'Latihan OpenBook: Matriks Rotasi 90 Derajat',
+                material_content: `Ingat: Untuk $\\theta = 90^\\circ$, $\\cos(90^\\circ) = 0$ dan $\\sin(90^\\circ) = 1$, sehingga matriksnya adalah $\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$.`,
+                question_ids: ['q-geom-ex-3'],
+                order_index: 1
+              }
+            ],
+            quizzes: [
+              {
+                id: 'quiz-geom-101-3-1',
+                subchapter_id: 'sub-geom-101-3',
+                title: 'Kuis Evaluasi: Determinan & Invers Matriks Rotasi',
+                question_ids: ['q-geom-quiz-3'],
                 passing_score: 70,
                 order_index: 1
               }
@@ -486,7 +594,8 @@ export const INITIAL_COURSES: Course[] = [
     estimated_hours: 10,
     created_at: '2026-03-08T09:00:00.000Z',
     updated_at: '2026-03-18T14:00:00.000Z'
-  }
+  },
+  AGENTIC_AI_COURSE
 ];
 
 export function getCourseByIdOrSlug(idOrSlug: string): Course | undefined {
@@ -502,25 +611,42 @@ export interface SubChapterContext {
   subchapter?: Course['categories'] extends (infer Cat)[] | undefined ? Cat extends { chapters?: (infer Chap)[] } ? Chap extends { subchapters?: (infer Sub)[] } ? Sub : never : never : never;
 }
 
-export function getSubChapterContext(courseIdOrSlug: string, subChapterId: string) {
+export const subChapterContextCache = new Map<string, SubChapterContext | undefined>();
+
+export function clearSubChapterContextCache(): void {
+  subChapterContextCache.clear();
+}
+
+export function getSubChapterContext(courseIdOrSlug: string, subChapterId: string): SubChapterContext | undefined {
+  const cacheKey = `${courseIdOrSlug}::${subChapterId}`;
+  if (subChapterContextCache.has(cacheKey)) {
+    return subChapterContextCache.get(cacheKey);
+  }
+
   const course = getCourseByIdOrSlug(courseIdOrSlug);
-  if (!course || !course.categories) return undefined;
+  if (!course || !course.categories) {
+    subChapterContextCache.set(cacheKey, undefined);
+    return undefined;
+  }
 
   for (const category of course.categories) {
     for (const chapter of category.chapters || []) {
       for (const subchapter of chapter.subchapters || []) {
         if (subchapter.id === subChapterId) {
-          return {
+          const result: SubChapterContext = {
             course,
             category,
             chapter,
             subchapter,
           };
+          subChapterContextCache.set(cacheKey, result);
+          return result;
         }
       }
     }
   }
 
+  subChapterContextCache.set(cacheKey, undefined);
   return undefined;
 }
 
@@ -586,17 +712,29 @@ export function calculateCourseProgress(
           }
         }
         // Count exercises
-        for (const ex of subChapter.exercises || []) {
+        const exercises = subChapter.exercises || [];
+        for (const ex of exercises) {
           exercisesCount++;
-          if (exerciseScores[ex.id] !== undefined) {
+          if ((exerciseScores[ex.id] ?? 0) > 0) {
             completedExercisesCount++;
           }
         }
+        if (exercises.length === 0 && (exerciseScores[`ex-${subChapter.id}-default`] ?? 0) > 0) {
+          exercisesCount++;
+          completedExercisesCount++;
+        }
         // Count quizzes
-        for (const quiz of subChapter.quizzes || []) {
+        const quizzes = subChapter.quizzes || [];
+        for (const quiz of quizzes) {
           quizzesCount++;
           const score = quizScores[quiz.id];
           if (score !== undefined && score >= (quiz.passing_score ?? 70)) {
+            passedQuizzesCount++;
+          }
+        }
+        if (quizzes.length === 0 && quizScores[`quiz-${subChapter.id}-default`] !== undefined) {
+          quizzesCount++;
+          if (quizScores[`quiz-${subChapter.id}-default`] >= 70) {
             passedQuizzesCount++;
           }
         }

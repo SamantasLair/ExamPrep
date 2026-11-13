@@ -1,0 +1,80 @@
+[
+  {
+    "file": "src\\lib\\courseParser.ts",
+    "name": "formatCourseCallout",
+    "type": "function",
+    "line": 456
+  },
+  {
+    "file": "src\\lib\\coursesMockData.ts",
+    "name": "isSubChapterLocked",
+    "type": "function",
+    "line": 765
+  },
+  {
+    "file": "src\\lib\\coursesMockData.ts",
+    "name": "SAMPLE_GEOM_CATEGORIES",
+    "type": "variable",
+    "line": 3
+  },
+  {
+    "file": "src\\lib\\coursesMockData.ts",
+    "name": "subChapterContextCache",
+    "type": "variable",
+    "line": 612
+  },
+  {
+    "file": "src\\lib\\db.ts",
+    "name": "saveCourseEnrollmentsLocal",
+    "type": "function",
+    "line": 238
+  },
+  {
+    "file": "src\\lib\\db.ts",
+    "name": "getCourseEnrollmentsLocal",
+    "type": "function",
+    "line": 243
+  },
+  {
+    "file": "src\\lib\\mockSupabase.ts",
+    "name": "seedMockStorageIfEmpty",
+    "type": "function",
+    "line": 89
+  },
+  {
+    "file": "src\\lib\\mockSupabase.ts",
+    "name": "STORAGE_KEYS",
+    "type": "variable",
+    "line": 14
+  },
+  {
+    "file": "src\\lib\\psychometrics.ts",
+    "name": "getDiscriminationStatus",
+    "type": "function",
+    "line": 16
+  },
+  {
+    "file": "src\\lib\\psychometrics.ts",
+    "name": "getDifficultyStatus",
+    "type": "function",
+    "line": 23
+  },
+  {
+    "file": "src\\lib\\psychometrics.ts",
+    "name": "calculateClassicalItemStats",
+    "type": "function",
+    "line": 55
+  },
+  {
+    "file": "src\\lib\\questionSerializer.ts",
+    "name": "contentBlocksToString",
+    "type": "function",
+    "line": 18
+  },
+  {
+    "file": "src\\lib\\randomizer.ts",
+    "name": "groupAwareRandomizer",
+    "type": "function",
+    "line": 7
+  }
+]

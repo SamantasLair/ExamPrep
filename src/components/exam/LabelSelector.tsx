@@ -39,7 +39,11 @@ export function LabelSelector({ selectedLabels, onChange, readOnly = false }: La
     try {
       const saved = localStorage.getItem('exaprep_custom_subjects');
       if (saved) {
-        setCustomSubjects(JSON.parse(saved));
+        queueMicrotask(() => {
+          try {
+            setCustomSubjects(JSON.parse(saved));
+          } catch { /* ignore */ }
+        });
       }
     } catch { /* ignore */ }
   }, []);

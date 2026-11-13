@@ -1,28 +1,24 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { isMockMode } from '@/lib/supabase';
-import { resetMockData } from '@/lib/mockSupabase';
+import { clearAllLocalExamData } from '@/lib/cleanSlate';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Database, RotateCcw, ChevronDown, ChevronUp, User, ShieldCheck } from 'lucide-react';
+import { useIsClient } from '@/hooks/useIsClient';
 
 export function MockModeBanner() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const [minimized, setMinimized] = useState(false);
   const pathname = usePathname();
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  if (!mounted || !isMockMode || pathname?.startsWith('/exam/') || pathname?.includes('/learn/')) return null;
 
-  if (!mounted || !isMockMode || pathname?.startsWith('/exam/')) return null;
-
-  const handleReset = () => {
-    if (window.confirm('Reset semua data mock lokal (siswa, ujian, riwayat attempt, bank soal) ke kondisi awal demo?')) {
-      resetMockData();
-      localStorage.removeItem('exaprep_student');
+  const handleReset = async () => {
+    if (window.confirm('Reset semua data mock lokal (siswa, kurikulum, progres kursus, riwayat attempt, ujian) ke kondisi awal demo?')) {
+      await clearAllLocalExamData();
       window.location.href = '/';
     }
   };

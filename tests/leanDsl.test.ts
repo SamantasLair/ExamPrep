@@ -193,6 +193,39 @@ fn3d: sin(sqrt(x^2 + y^2)), x = -5..5, y = -5..5
       expect(result.xRange).toEqual([-5, 5]);
       expect(result.yRange).toEqual([-5, 5]);
     });
+
+    it('should parse 3D geometric points and vectors and auto-detect 3D type', () => {
+      const dsl = `
+point O: 0, 0, 0, color=#64748b
+point P: 3, 4, 3, color=#2563eb
+vector O -> P, stroke=#2563eb, width=2.5
+`;
+      const result = parseLeanDiagramDSL(dsl);
+      expect(result.type).toBe('3d');
+      expect(result.elements).toHaveLength(3);
+      expect(result.elements?.[0]).toMatchObject({
+        type: 'point',
+        name: 'O',
+        coords: [0, 0, 0],
+        strokeColor: '#64748b',
+      });
+      expect(result.elements?.[1]).toMatchObject({
+        type: 'point',
+        name: 'P',
+        coords: [3, 4, 3],
+        strokeColor: '#2563eb',
+      });
+      expect(result.elements?.[2]).toMatchObject({
+        type: 'line',
+        p1: 'O',
+        p2: 'P',
+        isArrow: true,
+        strokeColor: '#2563eb',
+      });
+      expect(result.xRange).toBeDefined();
+      expect(result.yRange).toBeDefined();
+      expect(result.zRange).toBeDefined();
+    });
   });
 
   describe('scanMathDelimiters in src/lib/mathLexer', () => {
