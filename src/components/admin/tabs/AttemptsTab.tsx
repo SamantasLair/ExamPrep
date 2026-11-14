@@ -6,11 +6,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FileText, User, Calendar } from 'lucide-react';
 import type { AttemptRow, TestRow, StudentRow } from '@/lib/types';
+import type { AttemptListItem } from '@/viewmodels/admin/useAdminAttempts';
 
-export type AttemptWithRelations = AttemptRow & { tests?: TestRow | null; students?: StudentRow | null };
+export type AttemptWithRelations = AttemptListItem | (AttemptRow & { tests?: TestRow | null; students?: StudentRow | null });
 
 interface AttemptsTabProps {
-  attemptList: AttemptWithRelations[];
+  attemptList: AttemptListItem[] | AttemptWithRelations[];
   onRefresh: () => void;
 }
 

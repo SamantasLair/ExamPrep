@@ -3,8 +3,25 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 const MAX_VIOLATIONS = 3;
 
 export function useFocusTrackerVM(examId: string, onMaxViolations?: () => void, studentId?: string) {
-  const [isFocused, setIsFocused] = useState(true);
-  const [violationCount, setViolationCount] = useState(0);
+  const getInitialViolations = () => {
+    try {
+      if (typeof window !== 'undefined') {
+        const key = studentId ? `exaprep_violations_${examId}_${studentId}` : `exaprep_violations_${examId}`;
+        const saved = localStorage.getItem(key) || localStorage.getItem(`exaprep_violations_${examId}`);
+        if (saved) {
+          const savedCount = parseInt(saved, 10);
+          if (!isNaN(savedCount)) return savedCount;
+        }
+      }
+    } catch (err) {
+      console.warn('[useFocusTrackerVM] Failed to restore violations:', err);
+    }
+    return 0;
+  };
+
+  const initialSavedCount = getInitialViolations();
+  const [violationCount, setViolationCount] = useState(initialSavedCount);
+  const [isFocused, setIsFocused] = useState(() => initialSavedCount < MAX_VIOLATIONS);
 
   const onMaxRef = useRef(onMaxViolations);
   useEffect(() => {
@@ -14,26 +31,16 @@ export function useFocusTrackerVM(examId: string, onMaxViolations?: () => void, 
   const lastViolationTimeRef = useRef(0);
   const storageKey = studentId ? `exaprep_violations_${examId}_${studentId}` : `exaprep_violations_${examId}`;
 
-  // Restore violations from local storage to prevent refresh cheating
+  const isInitialMountRef = useRef(true);
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(storageKey) || localStorage.getItem(`exaprep_violations_${examId}`);
-      if (saved) {
-        const savedCount = parseInt(saved, 10);
-        if (!isNaN(savedCount)) {
-          queueMicrotask(() => {
-            setViolationCount(savedCount);
-            if (savedCount >= MAX_VIOLATIONS) {
-              setIsFocused(false);
-              onMaxRef.current?.();
-            }
-          });
-        }
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false;
+      const savedCount = initialSavedCount;
+      if (savedCount >= MAX_VIOLATIONS) {
+        onMaxRef.current?.();
       }
-    } catch (err) {
-      console.warn('[useFocusTrackerVM] Failed to restore violations:', err);
     }
-  }, [examId, storageKey]);
+  }, [initialSavedCount]);
 
   const recordViolation = useCallback(() => {
     const now = Date.now();

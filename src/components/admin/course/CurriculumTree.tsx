@@ -2,14 +2,15 @@
 
 import React, { useState } from 'react';
 import type { Course, CourseCategory, CourseChapter, CourseSubChapter, CourseMaterial, CourseExercise, CourseQuiz } from '@/lib/types';
+import type { CourseActiveNode } from '@/viewmodels/admin/useAdminCourses';
 import { Folder, BookOpen, Layers, FileText, Sparkles, Award, Plus, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CurriculumTreeNode, CurriculumUnitList } from './CurriculumTreeNode';
 
 export interface CurriculumTreeProps {
   course: Course;
-  activeNode: { type: string; id: string } | null;
-  onSelectNode: (node: { type: string; id: string }) => void;
+  activeNode: CourseActiveNode | null;
+  onSelectNode: (node: CourseActiveNode) => void;
   onOpenCategoryModal?: (category?: CourseCategory) => void;
   onOpenChapterModal?: (categoryId: string, chapter?: CourseChapter) => void;
   onOpenSubChapterModal?: (chapterId: string, subChapter?: CourseSubChapter) => void;

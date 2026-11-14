@@ -91,8 +91,17 @@ export function useOpenBookSession({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (['INPUT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable) return;
+      const target = (e.target || document.activeElement) as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable ||
+          target.closest?.('input, textarea, select, [contenteditable="true"]'))
+      ) {
+        return;
+      }
       if (e.key === 'ArrowLeft') setCurrentIndex((prev) => Math.max(0, prev - 1));
       else if (e.key === 'ArrowRight') setCurrentIndex((prev) => Math.min(totalQuestions - 1, prev + 1));
       else if (['a', 'b', 'c', 'd', 'e'].includes(e.key.toLowerCase()) && activeQuestion && !submittedStatus[String(activeQuestion.id)]) {

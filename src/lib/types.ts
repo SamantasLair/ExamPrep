@@ -142,7 +142,7 @@ export interface StudentRow {
 
 // Course system types
 
-export type CourseLevel = 'SD' | 'SMP' | 'SMA' | 'UTBK' | 'OLIMPIADE' | 'UMUM';
+export type CourseLevel = 'SD' | 'SMP' | 'SMA' | 'UTBK' | 'OLIMPIADE' | 'UMUM' | 'KULIAH';
 
 export interface CourseLearningSettings {
   retryPolicy: 'best_attempt' | 'latest_attempt' | 'average';

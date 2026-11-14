@@ -1,41 +1,47 @@
+'use client';
+
 import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import type { Question, QuestionRow } from '@/lib/types';
+import type { LabelTaxonomy } from '@/components/exam/LabelSelector';
 import { parseMarkdown } from '@/lib/parser';
-import { serializeQuestionToMarkdown, QuestionInputDTO, questionToDTO } from '@/lib/questionSerializer';
+import { QuestionInputDTO } from '@/lib/questionSerializer';
+import {
+  prepareImportRows,
+  bulkApplyLabelsToSupabase,
+  deleteQuestionFromSupabase,
+  bulkDeleteQuestionsFromSupabase,
+  createQuestionInSupabase,
+  updateQuestionInSupabase,
+} from './admin/bankSoalOperations';
 
 export function useBankSoalVM() {
   const [questionsList, setQuestionsList] = useState<QuestionRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  
-  // Pagination
+
   const [currentPage, setCurrentPage] = useState(1);
   const [totalQuestions, setTotalQuestions] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(20);
 
-  // Filtering (Server-Side)
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<'ALL' | 'MCQ' | 'ESSAY'>('ALL');
   const [filterDate, setFilterDate] = useState('');
-  const [filterLabels, setFilterLabels] = useState<{ difficulty: string[], ageRange: string[], subject: string[] }>({
+  const [filterLabels, setFilterLabels] = useState<{ difficulty: string[]; ageRange: string[]; subject: string[] }>({
     difficulty: [],
     ageRange: [],
-    subject: []
+    subject: [],
   });
-  
-  // Selection Cart & Active Preview
+
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [activeQuestionId, setActiveQuestionId] = useState<string | null>(null);
-  
-  // Import Flow
+
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [importText, setImportText] = useState('');
   const [parsedImport, setParsedImport] = useState<Question[]>([]);
   const [activeImportIdx, setActiveImportIdx] = useState<number | null>(null);
 
-  // 300ms debounce on searchTerm before triggering loadQuestions(1)
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
@@ -48,11 +54,8 @@ export function useBankSoalVM() {
     const from = (page - 1) * itemsPerPage;
     const to = from + itemsPerPage - 1;
 
-    let query = supabase
-      .from('questions')
-      .select('*', { count: 'exact' });
+    let query = supabase.from('questions').select('*', { count: 'exact' });
 
-    // Apply Filters
     const effectiveSearch = (searchOverride !== undefined ? searchOverride : debouncedSearchTerm).trim();
     if (effectiveSearch) {
       query = query.ilike('body', `%${effectiveSearch}%`);
@@ -82,7 +85,6 @@ export function useBankSoalVM() {
     }
 
     if (filterDate) {
-      // Waktu lokal diatur dari 00:00:00 hingga 23:59:59 pada tanggal yang dipilih
       const startDate = new Date(`${filterDate}T00:00:00`);
       const endDate = new Date(`${filterDate}T23:59:59.999`);
       if (!isNaN(startDate.getTime()) && !isNaN(endDate.getTime())) {
@@ -93,7 +95,6 @@ export function useBankSoalVM() {
     query = query.order('created_at', { ascending: false }).range(from, to);
 
     const { data, error, count } = await query;
-      
     setLoading(false);
     if (error) {
       setErrorMsg(error.message);
@@ -105,16 +106,8 @@ export function useBankSoalVM() {
   }, [itemsPerPage, debouncedSearchTerm, filterType, filterLabels, filterDate]);
 
   useEffect(() => {
-    let ignore = false;
-    void (async () => {
-      await Promise.resolve();
-      if (!ignore) {
-        loadQuestions(1);
-      }
-    })();
-    return () => {
-      ignore = true;
-    };
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadQuestions(1);
   }, [loadQuestions]);
 
   const handleNextPage = () => {
@@ -126,9 +119,7 @@ export function useBankSoalVM() {
   };
 
   const toggleSelection = (id: string) => {
-    setSelectedIds(prev => 
-      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
-    );
+    setSelectedIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
   };
 
   const selectAllVisible = () => {
@@ -138,8 +129,8 @@ export function useBankSoalVM() {
       setSelectedIds(prev => prev.filter(id => !visibleIds.includes(id)));
     } else {
       setSelectedIds(prev => {
-        const newSet = new Set([...prev, ...visibleIds]);
-        return Array.from(newSet);
+        const next = new Set([...prev, ...visibleIds]);
+        return Array.from(next);
       });
     }
   };
@@ -156,33 +147,10 @@ export function useBankSoalVM() {
   const handleCommitImport = async () => {
     if (parsedImport.length === 0) return;
     setLoading(true);
-    
-    const rowsToInsert = parsedImport.map((q, idx) => {
-      const labelObj: Record<string, string[]> = {};
-      if (q.labels) {
-        q.labels.forEach((l: string) => {
-          const parts = l.split('=');
-          if (parts.length === 2) {
-            const key = parts[0].trim();
-            const val = parts[1].trim();
-            if (!labelObj[key]) labelObj[key] = [];
-            if (!labelObj[key].includes(val)) labelObj[key].push(val);
-          }
-        });
-      }
-      
-      const dto = questionToDTO(q, labelObj);
-      const markdown = serializeQuestionToMarkdown(dto, idx + 1);
-      return {
-        body: markdown,
-        type: q.type,
-        labels: labelObj,
-      };
-    });
-
+    const rowsToInsert = prepareImportRows(parsedImport);
     const { error } = await supabase.from('questions').insert(rowsToInsert);
     setLoading(false);
-    
+
     if (error) {
       setErrorMsg(error.message);
     } else {
@@ -194,88 +162,37 @@ export function useBankSoalVM() {
     }
   };
 
-  const handleUpdateImportLabel = (idx: number, newLabels: Record<string, string[]>) => {
+  const handleUpdateImportLabel = (idx: number, newLabels: LabelTaxonomy | Record<string, string[]>) => {
     setParsedImport(prev => {
       const copy = [...prev];
       const flatLabels: string[] = [];
       Object.entries(newLabels).forEach(([key, arr]) => {
-        arr.forEach(val => flatLabels.push(`${key}=${val}`));
+        if (Array.isArray(arr)) {
+          arr.forEach(val => flatLabels.push(`${key}=${val}`));
+        }
       });
       copy[idx] = { ...copy[idx], labels: flatLabels };
       return copy;
     });
   };
 
-  const handleBulkApplyLabels = async (labelObj: Record<string, string[]>) => {
-    if (selectedIds.length === 0) return;
+  const handleBulkApplyLabels = async (labelObj: LabelTaxonomy | Record<string, string[]>) => {
     setLoading(true);
-    
-    // Fetch all selected questions by ID from Supabase so cross-page selections are properly included
-    const { data: targetQuestions, error: fetchErr } = await supabase
-      .from('questions')
-      .select('*')
-      .in('id', selectedIds);
-
-    if (fetchErr) {
-      setErrorMsg('Gagal mengambil data butir soal terpilih: ' + fetchErr.message);
-      setLoading(false);
-      return;
+    const res = await bulkApplyLabelsToSupabase(selectedIds, labelObj);
+    if (!res.success && res.error) {
+      setErrorMsg('Gagal melakukan bulk update: ' + res.error);
     }
-
-    if (!targetQuestions || targetQuestions.length === 0) {
-      setLoading(false);
-      setSelectedIds([]);
-      return;
-    }
-
-    const updates = targetQuestions.map((q: QuestionRow) => {
-      let currentLabels: Record<string, string[]> = {};
-      if (q.labels) {
-        if (typeof q.labels === 'string') {
-          try {
-            currentLabels = JSON.parse(q.labels);
-          } catch (e) {
-            console.warn('[useBankSoalVM] Corrupt label JSON for question:', q.id, e);
-            currentLabels = {};
-          }
-        } else if (typeof q.labels === 'object') {
-          currentLabels = { ...q.labels };
-        }
-      }
-
-      const mergedLabels = { ...currentLabels };
-      for (const [key, vals] of Object.entries(labelObj)) {
-        if (!mergedLabels[key]) mergedLabels[key] = [];
-        vals.forEach(v => {
-          if (!mergedLabels[key].includes(v)) mergedLabels[key].push(v);
-        });
-      }
-
-      const rest = { ...q } as QuestionRow & { count?: unknown };
-      delete rest.count;
-      return {
-        ...rest,
-        labels: mergedLabels
-      };
-    });
-
-    const { error: upsertErr } = await supabase.from('questions').upsert(updates);
-    
-    if (upsertErr) {
-      setErrorMsg('Gagal melakukan bulk update: ' + upsertErr.message);
-    }
-    
     setLoading(false);
-    setSelectedIds([]); // Clear cart
+    setSelectedIds([]);
     await loadQuestions(currentPage);
   };
 
   const handleDeleteQuestion = async (id: string): Promise<boolean> => {
     setLoading(true);
-    const { error } = await supabase.from('questions').delete().eq('id', id);
+    const res = await deleteQuestionFromSupabase(id);
     setLoading(false);
-    if (error) {
-      setErrorMsg('Gagal menghapus butir soal: ' + error.message);
+    if (!res.success) {
+      setErrorMsg('Gagal menghapus butir soal: ' + (res.error || 'Unknown error'));
       return false;
     }
     if (activeQuestionId === id) setActiveQuestionId(null);
@@ -287,10 +204,10 @@ export function useBankSoalVM() {
   const handleBulkDelete = async (): Promise<boolean> => {
     if (selectedIds.length === 0) return false;
     setLoading(true);
-    const { error } = await supabase.from('questions').delete().in('id', selectedIds);
+    const res = await bulkDeleteQuestionsFromSupabase(selectedIds);
     setLoading(false);
-    if (error) {
-      setErrorMsg('Gagal menghapus soal terpilih: ' + error.message);
+    if (!res.success) {
+      setErrorMsg('Gagal menghapus soal terpilih: ' + (res.error || 'Unknown error'));
       return false;
     }
     if (activeQuestionId && selectedIds.includes(activeQuestionId)) {
@@ -311,19 +228,16 @@ export function useBankSoalVM() {
       setErrorMsg('Gagal memperbarui label soal: ' + error.message);
       return false;
     }
-    setQuestionsList(prev => prev.map(q => q.id === id ? { ...q, labels } : q));
+    setQuestionsList(prev => prev.map(q => (q.id === id ? { ...q, labels } : q)));
     return true;
   };
 
   const handleCreateQuestion = async (dto: QuestionInputDTO): Promise<boolean> => {
     setLoading(true);
-    const markdown = serializeQuestionToMarkdown(dto, 1);
-    const { error } = await supabase.from('questions').insert([
-      { body: markdown, type: dto.type, labels: dto.labels }
-    ]);
+    const res = await createQuestionInSupabase(dto);
     setLoading(false);
-    if (error) {
-      setErrorMsg('Gagal membuat butir soal: ' + error.message);
+    if (!res.success) {
+      setErrorMsg('Gagal membuat butir soal: ' + (res.error || 'Unknown error'));
       return false;
     }
     loadQuestions(1);
@@ -332,14 +246,10 @@ export function useBankSoalVM() {
 
   const handleUpdateQuestion = async (id: string, dto: QuestionInputDTO): Promise<boolean> => {
     setLoading(true);
-    const markdown = serializeQuestionToMarkdown(dto, 1);
-    const { error } = await supabase
-      .from('questions')
-      .update({ body: markdown, type: dto.type, labels: dto.labels })
-      .eq('id', id);
+    const res = await updateQuestionInSupabase(id, dto);
     setLoading(false);
-    if (error) {
-      setErrorMsg('Gagal memperbarui butir soal: ' + error.message);
+    if (!res.success) {
+      setErrorMsg('Gagal memperbarui butir soal: ' + (res.error || 'Unknown error'));
       return false;
     }
     loadQuestions(currentPage);
@@ -351,21 +261,36 @@ export function useBankSoalVM() {
   return {
     questionsList,
     loading,
-    errorMsg, setErrorMsg,
-    currentPage, totalQuestions, itemsPerPage, setItemsPerPage,
-    handleNextPage, handlePrevPage,
-    searchTerm, setSearchTerm,
+    errorMsg,
+    setErrorMsg,
+    currentPage,
+    totalQuestions,
+    itemsPerPage,
+    setItemsPerPage,
+    handleNextPage,
+    handlePrevPage,
+    searchTerm,
+    setSearchTerm,
     debouncedSearchTerm,
-    filterType, setFilterType,
-    filterDate, setFilterDate,
-    filterLabels, setFilterLabels,
-    selectedIds, toggleSelection, selectAllVisible,
-    activeQuestionId, setActiveQuestionId,
+    filterType,
+    setFilterType,
+    filterDate,
+    setFilterDate,
+    filterLabels,
+    setFilterLabels,
+    selectedIds,
+    toggleSelection,
+    selectAllVisible,
+    activeQuestionId,
+    setActiveQuestionId,
     activeQuestion,
-    importModalOpen, setImportModalOpen,
-    importText, setImportText,
+    importModalOpen,
+    setImportModalOpen,
+    importText,
+    setImportText,
     parsedImport,
-    activeImportIdx, setActiveImportIdx,
+    activeImportIdx,
+    setActiveImportIdx,
     handleParseImport,
     handleCommitImport,
     handleUpdateImportLabel,

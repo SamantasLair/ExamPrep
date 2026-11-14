@@ -166,13 +166,13 @@ export const QuestionRenderer = memo(function QuestionRenderer({
                     )}
                   >
                     <div className={cn(
-                      "w-7 h-7 rounded-lg text-xs font-semibold flex items-center justify-center shrink-0 border transition-all mt-0.5",
+                      "w-8 h-8 rounded-xl font-mono text-xs font-bold flex items-center justify-center shrink-0 border transition-all mt-0.5 shadow-2xs",
                       isThisSelected
-                        ? "bg-primary text-primary-foreground border-primary shadow-2xs animate-keycap-pop"
+                        ? "bg-primary text-primary-foreground border-primary scale-105 shadow-2xs animate-keycap-pop"
                         : isThisCorrect
-                          ? "bg-emerald-600 text-white border-emerald-600 shadow-2xs"
+                          ? "bg-emerald-600 text-white border-emerald-600 scale-105 shadow-2xs animate-keycap-pop"
                           : isThisWrongPick
-                            ? "bg-rose-600 text-white border-rose-600 shadow-2xs"
+                            ? "bg-rose-600 text-white border-rose-600 shadow-2xs animate-keycap-pop"
                             : "bg-muted/60 text-muted-foreground border-border/80 group-hover:border-primary/50 group-hover:text-foreground"
                     )}>
                       {opt.key}

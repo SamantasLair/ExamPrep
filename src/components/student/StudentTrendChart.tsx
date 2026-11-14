@@ -67,7 +67,6 @@ export function StudentTrendChart({ chartData }: StudentTrendChartProps) {
             boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
           }}
           labelStyle={{ fontWeight: 'bold', color: '#111827', marginBottom: '4px' }}
-          // @ts-expect-error Recharts tooltip formatter prop variance
           formatter={(value: unknown, _name: unknown, props: { payload?: { testName?: string; label?: string } }) => [
             <span key="score" className="font-bold">
               {String(value)}{' '}

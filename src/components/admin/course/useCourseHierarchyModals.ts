@@ -1,11 +1,12 @@
 'use client';
 import { useState, useCallback } from 'react';
 import type { Course, CourseCategory, CourseChapter, CourseSubChapter, CourseMaterial, CourseExercise, CourseQuiz } from '@/lib/types';
+import type { CourseActiveNode } from '@/viewmodels/admin/useAdminCourses';
 
 export function useCourseHierarchyModals(
   course: Course | null,
   saveCourse: (data: Partial<Course> & { id: string }) => Promise<void> | void,
-  setActiveNode?: (node: { type: string; id: string } | null) => void
+  setActiveNode?: ((node: CourseActiveNode | null) => void) | React.Dispatch<React.SetStateAction<CourseActiveNode | null>>
 ) {
   const [categoryModal, setCategoryModal] = useState<{ isOpen: boolean; category?: CourseCategory | null }>({ isOpen: false });
   const [chapterModal, setChapterModal] = useState<{ isOpen: boolean; categoryId: string; chapter?: CourseChapter | null }>({ isOpen: false, categoryId: '' });
@@ -14,7 +15,7 @@ export function useCourseHierarchyModals(
   const [exerciseModal, setExerciseModal] = useState<{ isOpen: boolean; subChapterId: string; exercise?: CourseExercise | null }>({ isOpen: false, subChapterId: '' });
   const [quizModal, setQuizModal] = useState<{ isOpen: boolean; subChapterId: string; quiz?: CourseQuiz | null }>({ isOpen: false, subChapterId: '' });
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; type: string; id: string; title: string; childrenCount?: number }>({ isOpen: false, type: '', id: '', title: '' });
-  const getCats = () => JSON.parse(JSON.stringify(course?.categories || [])) as CourseCategory[];
+  const getCats = useCallback(() => JSON.parse(JSON.stringify(course?.categories || [])) as CourseCategory[], [course?.categories]);
   const handleSaveCategory = useCallback(async (data: Partial<CourseCategory>) => {
     if (!course) return;
     const cats = getCats(), id = categoryModal.category?.id || data.id, target = id ? cats.find(c => c.id === id) : null;
@@ -26,7 +27,7 @@ export function useCourseHierarchyModals(
     }
     await saveCourse({ ...course, categories: cats });
     setCategoryModal({ isOpen: false, category: null });
-  }, [course, categoryModal.category, saveCourse, setActiveNode]);
+  }, [course, categoryModal.category, saveCourse, setActiveNode, getCats]);
   const handleSaveChapter = useCallback(async (data: Partial<CourseChapter>) => {
     if (!course) return;
     const cats = getCats(), id = chapterModal.chapter?.id || data.id, catId = chapterModal.categoryId || data.category_id, cat = cats.find(c => c.id === catId);
@@ -41,7 +42,7 @@ export function useCourseHierarchyModals(
     }
     await saveCourse({ ...course, categories: cats });
     setChapterModal(prev => ({ ...prev, isOpen: false, chapter: null }));
-  }, [course, chapterModal, saveCourse, setActiveNode]);
+  }, [course, chapterModal, saveCourse, setActiveNode, getCats]);
   const handleSaveSubChapter = useCallback(async (data: Partial<CourseSubChapter>) => {
     if (!course) return;
     const cats = getCats(), id = subChapterModal.subChapter?.id || data.id, chId = subChapterModal.chapterId || data.chapter_id;
@@ -58,7 +59,7 @@ export function useCourseHierarchyModals(
     }));
     await saveCourse({ ...course, categories: cats });
     setSubChapterModal(prev => ({ ...prev, isOpen: false, subChapter: null }));
-  }, [course, subChapterModal, saveCourse, setActiveNode]);
+  }, [course, subChapterModal, saveCourse, setActiveNode, getCats]);
   const saveUnit = useCallback(async (
     unitType: 'material' | 'exercise' | 'quiz',
     subId: string,
@@ -100,7 +101,7 @@ export function useCourseHierarchyModals(
       }
     })));
     await saveCourse({ ...course, categories: cats });
-  }, [course, saveCourse, setActiveNode]);
+  }, [course, saveCourse, setActiveNode, getCats]);
   const handleSaveMaterial = useCallback((data: Partial<CourseMaterial>) =>
     saveUnit('material', materialModal.subChapterId || (data.subchapter_id as string), materialModal.material?.id || data.id, { title: 'Materi Baru', content: '', estimated_read_minutes: 5 }, data).then(() => setMaterialModal(p => ({ ...p, isOpen: false, material: null }))),
     [materialModal, saveUnit]);
@@ -129,7 +130,7 @@ export function useCourseHierarchyModals(
     setActiveNode?.(null);
     await saveCourse({ ...course, categories: cats });
     setDeleteModal(p => ({ ...p, isOpen: false }));
-  }, [course, deleteModal, saveCourse, setActiveNode]);
+  }, [course, deleteModal, saveCourse, setActiveNode, getCats]);
   const openAddModal = useCallback((parentType: string, parentId: string, nodeType: string) => {
     if (nodeType === 'category') setCategoryModal({ isOpen: true, category: null });
     else if (nodeType === 'chapter') setChapterModal({ isOpen: true, categoryId: parentId, chapter: null });

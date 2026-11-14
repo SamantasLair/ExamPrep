@@ -62,6 +62,7 @@ export function CourseSyllabus({ course, progress, className }: CourseSyllabusPr
     });
 
     return () => {
+      anim.pause();
       anim.revert();
     };
   }, []);

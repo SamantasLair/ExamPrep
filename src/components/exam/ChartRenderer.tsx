@@ -29,9 +29,10 @@ export function ChartRenderer({ block }: ChartRendererProps) {
   const seriesKeys = datasets.map((ds, i) => ds.label || `Series ${i + 1}`);
   const showLegend = datasets.length > 1 || (datasets[0]?.label && !['series0', 'data', 'Series 1'].includes(datasets[0].label));
 
+  let chartContent: React.ReactNode = null;
   switch (block.chartType) {
     case 'BAR':
-      return (
+      chartContent = (
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
@@ -45,8 +46,9 @@ export function ChartRenderer({ block }: ChartRendererProps) {
           </BarChart>
         </ResponsiveContainer>
       );
+      break;
     case 'LINE':
-      return (
+      chartContent = (
         <ResponsiveContainer width="100%" height={260}>
           <LineChart data={data}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
@@ -60,8 +62,9 @@ export function ChartRenderer({ block }: ChartRendererProps) {
           </LineChart>
         </ResponsiveContainer>
       );
+      break;
     case 'PIE':
-      return (
+      chartContent = (
         <ResponsiveContainer width="100%" height={260}>
           <PieChart>
             <Pie data={data} dataKey={seriesKeys[0]} nameKey="name" cx="50%" cy="50%" outerRadius={90} label>
@@ -74,7 +77,14 @@ export function ChartRenderer({ block }: ChartRendererProps) {
           </PieChart>
         </ResponsiveContainer>
       );
+      break;
     default:
       return <p className="text-sm text-destructive">Tipe grafik tidak dikenal: {block.chartType}</p>;
   }
+
+  return (
+    <div className="w-full h-[260px] min-h-[260px] my-3 overflow-hidden rounded-lg [contain:layout_paint]">
+      {chartContent}
+    </div>
+  );
 }

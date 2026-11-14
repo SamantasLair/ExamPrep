@@ -7,6 +7,7 @@ export interface LabelTaxonomy {
   difficulty: string[];
   ageRange: string[];
   subject: string[];
+  [key: string]: string[] | undefined;
 }
 
 export const PREDEFINED_LABELS: Record<keyof LabelTaxonomy, string[]> = {

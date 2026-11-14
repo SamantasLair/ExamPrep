@@ -37,7 +37,8 @@ export function AnimeSimulationEngine({
   const [isPlaying, setIsPlaying] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(isReducedMotion);
 
-  const dslAst = useMemo(() => config?.dsl ? parseMathMotionDSL(config.dsl) : null, [config?.dsl]);
+  const dslString = typeof config?.dsl === 'string' ? config.dsl : null;
+  const dslAst = useMemo(() => dslString ? parseMathMotionDSL(dslString) : null, [dslString]);
   const minVal = dslAst?.time.min ?? 0;
   const maxVal = dslAst?.time.max ?? 360;
   const valSpan = maxVal - minVal;

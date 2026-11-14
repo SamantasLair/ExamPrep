@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import type { Course } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Save, Edit3, FileText, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -20,65 +20,67 @@ interface CourseActiveUnitStageProps {
   onOpenBankPicker?: () => void;
 }
 
+function resolveUnitData(course: Course, activeNode: ActiveNode | null): Record<string, unknown> | null {
+  if (!activeNode) return null;
+  if (activeNode.type === 'course') {
+    return {
+      title: course.title,
+      slug: course.slug,
+      description: course.description,
+      level: course.level,
+      estimated_hours: course.estimated_hours,
+      tags: course.tags?.join(', ') || '',
+      settings: course.settings || {
+        retryPolicy: 'latest_attempt',
+        gatingPolicy: 'advisory',
+        passingGrade: 70,
+        readDwellSeconds: 30,
+        minScrollDepthPct: 80
+      }
+    };
+  }
+  for (const cat of course.categories || []) {
+    if (activeNode.type === 'category' && cat.id === activeNode.id) {
+      return { title: cat.title, description: cat.description || '', order_index: cat.order_index ?? 1 };
+    }
+    for (const chap of cat.chapters || []) {
+      if (activeNode.type === 'chapter' && chap.id === activeNode.id) {
+        return { title: chap.title, description: chap.description || '', order_index: chap.order_index ?? 1 };
+      }
+      for (const sub of chap.subchapters || []) {
+        if (activeNode.type === 'subchapter' && sub.id === activeNode.id) {
+          return { title: sub.title, description: sub.description || '', order_index: sub.order_index ?? 1 };
+        }
+        if (activeNode.type === 'material') {
+          const m = sub.materials?.find(x => x.id === activeNode.id);
+          if (m) return { ...m };
+        }
+        if (activeNode.type === 'exercise') {
+          const ex = sub.exercises?.find(x => x.id === activeNode.id);
+          if (ex) return { ...ex };
+        }
+        if (activeNode.type === 'quiz') {
+          const q = sub.quizzes?.find(x => x.id === activeNode.id);
+          if (q) return { ...q };
+        }
+      }
+    }
+  }
+  return {};
+}
+
 export function CourseActiveUnitStage({ course, activeNode, onSaveNode, onOpenBankPicker }: CourseActiveUnitStageProps) {
   const [formData, setFormData] = useState<Record<string, unknown>>({});
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  const resolvedData = useMemo(() => {
-    if (!activeNode) return null;
-    if (activeNode.type === 'course') {
-      return {
-        title: course.title,
-        slug: course.slug,
-        description: course.description,
-        level: course.level,
-        estimated_hours: course.estimated_hours,
-        tags: course.tags?.join(', ') || '',
-        settings: course.settings || {
-          retryPolicy: 'latest_attempt',
-          gatingPolicy: 'advisory',
-          passingGrade: 70,
-          readDwellSeconds: 30,
-          minScrollDepthPct: 80
-        }
-      };
-    }
-    for (const cat of course.categories || []) {
-      if (activeNode.type === 'category' && cat.id === activeNode.id) {
-        return { title: cat.title, description: cat.description || '', order_index: cat.order_index ?? 1 };
-      }
-      for (const chap of cat.chapters || []) {
-        if (activeNode.type === 'chapter' && chap.id === activeNode.id) {
-          return { title: chap.title, description: chap.description || '', order_index: chap.order_index ?? 1 };
-        }
-        for (const sub of chap.subchapters || []) {
-          if (activeNode.type === 'subchapter' && sub.id === activeNode.id) {
-            return { title: sub.title, description: sub.description || '', order_index: sub.order_index ?? 1 };
-          }
-          if (activeNode.type === 'material') {
-            const m = sub.materials?.find(x => x.id === activeNode.id);
-            if (m) return { ...m };
-          }
-          if (activeNode.type === 'exercise') {
-            const ex = sub.exercises?.find(x => x.id === activeNode.id);
-            if (ex) return { ...ex };
-          }
-          if (activeNode.type === 'quiz') {
-            const q = sub.quizzes?.find(x => x.id === activeNode.id);
-            if (q) return { ...q };
-          }
-        }
-      }
-    }
-    return {};
-  }, [course, activeNode]);
+  const [prevKey, setPrevKey] = useState<string | null>(null);
+  const currentKey = activeNode ? `${activeNode.type}:${activeNode.id}:${course.id}` : null;
 
-  const [prevResolvedData, setPrevResolvedData] = useState<Record<string, unknown> | null>(null);
-
-  if (resolvedData !== prevResolvedData) {
-    setPrevResolvedData(resolvedData);
-    setFormData(resolvedData || {});
+  if (currentKey !== prevKey) {
+    setPrevKey(currentKey);
+    const data = resolveUnitData(course, activeNode);
+    setFormData(data || {});
     setSavedSuccess(false);
     setValidationError(null);
   }
@@ -112,12 +114,13 @@ export function CourseActiveUnitStage({ course, activeNode, onSaveNode, onOpenBa
         payload.estimated_hours = Math.max(0, Number(payload.estimated_hours) || 0);
       }
       if (payload.settings) {
+        const currentSettings = (typeof payload.settings === 'object' && payload.settings !== null ? payload.settings : {}) as Record<string, unknown>;
         payload.settings = {
-          retryPolicy: payload.settings.retryPolicy || 'latest_attempt',
-          gatingPolicy: payload.settings.gatingPolicy || 'advisory',
-          passingGrade: Math.min(100, Math.max(0, Number(payload.settings.passingGrade) || 0)),
-          readDwellSeconds: Math.max(0, Number(payload.settings.readDwellSeconds) || 0),
-          minScrollDepthPct: Math.min(100, Math.max(0, Number(payload.settings.minScrollDepthPct) || 0))
+          retryPolicy: currentSettings.retryPolicy || 'latest_attempt',
+          gatingPolicy: currentSettings.gatingPolicy || 'advisory',
+          passingGrade: Math.min(100, Math.max(0, Number(currentSettings.passingGrade) || 0)),
+          readDwellSeconds: Math.max(0, Number(currentSettings.readDwellSeconds) || 0),
+          minScrollDepthPct: Math.min(100, Math.max(0, Number(currentSettings.minScrollDepthPct) || 0))
         };
       }
     }

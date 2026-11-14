@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useBankSoalVM } from '@/viewmodels/useBankSoalVM';
-import { useIsClient } from '@/hooks/useIsClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -29,11 +28,17 @@ export function BankSoalPickerModal({ onClose, onAddSelected }: BankSoalPickerMo
     selectedIds, toggleSelection, selectAllVisible,
   } = useBankSoalVM();
 
-  const mounted = useIsClient();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
 
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [randomCount, setRandomCount] = useState<string>('10');
   const [isRandomizing, setIsRandomizing] = useState(false);
+
+  if (!mounted) return null;
 
   const handleRandomInject = async () => {
     const count = parseInt(randomCount);

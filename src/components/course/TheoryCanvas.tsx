@@ -51,8 +51,11 @@ export function TheoryCanvas(props: TheoryCanvasProps) {
 
   return (
     <div ref={containerRef} className={cn('relative w-full pb-16', className)}>
-      <div className="sticky top-0 left-0 right-0 h-1 bg-primary/20 z-40 pointer-events-none" aria-hidden="true">
-        <div className="h-full bg-primary transition-all duration-150 ease-out" style={{ width: `${scrollProgress}%` }} />
+      <div className="sticky top-0 left-0 right-0 h-1 bg-primary/20 z-40 pointer-events-none overflow-hidden" aria-hidden="true">
+        <div
+          className="h-full w-full bg-primary origin-left will-change-transform"
+          style={{ transform: `scaleX(${Math.max(0, Math.min(100, scrollProgress)) / 100})` }}
+        />
       </div>
 
       <article className="mx-auto max-w-[75ch] px-4 sm:px-6 lg:px-8 py-6">

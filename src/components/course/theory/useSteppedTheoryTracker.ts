@@ -89,11 +89,11 @@ export function useSteppedTheoryTracker({
     if (typeof window === 'undefined' || totalPages <= 1) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const el = document.activeElement as HTMLElement | null;
+      const el = (document.activeElement || e.target) as HTMLElement | null;
       if (el) {
         const tag = el.tagName.toUpperCase();
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if (el.getAttribute('role') === 'slider' || el.isContentEditable) return;
+        if (el.getAttribute('role') === 'slider' || el.isContentEditable || el.closest?.('input, textarea, select, [contenteditable="true"], [role="slider"]')) return;
       }
       if (e.key === 'ArrowRight') {
         e.preventDefault();

@@ -75,8 +75,17 @@ export function useQuizSession({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (['INPUT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable) return;
+      const target = (e.target || document.activeElement) as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable ||
+          target.closest?.('input, textarea, select, [contenteditable="true"]'))
+      ) {
+        return;
+      }
       if (e.key === 'ArrowLeft') goToPrevious();
       else if (e.key === 'ArrowRight') goToNext();
       else if (['a', 'b', 'c', 'd', 'e'].includes(e.key.toLowerCase()) && activeQuestion && !isEvaluated) {

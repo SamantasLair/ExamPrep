@@ -131,93 +131,113 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
       onComplete();
     }, 2800);
 
+    const runningAnimations: Array<{ pause?: () => void; revert?: () => void }> = [];
+
     if (cardRef.current) {
-      animate(cardRef.current, {
-        scale: [0.85, 1],
-        opacity: [0, 1],
-        duration: 650,
-        ease: 'outBack'
-      });
+      runningAnimations.push(
+        animate(cardRef.current, {
+          scale: [0.85, 1],
+          opacity: [0, 1],
+          duration: 650,
+          ease: 'outBack'
+        }) as unknown as { pause?: () => void; revert?: () => void }
+      );
     }
 
-    let iconAnim: { revert: () => void } | null = null;
     if (iconRef.current) {
-      iconAnim = animate(iconRef.current, {
-        translateY: [0, -14, 0],
-        rotate: [-5, 5, -5],
-        scale: [1, 1.06, 1],
-        duration: 2000,
-        loop: true,
-        ease: 'inOutSine'
-      }) as unknown as { revert: () => void };
+      runningAnimations.push(
+        animate(iconRef.current, {
+          translateY: [0, -14, 0],
+          rotate: [-5, 5, -5],
+          scale: [1, 1.06, 1],
+          duration: 2000,
+          loop: true,
+          ease: 'inOutSine'
+        }) as unknown as { pause?: () => void; revert?: () => void }
+      );
     }
 
     if (titleRef.current) {
-      animate(titleRef.current, {
-        opacity: [0, 1],
-        translateY: [-16, 0],
-        duration: 450,
-        delay: 180,
-        ease: 'outQuad'
-      });
+      runningAnimations.push(
+        animate(titleRef.current, {
+          opacity: [0, 1],
+          translateY: [-16, 0],
+          duration: 450,
+          delay: 180,
+          ease: 'outQuad'
+        }) as unknown as { pause?: () => void; revert?: () => void }
+      );
     }
 
     if (nameRef.current) {
-      animate(nameRef.current, {
-        opacity: [0, 1],
-        translateY: [24, 0],
-        scale: [0.92, 1],
-        duration: 550,
-        delay: 300,
-        ease: 'outBack'
-      });
+      runningAnimations.push(
+        animate(nameRef.current, {
+          opacity: [0, 1],
+          translateY: [24, 0],
+          scale: [0.92, 1],
+          duration: 550,
+          delay: 300,
+          ease: 'outBack'
+        }) as unknown as { pause?: () => void; revert?: () => void }
+      );
     }
 
     if (subtitleRef.current) {
-      animate(subtitleRef.current, {
-        opacity: [0, 1],
-        translateY: [12, 0],
-        duration: 450,
-        delay: 450,
-        ease: 'outQuad'
-      });
+      runningAnimations.push(
+        animate(subtitleRef.current, {
+          opacity: [0, 1],
+          translateY: [12, 0],
+          duration: 450,
+          delay: 450,
+          ease: 'outQuad'
+        }) as unknown as { pause?: () => void; revert?: () => void }
+      );
     }
 
     const elements = containerRef.current?.querySelectorAll('.theme-geo-shape');
     if (elements && elements.length > 0) {
       elements.forEach((el, idx) => {
-        animate(el, {
-          opacity: [0, 0.65, 0],
-          translateY: [
-            `${(idx % 2 === 0 ? 1 : -1) * 70}px`,
-            `${(idx % 2 === 0 ? -1 : 1) * 100}px`
-          ],
-          rotate: [0, 180 + idx * 30],
-          duration: 2000 + (idx % 3) * 300,
-          delay: idx * 80,
-          ease: 'outQuad'
-        });
+        runningAnimations.push(
+          animate(el, {
+            opacity: [0, 0.65, 0],
+            translateY: [
+              `${(idx % 2 === 0 ? 1 : -1) * 70}px`,
+              `${(idx % 2 === 0 ? -1 : 1) * 100}px`
+            ],
+            rotate: [0, 180 + idx * 30],
+            duration: 2000 + (idx % 3) * 300,
+            delay: idx * 80,
+            ease: 'outQuad'
+          }) as unknown as { pause?: () => void; revert?: () => void }
+        );
       });
     }
 
     if (wipeRef.current) {
-      animate(wipeRef.current, {
-        top: ['100%', '0%'],
-        delay: 2200,
-        duration: 450,
-        ease: 'inOutQuad',
-        onComplete: () => {
-          clearTimeout(failsafeTimer);
-          document.body.style.overflow = originalOverflow;
-          onComplete();
-        }
-      });
+      runningAnimations.push(
+        animate(wipeRef.current, {
+          top: ['100%', '0%'],
+          delay: 2200,
+          duration: 450,
+          ease: 'inOutQuad',
+          onComplete: () => {
+            clearTimeout(failsafeTimer);
+            document.body.style.overflow = originalOverflow;
+            onComplete();
+          }
+        }) as unknown as { pause?: () => void; revert?: () => void }
+      );
     }
 
     return () => {
       clearTimeout(failsafeTimer);
       document.body.style.overflow = originalOverflow;
-      iconAnim?.revert();
+      runningAnimations.forEach((anim) => {
+        try {
+          anim.pause?.();
+          anim.revert?.();
+        } catch { /* noop */ }
+      });
     };
   }, [mounted, onComplete]);
 

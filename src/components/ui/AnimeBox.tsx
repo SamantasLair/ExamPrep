@@ -97,6 +97,7 @@ export function AnimeBox({
     const anim = animate(el, finalParams as Parameters<typeof animate>[1]);
 
     return () => {
+      anim.pause();
       anim.revert();
     };
   }, [preset, duration, delay, ease, prefersReduced]);

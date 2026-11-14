@@ -4,7 +4,8 @@ import {
   markCourseDeltasSynced,
   getCourseProgressLocal,
   type ProgressDeltaItem,
-  type CourseProgressRecord
+  type CourseProgressRecord,
+  type OfflineAttemptSubmissionPayload
 } from './db';
 import { supabase } from './supabase';
 import { getCourseByIdOrSlug } from './coursesMockData';
@@ -126,11 +127,11 @@ class BatchSyncManager {
   /**
    * Enqueue full exam submission to Dexie when offline or on failure
    */
-  public async enqueueSubmission(examId: string, studentId: string | null, payload: unknown): Promise<number> {
+  public async enqueueSubmission(examId: string, studentId: string | null, payload: OfflineAttemptSubmissionPayload | Record<string, unknown>): Promise<number> {
     const id = await db.offlineSubmissions.add({
       examId,
       studentId,
-      payload,
+      payload: payload as OfflineAttemptSubmissionPayload,
       status: 'pending',
       attempts: 0,
       createdAt: Date.now()

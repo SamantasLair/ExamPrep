@@ -211,7 +211,7 @@ export function ContentBlockRenderer({ block, compactLayout = false }: ContentBl
       return (
         <div 
           className={cn(
-            "my-4 p-4 rounded-xl border bg-card print:border-none print:p-0 print:my-2 overflow-hidden",
+            "my-4 p-4 rounded-xl border bg-card print:border-none print:p-0 print:my-2 overflow-hidden [contain:layout_paint]",
             compactLayout && "float-right ml-4 mb-2 w-[250px] clear-right"
           )}
           style={{ transform: 'scale(var(--print-graphic-scale, 1))', transformOrigin: 'top left' } as React.CSSProperties}
@@ -223,7 +223,7 @@ export function ContentBlockRenderer({ block, compactLayout = false }: ContentBl
       return (
         <div 
           className={cn(
-            "my-4 p-4 rounded-xl border bg-card print:border-none print:p-0 print:my-2 overflow-hidden",
+            "my-4 p-4 rounded-xl border bg-card print:border-none print:p-0 print:my-2 overflow-hidden [contain:layout_paint]",
             compactLayout && "float-right ml-4 mb-2 w-[250px] clear-right"
           )}
           style={{ transform: 'scale(var(--print-graphic-scale, 1))', transformOrigin: 'top left' } as React.CSSProperties}

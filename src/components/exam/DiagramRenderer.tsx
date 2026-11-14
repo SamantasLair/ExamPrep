@@ -277,10 +277,10 @@ export function DiagramRenderer({ block }: DiagramRendererProps) {
   const aspectRatio = (cfg.aspectRatio as number) || (type === 'geometry' ? 1 : type === '3d' ? 16 / 10 : 4 / 3);
 
   return (
-    <div className="relative w-full overflow-hidden rounded-lg">
+    <div className="relative w-full overflow-hidden rounded-lg my-3 [contain:layout_paint]">
       <div 
         ref={containerRef} 
-        className="w-full min-h-[280px] sm:min-h-[340px] mx-auto bg-white" 
+        className="w-full min-h-[280px] sm:min-h-[340px] mx-auto bg-white [contain:layout_paint]" 
         style={{ aspectRatio: `${aspectRatio}` }} 
       />
       {renderError && (

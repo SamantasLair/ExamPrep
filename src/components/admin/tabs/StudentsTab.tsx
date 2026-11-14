@@ -18,7 +18,7 @@ interface StudentsTabProps {
   stuPrefix: string;
   setStuPrefix: (val: string) => void;
   stuCount: number | string;
-  setStuCount: (val: number | string) => void;
+  setStuCount: React.Dispatch<React.SetStateAction<string>> | ((val: string) => void);
   generatingStu: boolean;
   stuMsg: string | null;
   onGenerateStudents: () => Promise<void>;

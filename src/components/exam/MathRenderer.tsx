@@ -70,12 +70,12 @@ export function MathRenderer({ tex, displayMode = false }: MathRendererProps) {
   const html = useMemo(() => renderMath(tex, displayMode), [tex, displayMode]);
 
   if (!html) {
-    return <span className={displayMode ? "block my-3 text-center" : "inline"}>{tex}</span>;
+    return <span className={displayMode ? "block my-3 text-center min-h-[1.75em] [contain:layout_paint]" : "inline"}>{tex}</span>;
   }
 
   return displayMode ? (
     <span
-      className="block my-3 text-center overflow-x-auto custom-scrollbar max-w-full [contain:layout_paint]"
+      className="block my-3 text-center overflow-x-auto custom-scrollbar max-w-full min-h-[1.75em] [contain:layout_paint]"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   ) : (

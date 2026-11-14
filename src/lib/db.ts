@@ -42,11 +42,18 @@ export interface TestOfflineCache {
   cachedAt: number;
 }
 
+export interface OfflineAttemptSubmissionPayload {
+  responses?: Record<string, string>;
+  student_id?: string | null;
+  score?: number | null;
+  [key: string]: unknown;
+}
+
 export interface OfflineAttemptSubmission {
   id?: number;
   examId: string;
   studentId: string | null;
-  payload: unknown;
+  payload: OfflineAttemptSubmissionPayload;
   status: 'pending' | 'synced' | 'failed';
   attempts: number;
   createdAt: number;
