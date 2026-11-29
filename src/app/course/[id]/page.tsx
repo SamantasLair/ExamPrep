@@ -1,28 +1,22 @@
 'use client';
 
 import React, { useEffect, useState, use } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CourseSyllabus } from '@/components/course/CourseSyllabus';
+import { StudentSidebar } from '@/components/student/portal/StudentSidebar';
+import { StudentTopHeader } from '@/components/student/portal/StudentTopHeader';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { getCourseByIdOrSlug } from '@/lib/coursesMockData';
 import { getCourseProgressLocal } from '@/lib/db';
 import type { Course, StudentRow, UserCourseProgress } from '@/lib/types';
-import {
-  ArrowLeft,
-  BookOpen,
-  Compass,
-  BarChart2,
-  AlertCircle
-} from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 
 interface PageProps {
   params: Promise<{ id: string }> | { id: string };
 }
 
 export default function CourseDetailPage(props: PageProps) {
-  // Unwrap Next.js 15/16 dynamic route params safely
   const resolvedParams = props.params instanceof Promise ? use(props.params) : props.params;
   const courseId = resolvedParams.id;
 
@@ -79,10 +73,10 @@ export default function CourseDetailPage(props: PageProps) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background text-foreground">
+      <div className="min-h-screen flex items-center justify-center bg-[#F8F7F4] text-zinc-900 font-sans">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-          <span className="text-xs text-muted-foreground font-medium">Memuat Silabus Kursus...</span>
+          <div className="w-8 h-8 rounded-full border-2 border-[#23533B] border-t-transparent animate-spin" />
+          <span className="text-xs text-zinc-500 font-medium">Memuat Silabus Kursus...</span>
         </div>
       </div>
     );
@@ -90,15 +84,15 @@ export default function CourseDetailPage(props: PageProps) {
 
   if (!course) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-background text-foreground space-y-4">
-        <Card className="p-8 max-w-md w-full text-center space-y-4 rounded-2xl border-border/70">
-          <div className="w-12 h-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center mx-auto">
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F8F7F4] text-zinc-900 font-sans space-y-4">
+        <Card className="p-8 max-w-md w-full text-center space-y-4 rounded-xl border-[#E6E4DD] bg-white shadow-2xs">
+          <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
             <AlertCircle className="w-6 h-6" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-base font-bold text-foreground">Kursus Tidak Ditemukan</h2>
-            <p className="text-xs text-muted-foreground">
-              Modul pembelajaran dengan pengenal <span className="font-mono font-semibold">&quot;{courseId}&quot;</span> tidak terdaftar dalam kurikulum aktif.
+            <h2 className="text-base font-bold text-zinc-900 font-serif">Kursus Tidak Ditemukan</h2>
+            <p className="text-xs text-zinc-500">
+              Modul pembelajaran dengan pengenal <span className="font-mono font-semibold text-zinc-800">&quot;{courseId}&quot;</span> tidak terdaftar dalam kurikulum aktif.
             </p>
           </div>
           <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
@@ -106,14 +100,14 @@ export default function CourseDetailPage(props: PageProps) {
               variant="outline"
               size="sm"
               onClick={() => router.push('/course')}
-              className="text-xs cursor-pointer rounded-lg"
+              className="text-xs cursor-pointer rounded-lg border-[#E6E4DD] hover:bg-[#F1EFEA]"
             >
               Kembali ke Katalog
             </Button>
             <Button
               size="sm"
               onClick={() => router.push('/')}
-              className="text-xs cursor-pointer rounded-lg"
+              className="text-xs cursor-pointer rounded-lg bg-[#23533B] hover:bg-[#1B402D] text-white"
             >
               Beranda Portal
             </Button>
@@ -124,69 +118,27 @@ export default function CourseDetailPage(props: PageProps) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground select-none">
-      {/* 1. UNIFIED COMMAND BAR (Unified 56px / h-14 Sticky Header) */}
-      <header className="h-14 border-b border-border/60 bg-card/90 backdrop-blur-md sticky top-0 z-20 px-4 md:px-6 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
-          <Link href="/course">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 px-2 text-xs font-medium gap-1.5 text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
-              title="Kembali ke Katalog Kursus"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Katalog Kursus</span>
-            </Button>
-          </Link>
+    <div className="flex h-screen w-full bg-[#F8F7F4] text-zinc-900 font-sans overflow-hidden">
+      <StudentSidebar
+        studentId={student?.id || 'SEM'}
+        activeNav="bank-soal"
+        className="hidden lg:flex"
+      />
 
-          <div className="h-4 w-px bg-border/60 shrink-0" />
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
+        {/* Unified 56px Header Anchor: <header className="h-14"> */}
+        <StudentTopHeader
+          activeSectionLabel="Katalog & Bank Soal"
+          subSectionLabel={course.title}
+          backHref="/course"
+          studentName={student?.name || 'Sem (SEM)'}
+          studentId={student?.id || 'SEM'}
+        />
 
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-              <Compass className="w-3.5 h-3.5" />
-            </div>
-            <div className="min-w-0">
-              <span className="font-semibold text-sm tracking-tight text-foreground truncate block max-w-[180px] sm:max-w-xs md:max-w-md">
-                {course.title}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          {student && (
-            <Link href={`/student/${student.id}`}>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 text-xs font-medium rounded-lg gap-1.5 border-border/70 hover:bg-muted cursor-pointer"
-              >
-                <BarChart2 className="w-3.5 h-3.5 text-muted-foreground" />
-                <span className="hidden md:inline">Portofolio Siswa</span>
-              </Button>
-            </Link>
-          )}
-        </div>
-      </header>
-
-      {/* 2. SYLLABUS DETAIL BODY */}
-      <main className="flex-1 container mx-auto max-w-5xl px-4 md:px-6 py-6 md:py-8">
-        <CourseSyllabus course={course} progress={progress} />
-      </main>
-
-      {/* 3. FOOTER */}
-      <footer className="border-t border-border/60 py-4 px-6 text-center text-xs text-muted-foreground bg-card/30">
-        <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 max-w-5xl">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />
-            <span className="font-medium text-foreground">ExaPrep Course Learning Engine</span>
-          </div>
-          <p className="text-[11px] text-muted-foreground">
-            Silabus adaptif berstandar Kurikulum Merdeka, UTBK SNBT, dan Olimpiade Sains.
-          </p>
-        </div>
-      </footer>
+        <main className="flex-1 overflow-y-auto px-6 py-6 md:px-8 md:py-8 space-y-6 custom-scrollbar">
+          <CourseSyllabus course={course} progress={progress} />
+        </main>
+      </div>
     </div>
   );
 }

@@ -27,7 +27,7 @@ export function BankSoalQuestionCard({
   onEdit,
 }: BankSoalQuestionCardProps) {
   const parsed = parseQuestionFromRow(questionRow);
-  const snippet = getPromptSnippet(parsed.body, 130);
+  const snippet = getPromptSnippet(parsed.body, 280);
 
   const difficulty = (questionRow.labels?.difficulty?.[0]) || 'Sedang';
   const diffColor = getDifficultyColor(difficulty);

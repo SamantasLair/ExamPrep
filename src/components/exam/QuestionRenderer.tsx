@@ -60,8 +60,12 @@ export const QuestionRenderer = memo(function QuestionRenderer({
   borderless = false,
   hideHeader = false,
 }: QuestionRendererProps) {
-  const isGraded = showCorrectAnswer && feedbackMode === 'graded';
-  const isNeutral = showCorrectAnswer && feedbackMode === 'neutral';
+  const hasAnswerKey =
+    question.correctAnswer !== undefined &&
+    question.correctAnswer !== null &&
+    String(question.correctAnswer).trim() !== '';
+  const isGraded = showCorrectAnswer && feedbackMode === 'graded' && hasAnswerKey;
+  const isNeutral = showCorrectAnswer && (feedbackMode === 'neutral' || !hasAnswerKey);
   const isCorrect = isGraded && answer === question.correctAnswer;
   const isWrong = isGraded && answer !== undefined && answer !== question.correctAnswer;
 
@@ -153,7 +157,16 @@ export const QuestionRenderer = memo(function QuestionRenderer({
                 return (
                   <div
                     key={opt.key}
+                    role="button"
+                    tabIndex={disabled ? -1 : 0}
+                    aria-pressed={isThisSelected}
                     onClick={() => !disabled && onAnswer?.(question.id, opt.key)}
+                    onKeyDown={(e) => {
+                      if (!disabled && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        onAnswer?.(question.id, opt.key);
+                      }
+                    }}
                     className={cn(
                       "group relative flex items-start gap-3.5 p-3.5 sm:p-4 rounded-xl border transition-all duration-150 cursor-pointer select-none text-sm",
                       "hover:border-primary/50 hover:bg-muted/30",
@@ -259,7 +272,8 @@ export const QuestionRenderer = memo(function QuestionRenderer({
             const isUsed = usedTips.includes(idx);
             
             const sameTypeTips = question.tips!.filter(t => t.type === tip.type);
-            const myTypeIndex = sameTypeTips.indexOf(tip) + 1; 
+            const myTypeIndex = sameTypeTips.indexOf(tip) + 1;
+            const tipOrdinal = sameTypeTips.length > 1 ? ` #${myTypeIndex}` : '';
             const penaltyVal = enableTipPenalty 
                ? getPenaltyForTip(isTheory ? tipPenaltyTheory : tipPenaltyPractice, myTypeIndex)
                : 0;
@@ -270,7 +284,7 @@ export const QuestionRenderer = memo(function QuestionRenderer({
                     <div className="flex items-center gap-2 mb-2">
                       {isTheory ? <Lightbulb className="w-4 h-4 text-blue-600 dark:text-blue-400" /> : <Wrench className="w-4 h-4 text-amber-600 dark:text-amber-400" />}
                       <span className={cn("text-xs font-semibold uppercase tracking-wider", isTheory ? "text-blue-700 dark:text-blue-400" : "text-amber-700 dark:text-amber-400")}>
-                        Tip {isTheory ? 'Teori' : 'Praktik'}
+                        Tip {isTheory ? 'Teori' : 'Praktik'}{tipOrdinal}
                       </span>
                     </div>
                     <div className="text-sm leading-relaxed">
@@ -290,7 +304,7 @@ export const QuestionRenderer = memo(function QuestionRenderer({
                  >
                     <div className="flex items-center gap-2">
                       {isTheory ? <Lightbulb className="w-4 h-4 text-blue-500" /> : <Wrench className="w-4 h-4 text-amber-500" />}
-                      <span className="text-sm font-medium text-muted-foreground">Buka Tip {isTheory ? 'Teori' : 'Praktik'}</span>
+                      <span className="text-sm font-medium text-muted-foreground">Buka Tip {isTheory ? 'Teori' : 'Praktik'}{tipOrdinal}</span>
                     </div>
                     {enableTipPenalty && penaltyVal > 0 && (
                       <Badge variant="outline" className="text-xs text-orange-600 border-orange-200 bg-orange-50 dark:bg-orange-950/30 font-semibold">

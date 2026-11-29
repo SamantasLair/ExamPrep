@@ -7,7 +7,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { X, Copy, Check, Edit3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { BankSoalOverviewPane } from './inspector/BankSoalOverviewPane';
 import { BankSoalPreviewPane } from './inspector/BankSoalPreviewPane';
 
 interface BankSoalInspectorProps {
@@ -15,13 +14,13 @@ interface BankSoalInspectorProps {
   onCloseActive: () => void;
   onDeleteActive: (id: string) => void;
   onEditActive?: (row: QuestionRow) => void;
-  totalQuestions: number;
-  selectedCount: number;
-  filterLabels: Record<string, string[]>;
-  onRemoveFilterLabel: (cat: string, val: string) => void;
-  onOpenTaxonomyModal: () => void;
-  onOpenBulkModal: () => void;
-  onBulkDelete: () => void;
+  totalQuestions?: number;
+  selectedCount?: number;
+  filterLabels?: Record<string, string[]>;
+  onRemoveFilterLabel?: (cat: string, val: string) => void;
+  onOpenTaxonomyModal?: () => void;
+  onOpenBulkModal?: () => void;
+  onBulkDelete?: () => void;
 }
 
 export function BankSoalInspector({
@@ -29,28 +28,11 @@ export function BankSoalInspector({
   onCloseActive,
   onDeleteActive,
   onEditActive,
-  totalQuestions,
-  selectedCount,
-  filterLabels,
-  onRemoveFilterLabel,
-  onOpenTaxonomyModal,
-  onOpenBulkModal,
-  onBulkDelete,
 }: BankSoalInspectorProps) {
   const [copied, setCopied] = React.useState(false);
 
   if (!activeQuestionRow) {
-    return (
-      <BankSoalOverviewPane
-        totalQuestions={totalQuestions}
-        selectedCount={selectedCount}
-        filterLabels={filterLabels}
-        onRemoveFilterLabel={onRemoveFilterLabel}
-        onOpenTaxonomyModal={onOpenTaxonomyModal}
-        onOpenBulkModal={onOpenBulkModal}
-        onBulkDelete={onBulkDelete}
-      />
-    );
+    return null;
   }
 
   const difficulty = activeQuestionRow.labels?.difficulty?.[0] || 'Sedang';

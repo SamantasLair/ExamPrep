@@ -30,7 +30,7 @@ export function CourseBentoMandatoryCard({ mandatoryAssigned }: CourseBentoManda
     <Card className="shadow-2xs border-amber-500/30 dark:border-amber-500/20 rounded-xl overflow-hidden bg-card/80">
       <CardHeader className="bg-amber-500/5 border-b border-amber-500/20 p-3.5 sm:p-4 flex flex-row items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-md bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
             <AlertCircle className="w-4 h-4" />
           </div>
           <div>
@@ -42,7 +42,7 @@ export function CourseBentoMandatoryCard({ mandatoryAssigned }: CourseBentoManda
             </p>
           </div>
         </div>
-        <Badge variant="outline" className="text-[11px] font-medium border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10">
+        <Badge variant="outline" className="text-[11px] font-medium border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10 rounded-md">
           {mandatoryAssigned.length} Tugas Aktif
         </Badge>
       </CardHeader>
@@ -52,15 +52,15 @@ export function CourseBentoMandatoryCard({ mandatoryAssigned }: CourseBentoManda
           {mandatoryAssigned.map(({ course, progress, dueDateFormatted, isOverdue }) => (
             <div
               key={course.id}
-              className="p-4 rounded-xl border border-amber-500/25 bg-linear-to-b from-amber-500/5 to-transparent hover:border-amber-500/40 transition-all flex flex-col justify-between gap-3 shadow-2xs group"
+              className="p-4 rounded-lg border border-amber-500/25 bg-linear-to-b from-amber-500/5 to-transparent hover:border-amber-500/40 transition-all flex flex-col justify-between gap-3 shadow-2xs group"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-1.5">
-                    <Badge variant="outline" className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 border-amber-500/40 text-amber-700 dark:text-amber-300 bg-amber-500/10">
+                    <Badge variant="outline" className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 border-amber-500/40 text-amber-700 dark:text-amber-300 bg-amber-500/10 rounded-md">
                       Tugas Wajib
                     </Badge>
-                    <Badge variant="secondary" className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5">
+                    <Badge variant="secondary" className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md">
                       {course.level}
                     </Badge>
                   </div>

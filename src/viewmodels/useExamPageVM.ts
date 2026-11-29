@@ -1,10 +1,12 @@
 import { useEffect, useState, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
+import { isLocalLanMode, isMockMode, supabase } from '@/lib/supabase';
 import { parseMarkdown } from '@/lib/parser';
 import type { Question, TestRow } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { batchSyncManager } from '@/lib/batchSyncManager';
 import { db, type TestOfflineCache } from '@/lib/db';
+
+const isGlobalMode = !isLocalLanMode && !isMockMode;
 
 function toTestRow(c: TestOfflineCache): TestRow {
   return {
@@ -13,6 +15,53 @@ function toTestRow(c: TestOfflineCache): TestRow {
     passing_grade: c.passing_grade ?? 70, show_answer: true, created_by: null,
     created_at: new Date(c.cachedAt).toISOString(),
   };
+}
+
+export async function resolveTipsUsedIndices(
+  examId: string,
+  tipsUsedData: Record<string, { theory: number; practice: number }>,
+  questions: Question[]
+): Promise<Record<string, number[]>> {
+  try {
+    const session = await db.sessions.get(examId);
+    if (session?.tipsUsed && typeof session.tipsUsed === 'object') {
+      return session.tipsUsed;
+    }
+  } catch {
+    // Fallback to localStorage / summary counts
+  }
+
+  try {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem(`exaprep_exam_${examId}`) : null;
+    if (saved) {
+      const parsed = JSON.parse(saved) as { tipsUsed?: Record<string, number[]> };
+      if (parsed?.tipsUsed && typeof parsed.tipsUsed === 'object') {
+        return parsed.tipsUsed;
+      }
+    }
+  } catch {
+    // Fallback to reconstructing from summary counts
+  }
+
+  const normalized: Record<string, number[]> = {};
+  for (const [qId, counts] of Object.entries(tipsUsedData || {})) {
+    const q = questions.find((item) => String(item.id) === qId);
+    if (!q?.tips) continue;
+    let remainingTheory = counts.theory || 0;
+    let remainingPractice = counts.practice || 0;
+    const indices: number[] = [];
+    q.tips.forEach((tip, idx) => {
+      if (tip.type === 'THEORY' && remainingTheory > 0) {
+        indices.push(idx);
+        remainingTheory -= 1;
+      } else if (tip.type !== 'THEORY' && remainingPractice > 0) {
+        indices.push(idx);
+        remainingPractice -= 1;
+      }
+    });
+    if (indices.length > 0) normalized[qId] = indices;
+  }
+  return normalized;
 }
 
 export function useExamPageVM(examId: string) {
@@ -26,19 +75,31 @@ export function useExamPageVM(examId: string) {
   useEffect(() => {
     async function loadExam() {
       try {
-        const { data, error: fetchErr } = await supabase
-          .from('tests')
-          .select('*')
-          .eq('id', examId)
-          .single();
-        if (data && !fetchErr) {
-          setTest(data as TestRow);
-          try {
-            setQuestions(parseMarkdown(data.raw_markdown));
-          } catch {
-            setError('Gagal mem-parsing soal ujian.');
+        if (isGlobalMode) {
+          const response = await fetch(`/api/exam/${examId}`);
+          if (response.ok) {
+            const payload = await response.json() as { test?: TestRow; questions?: Question[] };
+            if (payload?.test && Array.isArray(payload.questions)) {
+              setTest(payload.test);
+              setQuestions(payload.questions);
+              return;
+            }
           }
-          return;
+        } else {
+          const { data, error: fetchErr } = await supabase
+            .from('tests')
+            .select('*')
+            .eq('id', examId)
+            .single();
+          if (data && !fetchErr) {
+            setTest(data as TestRow);
+            try {
+              setQuestions(parseMarkdown(data.raw_markdown));
+            } catch {
+              setError('Gagal mem-parsing soal ujian.');
+            }
+            return;
+          }
         }
 
         // Offline fallback to testsCache
@@ -78,7 +139,8 @@ export function useExamPageVM(examId: string) {
     score: number,
     tipsUsedData: Record<string, { theory: number; practice: number }>,
     violationCount: number,
-    startedAt?: number
+    startedAt?: number,
+    fullscreenTelemetry?: { exitCount: number; fullscreenDenied: boolean; fullscreenBypassed: boolean }
   ) => {
     let studentId = null;
     try {
@@ -111,6 +173,96 @@ export function useExamPageVM(examId: string) {
         console.warn('[useExamPageVM] Storage cleanup error:', err);
       }
     };
+
+    const startedAtIso = startedAt ? new Date(startedAt).toISOString() : new Date().toISOString();
+
+    if (isGlobalMode) {
+      const clientAttemptId = crypto.randomUUID();
+      const tipsUsed = await resolveTipsUsedIndices(examId, tipsUsedData, questions);
+      const offlineTipsUsed: Record<string, unknown> = { ...tipsUsed };
+      if (fullscreenTelemetry && !('_fullscreenTelemetry' in offlineTipsUsed)) {
+        offlineTipsUsed._fullscreenTelemetry = fullscreenTelemetry;
+      }
+      const offlinePayload = {
+        test_id: examId,
+        student_id: studentId || 'ANON',
+        responses: answers,
+        tips_used: offlineTipsUsed,
+        status: 'finished' as const,
+        started_at: startedAtIso,
+        finished_at: new Date().toISOString(),
+        violation_count: violationCount,
+        clientAttemptId,
+      };
+
+      const saveGlobalOfflineFallback = async (errMsg = 'Gagal menyimpan mode offline.') => {
+        try {
+          await batchSyncManager.enqueueSubmission(examId, studentId, offlinePayload);
+          localStorage.setItem(`exaprep_offline_sync_${examId}`, JSON.stringify(offlinePayload));
+          localStorage.setItem('exaprep_finished_' + examId, 'offline_' + Date.now());
+          await cleanupSuccess();
+          setIsOfflineSync(true);
+          setFinalScore(0);
+          setSubmitted(true);
+        } catch (err) {
+          console.error('[useExamPageVM] Offline fallback failed:', err);
+          alert(errMsg);
+        }
+      };
+
+      if (!navigator.onLine) {
+        await saveGlobalOfflineFallback('Gagal menyimpan mode offline (Storage penuh).');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/exam/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            testId: examId,
+            studentId: studentId || 'ANON',
+            answers,
+            tipsUsed,
+            violationCount,
+            startedAt: startedAtIso,
+            clientAttemptId,
+            ...(fullscreenTelemetry ? { fullscreenTelemetry } : {}),
+          }),
+        });
+
+        if (!response.ok) {
+          if (!navigator.onLine) {
+            await saveGlobalOfflineFallback('Gagal menyimpan mode offline saat jaringan terganggu.');
+            return;
+          }
+          const errBody = await response.json().catch(() => null) as { error?: string } | null;
+          const errMsg = errBody?.error || `HTTP ${response.status}`;
+          console.error('[useExamPageVM] Global submit rejected by server:', errMsg);
+          alert(`Gagal Mengirim Ujian: ${errMsg}`);
+          return;
+        }
+
+        const result = await response.json() as { attemptId?: string; score?: number };
+        if (!result?.attemptId || typeof result.score !== 'number') {
+          alert('Gagal Mengirim Ujian: Respons server tidak valid.');
+          return;
+        }
+
+        await cleanupSuccess();
+        setFinalScore(result.score);
+        setSubmitted(true);
+        try {
+          localStorage.setItem(`exaprep_finished_${examId}`, result.attemptId);
+        } catch (err) {
+          console.warn('[useExamPageVM] Failed to save finished token:', err);
+        }
+      } catch (netErr) {
+        console.warn('[useExamPageVM] Network exception during global submit, falling back to offline:', netErr);
+        await saveGlobalOfflineFallback();
+      }
+      return;
+    }
 
     const saveOfflineFallback = async (errMsg = 'Gagal menyimpan mode offline.') => {
       try {
@@ -167,7 +319,7 @@ export function useExamPageVM(examId: string) {
         console.warn('[useExamPageVM] Failed to save finished token:', err);
       }
     }
-  }, [examId]);
+  }, [examId, questions]);
 
   // Background Sync Mechanism via BatchSyncManager
   useEffect(() => {

@@ -36,7 +36,7 @@ export function SyllabusCelebrationCard({ course, className }: SyllabusCelebrati
       <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
         <div className="flex items-start sm:items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 shadow-2xs">
-            <Trophy className="w-6 h-6 animate-bounce" />
+            <Trophy className="w-6 h-6 animate-pulse" />
           </div>
 
           <div className="space-y-1">

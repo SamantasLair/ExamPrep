@@ -6,7 +6,7 @@ import { FileText, X, Save, Eye, Edit3, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { parseCourseMarkdown } from '@/lib/courseParser';
-import { ContentBlockRenderer } from '@/components/exam/ContentBlockRenderer';
+import { ContentBlockList } from '@/components/exam/ContentBlockRenderer';
 import type { CourseMaterial } from '@/lib/types';
 
 interface CourseMaterialModalProps {
@@ -120,7 +120,7 @@ export function CourseMaterialModal({ isOpen, onClose, material, subChapterId, o
                   {parsedBlocks.length === 0 ? (
                     <p className="text-xs text-muted-foreground italic">Belum ada konten untuk ditampilkan.</p>
                   ) : (
-                    parsedBlocks.map((b, i) => <ContentBlockRenderer key={i} block={b} />)
+                    <ContentBlockList blocks={parsedBlocks} />
                   )}
                 </div>
               )}

@@ -109,16 +109,18 @@ export function BankSoalPreviewPane({
           <div className="flex flex-wrap gap-1.5">
             {activeQuestionRow.labels &&
               Object.entries(activeQuestionRow.labels).map(([cat, vals]) =>
-                vals.map((val) => (
-                  <Badge
-                    key={`${cat}-${val}`}
-                    variant="outline"
-                    className="text-[11px] px-2 py-0.5 rounded-lg bg-background border-border/60"
-                  >
-                    <span className="text-muted-foreground mr-1 capitalize">{cat}:</span>
-                    <span className="font-semibold text-foreground">{val}</span>
-                  </Badge>
-                ))
+                Array.isArray(vals)
+                  ? vals.map((val) => (
+                      <Badge
+                        key={`${cat}-${val}`}
+                        variant="outline"
+                        className="text-[11px] px-2 py-0.5 rounded-lg bg-background border-border/60"
+                      >
+                        <span className="text-muted-foreground mr-1 capitalize">{cat}:</span>
+                        <span className="font-semibold text-foreground">{val}</span>
+                      </Badge>
+                    ))
+                  : null
               )}
           </div>
         </div>

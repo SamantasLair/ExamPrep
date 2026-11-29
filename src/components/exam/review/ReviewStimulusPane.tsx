@@ -19,7 +19,7 @@ export function ReviewStimulusPane({
   return (
     <div
       className={cn(
-        "border-b lg:border-b-0 lg:border-r border-border/60 bg-muted/10 p-6 md:p-8 lg:overflow-y-auto custom-scrollbar transition-all duration-200",
+        "border-b lg:border-b-0 lg:border-r border-border/60 bg-muted/10 p-6 md:p-8 pb-20 lg:overflow-y-auto custom-scrollbar transition-all duration-200",
         splitRatio === '60' ? "w-full lg:w-[60%]" : splitRatio === '40' ? "w-full lg:w-[40%]" : "w-full lg:w-1/2"
       )}
     >

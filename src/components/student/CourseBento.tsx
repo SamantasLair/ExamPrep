@@ -132,16 +132,16 @@ export function CourseBento({ studentId, className }: CourseBentoProps) {
 
   return (
     <div className={cn('space-y-4', className)}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1 border-b border-border/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1 border-b border-[#E6E4DD]">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-[#E6F2EC] border border-[#23533B]/20 flex items-center justify-center text-[#23533B] shrink-0">
             <GraduationCap className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-foreground tracking-tight flex items-center gap-1.5">
+            <h2 className="font-serif text-base font-bold text-zinc-900 tracking-tight flex items-center gap-1.5">
               Program Kursus & Modul Belajar
             </h2>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-zinc-500 font-sans">
               Progres kurikulum terstruktur dan evaluasi unit pembelajaran aktif
             </p>
           </div>
@@ -151,11 +151,11 @@ export function CourseBento({ studentId, className }: CourseBentoProps) {
           <Button
             variant="outline"
             size="sm"
-            className="h-8 text-xs font-medium rounded-lg gap-1.5 border-border/80 hover:bg-muted self-start sm:self-auto"
+            className="h-8 text-xs font-semibold rounded-lg gap-1.5 border-[#E6E4DD] text-zinc-700 hover:text-zinc-900 hover:bg-[#F1EFEA] self-start sm:self-auto cursor-pointer"
           >
-            <Compass className="w-3.5 h-3.5 text-primary" />
+            <Compass className="w-3.5 h-3.5 text-[#23533B]" />
             <span>Katalog Kursus</span>
-            <ArrowRight className="w-3 h-3 text-muted-foreground" />
+            <ArrowRight className="w-3 h-3 text-zinc-400" />
           </Button>
         </Link>
       </div>

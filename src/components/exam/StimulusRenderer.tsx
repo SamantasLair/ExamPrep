@@ -19,9 +19,9 @@ export function StimulusRenderer({ content, children }: StimulusRendererProps) {
     <div className="w-full my-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <div className="lg:sticky lg:top-4 z-10">
-          <Card className="border-l-4 border-l-blue-500 bg-blue-50/40 dark:bg-blue-950/20 rounded-xl shadow-xs overflow-hidden flex flex-col max-h-[calc(100vh-160px)]">
-            <CardHeader className="py-2.5 px-5 bg-blue-500/10 border-b border-blue-500/20 shrink-0">
-              <CardTitle className="text-xs font-semibold tracking-wider uppercase text-blue-700 dark:text-blue-300">
+          <Card className="border border-border bg-card rounded-xl shadow-xs overflow-hidden flex flex-col max-h-[calc(100vh-160px)]">
+            <CardHeader className="py-2.5 px-5 bg-muted/50 border-b border-border shrink-0">
+              <CardTitle className="text-xs font-semibold tracking-wider uppercase text-muted-foreground">
                 KASUS / STIMULUS
               </CardTitle>
             </CardHeader>

@@ -4,27 +4,23 @@ import { supabase } from '@/lib/supabase';
 import { parseMarkdown } from '@/lib/parser';
 import { db } from '@/lib/db';
 import type { Question, TestRow, AttemptRow } from '@/lib/types';
-function parseAttemptPayload(payload: Record<string, unknown>, attemptId: string, examId: string): AttemptRow {
-  return {
-    id: attemptId,
-    test_id: (payload.test_id as string) || examId,
-    student_id: (payload.student_id as string) || '',
-    responses: (payload.responses as Record<string, string>) || {},
-    tips_used: payload.tips_used as Record<string, { theory: number; practice: number }> | undefined,
-    score: (payload.score as number) ?? 0,
-    status: 'finished',
-    started_at: payload.started_at as string | undefined,
-    finished_at: (payload.finished_at as string) || new Date().toISOString(),
-    violation_count: (payload.violation_count as number) ?? 0,
-    offline_sync_at: (payload.offline_sync_at as string) || new Date().toISOString(),
-  };
-}
-function getStoredStudentId(): string | null {
-  try {
-    const saved = localStorage.getItem('exaprep_student');
-    return saved ? JSON.parse(saved)?.id ?? null : null;
-  } catch { return null; }
-}
+
+const ACCESS_DENIED_MSG = 'Akses pembahasan ditolak: Anda belum menyelesaikan ujian ini.';
+
+const parseAttemptPayload = (p: Record<string, unknown>, id: string, examId: string): AttemptRow => ({
+  id, test_id: (p.test_id as string) || examId, student_id: (p.student_id as string) || '',
+  responses: (p.responses as Record<string, string>) || {},
+  tips_used: p.tips_used as Record<string, { theory: number; practice: number }> | undefined,
+  score: (p.score as number) ?? 0, status: 'finished', started_at: p.started_at as string | undefined,
+  finished_at: (p.finished_at as string) || new Date().toISOString(),
+  violation_count: (p.violation_count as number) ?? 0,
+  offline_sync_at: (p.offline_sync_at as string) || new Date().toISOString(),
+});
+
+const getStoredStudentId = (): string | null => {
+  try { return JSON.parse(localStorage.getItem('exaprep_student') || '')?.id ?? null; } catch { return null; }
+};
+
 async function getOfflinePayload(examId: string, studentId?: string | null): Promise<Record<string, unknown> | null> {
   const currentStudentId = studentId !== undefined ? studentId : getStoredStudentId();
   try {
@@ -41,6 +37,7 @@ async function getOfflinePayload(examId: string, studentId?: string | null): Pro
   } catch { /* ignore */ }
   return null;
 }
+
 export function useExamReviewVM(examId: string) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -50,97 +47,127 @@ export function useExamReviewVM(examId: string) {
   const [loading, setLoading] = useState(true);
   const [isExamActive, setIsExamActive] = useState(false);
   const [accessDenied, setAccessDenied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
     async function load() {
       try {
-        let loadedTest: TestRow | null = null;
-        try {
-          const { data, error } = await supabase.from('tests').select('*').eq('id', examId).single();
-          if (data && !error) loadedTest = data as TestRow;
-        } catch { /* offline / network error */ }
+        const studentId = getStoredStudentId();
+        const urlAttemptId = searchParams?.get('attemptId');
+        const isGlobalMode = (process.env.NEXT_PUBLIC_DATA_MODE || '').toLowerCase() === 'global' && process.env.NEXT_PUBLIC_USE_MOCK !== 'true';
+        const useDirectClient = !isGlobalMode;
 
-        if (!loadedTest) {
+        if (!useDirectClient && studentId) {
           try {
-            const c = await db.testsCache.get(examId);
-            if (c) loadedTest = { id: c.id, title: c.title, description: null, raw_markdown: c.raw_markdown, duration_minutes: c.duration_minutes, start_at: null, end_at: null, passing_grade: c.passing_grade ?? 70, show_answer: true, created_by: null, created_at: new Date(c.cachedAt).toISOString() };
-          } catch { /* ignore */ }
-        }
-        if (loadedTest) {
-          setTest(loadedTest);
-          try {
-            setQuestions(parseMarkdown(loadedTest.raw_markdown));
-          } catch (err) {
-            console.error(`[useExamReviewVM] Failed to parse exam markdown for test ${loadedTest.id}:`, err);
+            const url = `/api/exam/${examId}/review?studentId=${encodeURIComponent(studentId)}${urlAttemptId ? `&attemptId=${encodeURIComponent(urlAttemptId)}` : ''}`;
+            const res = await fetch(url);
+            if (res.status === 403) {
+              setError(ACCESS_DENIED_MSG);
+              setAccessDenied(true);
+              return;
+            }
+            if (res.ok) {
+              const payload = (await res.json()) as { test?: TestRow; attempt?: AttemptRow; questions?: Question[] };
+              if (payload.test) setTest(payload.test);
+              if (payload.attempt) setAttempt(payload.attempt);
+              setQuestions(Array.isArray(payload.questions) ? payload.questions : []);
+              setAccessDenied(false);
+              setError(null);
+              return;
+            }
+            const errBody = await res.json().catch(() => ({})) as { error?: string };
+            setError(errBody.error || 'Gagal memuat pembahasan ujian.');
+            setAccessDenied(true);
+            return;
+          } catch {
+            // Network/offline failure in global mode falls through to Dexie/localStorage fallback
           }
         }
-        let resolvedAttempt: AttemptRow | null = null;
-        const urlAttemptId = searchParams?.get('attemptId');
-        const studentId = getStoredStudentId();
 
-        if (urlAttemptId) {
+        let loadedTest: TestRow | null = null;
+        const [sbTest, cachedTest, cachedSession, offlineItem] = await Promise.all([
+          useDirectClient
+            ? Promise.resolve(supabase.from('tests').select('*').eq('id', examId).single()).catch(() => ({ data: null, error: true }))
+            : Promise.resolve({ data: null, error: null }),
+          db.testsCache.get(examId).catch(() => null),
+          db.sessions.get(examId).catch(() => null),
+          db.offlineSubmissions.where('examId').equals(examId).filter((s) => !studentId || s.studentId === studentId || s.payload?.student_id === studentId).last().catch(() => null),
+        ]);
+
+        if (sbTest && 'data' in sbTest && sbTest.data) loadedTest = sbTest.data as TestRow;
+        else if (cachedTest) {
+          loadedTest = {
+            id: cachedTest.id, title: cachedTest.title, description: null, raw_markdown: cachedTest.raw_markdown,
+            duration_minutes: cachedTest.duration_minutes, start_at: null, end_at: null,
+            passing_grade: cachedTest.passing_grade ?? 70, show_answer: true, created_by: null,
+            created_at: new Date(cachedTest.cachedAt).toISOString(),
+          };
+        }
+
+        if (loadedTest) {
+          setTest(loadedTest);
+          try { setQuestions(parseMarkdown(loadedTest.raw_markdown)); }
+          catch (err) { console.error(`[useExamReviewVM] Markdown parse fail ${loadedTest.id}:`, err); }
+        }
+
+        let resolvedAttempt: AttemptRow | null = null;
+
+        if (urlAttemptId && useDirectClient) {
           try {
-            const { data, error } = await supabase.from('attempts').select('*').eq('id', urlAttemptId).single();
-            if (data && !error) resolvedAttempt = data as AttemptRow;
+            const { data } = await supabase.from('attempts').select('*').eq('id', urlAttemptId).single();
+            if (data) resolvedAttempt = data as AttemptRow;
           } catch { /* ignore */ }
         }
         if (!resolvedAttempt) {
-          const finishedAttemptId = localStorage.getItem(`exaprep_finished_${examId}`);
-          if (finishedAttemptId) {
-            if (finishedAttemptId.startsWith('offline_')) {
-              const payload = await getOfflinePayload(examId, studentId);
-              if (payload) resolvedAttempt = parseAttemptPayload(payload, finishedAttemptId, examId);
-            } else {
-              try {
-                const { data, error } = await supabase.from('attempts').select('*').eq('id', finishedAttemptId).single();
-                if (data && !error && (!studentId || !data.student_id || data.student_id === studentId)) resolvedAttempt = data as AttemptRow;
-              } catch { /* ignore */ }
-            }
+          const finishedId = localStorage.getItem(`exaprep_finished_${examId}`);
+          if (finishedId?.startsWith('offline_')) {
+            const payload = await getOfflinePayload(examId, studentId);
+            if (payload) resolvedAttempt = parseAttemptPayload(payload, finishedId, examId);
+          } else if (finishedId && useDirectClient) {
+            try {
+              const { data } = await supabase.from('attempts').select('*').eq('id', finishedId).single();
+              if (data && (!studentId || !data.student_id || data.student_id === studentId)) resolvedAttempt = data as AttemptRow;
+            } catch { /* ignore */ }
           }
         }
         if (!resolvedAttempt) {
           try {
             const raw = localStorage.getItem(`exaprep_offline_sync_${examId}`);
             if (raw) {
-              const parsed = JSON.parse(raw);
-              if (!studentId || !parsed.student_id || parsed.student_id === studentId) resolvedAttempt = parseAttemptPayload(parsed, 'offline_' + Date.now(), examId);
+              const p = JSON.parse(raw);
+              if (!studentId || !p.student_id || p.student_id === studentId) resolvedAttempt = parseAttemptPayload(p, 'offline_' + Date.now(), examId);
             }
           } catch { /* ignore */ }
         }
-        if (!resolvedAttempt) {
+        if (!resolvedAttempt && offlineItem?.payload) {
           try {
-            const q = db.offlineSubmissions.where('examId').equals(examId);
-            const item = studentId ? await q.filter((s) => s.studentId === studentId || s.payload?.student_id === studentId).last() : await q.last();
-            if (item?.payload) {
-              const payload = typeof item.payload === 'string' ? JSON.parse(item.payload) : item.payload;
-              if (payload) resolvedAttempt = parseAttemptPayload(payload, 'offline_' + (item.createdAt || Date.now()), examId);
-            }
+            const p = typeof offlineItem.payload === 'string' ? JSON.parse(offlineItem.payload) : offlineItem.payload;
+            if (p) resolvedAttempt = parseAttemptPayload(p, 'offline_' + (offlineItem.createdAt || Date.now()), examId);
           } catch { /* ignore */ }
         }
-        if (!resolvedAttempt && studentId) {
+        if (!resolvedAttempt && studentId && useDirectClient) {
           try {
-            const { data, error } = await supabase.from('attempts').select('*').eq('test_id', examId).eq('student_id', studentId).order('finished_at', { ascending: false }).limit(1).maybeSingle();
-            if (data && !error) resolvedAttempt = data as AttemptRow;
+            const { data } = await supabase.from('attempts').select('*').eq('test_id', examId).eq('student_id', studentId).order('finished_at', { ascending: false }).limit(1).maybeSingle();
+            if (data) resolvedAttempt = data as AttemptRow;
           } catch { /* ignore */ }
         }
         if (resolvedAttempt) {
           setAttempt(resolvedAttempt);
           setAccessDenied(false);
+          setError(null);
+        } else if (localStorage.getItem(`exaprep_exam_${examId}`)) {
+          setIsExamActive(true);
         } else {
-          const activeExam = localStorage.getItem(`exaprep_exam_${examId}`);
-          if (activeExam) {
-            setIsExamActive(true);
-          } else {
-            const cachedSession = await db.sessions.get(examId).catch(() => null);
-            if (cachedSession && (!studentId || !cachedSession.studentId || cachedSession.studentId === studentId)) {
-              setIsExamActive(true);
-            } else {
-              setAccessDenied(true);
-            }
-          }
+          const cs = cachedSession ?? (await db.sessions.get(examId).catch(() => null));
+          const valid = !!(cs && (!studentId || !cs.studentId || cs.studentId === studentId));
+          setIsExamActive(valid);
+          setAccessDenied(!valid);
+          setError(valid ? null : ACCESS_DENIED_MSG);
         }
       } catch (err) {
         console.error('useExamReviewVM load error:', err);
         setAccessDenied(true);
+        setError(ACCESS_DENIED_MSG);
       } finally {
         setLoading(false);
       }
@@ -148,8 +175,10 @@ export function useExamReviewVM(examId: string) {
     load();
   }, [examId, searchParams]);
 
-  const responses = (attempt?.responses ?? {}) as Record<string, string>;
-  const feedbackMode = (test?.show_answer ? 'graded' : 'neutral') as 'graded' | 'neutral';
-
-  return { test, attempt, questions, loading, isExamActive, accessDenied, responses, feedbackMode, router };
+  return {
+    test, attempt, questions, loading, isExamActive, accessDenied, error,
+    responses: (attempt?.responses ?? {}) as Record<string, string>,
+    feedbackMode: (test?.show_answer ? 'graded' : 'neutral') as 'graded' | 'neutral',
+    router,
+  };
 }

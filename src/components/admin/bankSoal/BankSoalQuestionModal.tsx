@@ -107,7 +107,7 @@ export function BankSoalQuestionModal({ open, onClose, onSave, initialData }: Ba
             <HelpCircle className="w-5 h-5 text-primary" />
             <h3 className="font-semibold text-base text-foreground">{initialData ? 'Sunting Butir Soal' : 'Tambah Butir Soal Baru'}</h3>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg h-7 w-7"><X className="w-4 h-4" /></Button>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Tutup modal" className="rounded-lg h-7 w-7"><X className="w-4 h-4" /></Button>
         </div>
 
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar">
@@ -159,7 +159,7 @@ export function BankSoalQuestionModal({ open, onClose, onSave, initialData }: Ba
                     </button>
                     <Input value={opt.text} onChange={e => { const val = e.target.value; setOptions(prev => prev.map((o, i) => i === idx ? { ...o, text: val } : o)); }} placeholder={`Opsi ${opt.key}...`} className="h-8 text-xs flex-1 font-mono" />
                     {options.length > 2 && (
-                      <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveOption(idx)} className="h-7 w-7 text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></Button>
+                      <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveOption(idx)} aria-label={`Hapus opsi ${opt.key}`} className="h-7 w-7 text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></Button>
                     )}
                   </div>
                 ))}

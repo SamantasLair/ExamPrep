@@ -156,7 +156,12 @@ export function CourseQuizModal({ isOpen, onClose, quiz, subChapterId, onSave }:
         </div>
       </div>
       {isBankPickerOpen && (
-        <BankSoalPickerModal onClose={() => setIsBankPickerOpen(false)} onAddSelected={handleAddSelectedQuestions} />
+        <BankSoalPickerModal
+          onClose={() => setIsBankPickerOpen(false)}
+          onAddSelected={handleAddSelectedQuestions}
+          existingIds={questionIds}
+          contextTitle={title || 'Kuis'}
+        />
       )}
     </>,
     document.body

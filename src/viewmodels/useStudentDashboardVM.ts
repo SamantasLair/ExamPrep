@@ -37,13 +37,13 @@ export function useStudentDashboardVM(studentId: string) {
         // Fetch attempts joined with test
         const { data: attemptsData, error: attemptsErr } = await supabase
           .from('attempts')
-          .select('*, tests(*)')
+          .select('id, test_id, student_id, score, finished_at, violation_count, offline_sync_at, tests(title, passing_grade)')
           .eq('student_id', studentId)
           .order('finished_at', { ascending: true }) // Chronological order for charts
           .limit(100);
 
         if (!attemptsErr && attemptsData) {
-          setAttempts(attemptsData as EnrichedAttempt[]);
+          setAttempts(attemptsData as unknown as EnrichedAttempt[]);
         }
       } catch (err: unknown) {
         setError(err instanceof Error ? err.message : String(err));

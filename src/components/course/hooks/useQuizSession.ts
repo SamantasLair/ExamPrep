@@ -101,8 +101,27 @@ export function useQuizSession({
     isSubmittingRef.current = true;
     setIsSubmitDialogOpen(false);
     setIsSubmitting(true);
-    const correctCount = questions.filter((q) => isAnswerCorrect(answers[String(q.id)], q.correctAnswer)).length;
-    const computedScore = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+    let correctCount = questions.filter((q) => isAnswerCorrect(answers[String(q.id)], q.correctAnswer)).length;
+    let computedScore = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+
+    if (quiz.question_ids && quiz.question_ids.length > 0 && questions.every((q) => q.correctAnswer === undefined)) {
+      try {
+        const res = await fetch('/api/questions/grade', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ questionIds: quiz.question_ids, answers }),
+        });
+        if (res.ok) {
+          const payload = await res.json() as { data?: { correctCount?: number; score?: number } | null };
+          if (typeof payload.data?.correctCount === 'number' && typeof payload.data?.score === 'number') {
+            correctCount = payload.data.correctCount;
+            computedScore = payload.data.score;
+          }
+        }
+      } catch (gradeErr) {
+        console.warn('[useQuizSession] Server grading fallback failed:', gradeErr);
+      }
+    }
     const isPassed = computedScore >= passingScore;
     const rating = getMasteryRating(computedScore);
     const result: QuizEvaluationResult = { score: computedScore, correctCount, passed: isPassed, rating };
@@ -136,7 +155,7 @@ export function useQuizSession({
       onScoreCalculated?.(computedScore, isPassed);
       if (isPassed) onPassed?.(quiz.id, computedScore);
     }
-  }, [questions, answers, totalQuestions, passingScore, courseId, userId, subchapterId, quiz.id, onScoreCalculated, onPassed, draftKey]);
+  }, [questions, answers, totalQuestions, passingScore, courseId, userId, subchapterId, quiz.id, quiz.question_ids, onScoreCalculated, onPassed, draftKey]);
 
   const retryQuiz = useCallback(() => {
     isSubmittingRef.current = false;

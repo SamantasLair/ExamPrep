@@ -26,6 +26,8 @@ interface EditorSettingsPanelProps {
   setShowAnswer: (val: boolean) => void;
   immediateFeedback: boolean;
   setImmediateFeedback: (val: boolean) => void;
+  enableProctoring: boolean;
+  setEnableProctoring: (val: boolean) => void;
   enableTipPenalty: boolean;
   setEnableTipPenalty: (val: boolean) => void;
   penaltyTheoryConfig: string;
@@ -53,6 +55,8 @@ export function EditorSettingsPanel({
   setShowAnswer,
   immediateFeedback,
   setImmediateFeedback,
+  enableProctoring,
+  setEnableProctoring,
   enableTipPenalty,
   setEnableTipPenalty,
   penaltyTheoryConfig,
@@ -123,6 +127,13 @@ export function EditorSettingsPanel({
           <div className="flex flex-col gap-1">
             <span className="text-sm font-bold leading-none">Feedback Instan</span>
             <span className="text-xs text-muted-foreground leading-tight">Munculkan animasi benar/salah saat memilih jawaban.</span>
+          </div>
+        </label>
+        <label className="flex items-start gap-3 cursor-pointer p-3 rounded-xl border border-border/50 bg-muted/10 hover:bg-muted/30 hover:border-primary/30 transition-all">
+          <input type="checkbox" checked={enableProctoring} onChange={(e) => setEnableProctoring(e.target.checked)} className="mt-1 h-4 w-4 rounded accent-primary" />
+          <div className="flex flex-col gap-1">
+            <span className="text-sm font-bold leading-none">Proctoring Anti-Pindah Tab</span>
+            <span className="text-xs text-muted-foreground leading-tight">Batas 3x pelanggaran fokus sebelum auto-submit.</span>
           </div>
         </label>
       </Card>

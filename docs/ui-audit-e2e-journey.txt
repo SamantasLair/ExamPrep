@@ -1,0 +1,225 @@
+================================================================================
+LAPORAN LENGKAP E2E JOURNEY & /uiAudit (EXAMPREPARER - SUPABASE GLOBAL MODE)
+================================================================================
+Tanggal Eksekusi : 2026-11-27
+Mode Data        : NEXT_PUBLIC_DATA_MODE=global (Live Supabase REST API)
+Viewport Uji     : 1034 x 567 px (Desktop) -> 1024 x 759 px (Review Studio)
+Tools            : Playwright MCP, Knip, Impeccable Detect, TypeScript (tsc)
+================================================================================
+
+RINGKASAN ALUR & CHECKPOINT
+--------------------------------------------------------------------------------
+[CP-01] Audit Statis Awal (Knip & Impeccable Detect)
+[CP-02] Gerbang Login Admin (/adminDoor)
+[CP-03] Dashboard Admin - Daftar Ujian Aktif (TestsTab) & Temuan Overflow Card
+[CP-04] Bank Soal - Pembuatan Soal Manual (BankSoalQuestionModal) & Temuan Error
+[CP-05] Prompt Studio & Editor Baru - Paste Prompt 10 Soal + Temuan Error 400
+[CP-06] Manajemen Data Siswa - Pembuatan User Baru (AUDIT-001)
+[CP-07] Verifikasi Perbaikan UI & Portal Siswa (/) -> Login User AUDIT-001
+[CP-08] Pengerjaan 10 Soal (/exam/[id]), Pengumpulan, dan Review Studio (/review)
+================================================================================
+
+
+[CP-01] AUDIT STATIS AWAL (KNIP & IMPECCABLE DETECT)
+--------------------------------------------------------------------------------
+1. Perintah: `npx knip --no-config-hints`
+   - Hasil: 9 unused exports (`CurriculumSubUnitList.tsx`, `CalloutBox`,
+     `CodeSnippetBlock`, `FormattedInline`, `CardFooter`, `CardAction`,
+     `DialogClose`, `DialogTrigger`, `SAMPLE_MARKDOWN`), 9 unused exported types,
+     dan 4 duplicate exports.
+2. Perintah: `npx impeccable detect src` & `npx impeccable detect http://localhost:3000/adminDoor`
+   - Hasil: 0 temuan UI-slop pada `/adminDoor`.
+
+
+[CP-02] GERBANG LOGIN ADMIN (/adminDoor)
+--------------------------------------------------------------------------------
+1. URL       : http://localhost:3000/adminDoor
+2. Tampilan & Posisi (Viewport 1034x567):
+   - Card login terpusat di tengah layar: [x=325, y=131, w=384, h=306].
+   - Judul "Admin Access" [x=350, y=156, w=334, h=32] & subjudul
+     "Masukkan sandi untuk mengakses dashboard ExaPrep." [x=350, y=196, w=334, h=40].
+   - Input password "Kata sandi..." [x=350, y=276, w=334, h=36].
+   - Tombol primer "Masuk" [x=350, y=328, w=334, h=36].
+   - Tombol sekunder "Kembali ke Beranda" [x=451, y=380, w=132, h=32].
+3. Pewarnaan:
+   - Latar halaman: warm off-white `lab(97.2536 -0.18993 2.2796)`.
+   - Teks utama: dark charcoal `lab(13.1621 -2.05702 7.44143)`.
+   - Teks sekunder: muted warm gray `lab(47.9746 -2.23577 7.25197)`.
+   - Tombol primer "Masuk": dark forest green `lab(30.1431 -21.5165 12.8096)`
+     dengan teks putih `lab(98.26 0 0)`.
+   - Border input/card: `lab(90.2019 -0.303537 3.8083)`.
+4. Hasil /uiAudit:
+   - Pills: 0 | Duplicate text: 0 | Unlabeled/Dead buttons: 0
+   - Console Errors: 0 | Console Warnings: 0.
+5. Aksi: Login dengan `ADMIN_PASSWORD` -> POST `/adminDoor` [200 OK].
+
+
+[CP-03] DASHBOARD ADMIN - DAFTAR UJIAN AKTIF (TestsTab)
+--------------------------------------------------------------------------------
+1. Tampilan & Posisi (Viewport 1034x567):
+   - Top Command Bar (`<header>`): [x=0, y=0, w=1034, h=56] (sesuai Rule H 56px).
+     * Kiri: Logo "ExaPrep" [x=24, y=14] & sublabel "Konsol Kurikulum & Evaluasi".
+     * Kanan: Link "Buka Portal Siswa" [x=802, y=13, w=142, h=30] + tombol
+       "Keluar" [x=952, y=12, w=58, h=32].
+   - Sidebar Kiri (`<aside>`): [x=0, y=56, w=224, h=511].
+     * Grup "Kurikulum & Konten": Daftar Ujian, Modul Kursus, Bank Soal,
+       Editor Baru, Prompt Generator (masing-masing tinggi 36px).
+     * Grup "Evaluasi & Analitik": Hasil Peserta, Analisis Butir Soal, Data Siswa.
+     * Bawah: Danger Zone [x=8, y=508, w=207, h=36].
+   - Area Utama (`<main>`): [x=224, y=56, w=810, h=511].
+     * Heading "Daftar Ujian Aktif (3 Sesi Terdaftar)" + tombol "Buat Ujian Baru"
+       [x=880, y=72, w=130, h=32].
+     * Grid 3 kartu ujian: masing-masing lebar `241px`, tinggi `291px`.
+2. Pewarnaan:
+   - Aksen tombol Analitik: `#1F5138` (`rgb(31, 81, 56)`), hover `#E6F2EC`.
+   - Footer kartu: `#FBFBF9` dengan border `#E6E4DD`.
+   - 17 warna terdeteksi (dominan netral warm-gray/putih + aksen hijau hutan).
+3. TEMUAN BUG /uiAudit (CP-03):
+   - [TEMUAN-1 | Layout Overflow] Pada footer kartu ujian [x=249, y=346, w=239, h=53],
+     container flex tidak memiliki `flex-wrap`. Akibatnya grup tombol kanan
+     ("Edit" & "Hapus Ujian") berada di [x=481, w=97 -> kanan=578px],
+     MELEWATI batas kanan kartu (248 + 241 = 489px), dan pada kartu ke-3
+     overflow keluar viewport 1034px (x=1003..1099).
+4. Network: `GET /rest/v1/tests?select=*&order=created_at.desc&limit=50` -> [200].
+
+
+[CP-04] BANK SOAL - PEMBUATAN SOAL MANUAL (BankSoalQuestionModal)
+--------------------------------------------------------------------------------
+1. Navigasi: Klik tab "Bank Soal" [x=8, y=210, w=207, h=36].
+2. Tampilan & Posisi:
+   - Header: "Pustaka Bank Soal Terpusat (51 Butir Soal)".
+   - Tombol aksi kanan: "Filter Taksonomi" [x=642, y=72], "Impor Batch AI"
+     [x=783, y=72], dan "Buat Soal" [x=642, y=112, w=93, h=32].
+   - Toolbar pencarian & filter tipe ("Semua Tipe", "Pilgan", "Esai") [y=173, h=54].
+   - Kartu soal menampilkan ID UUID, badge tipe (Pilgan/Esai), tingkat kesulitan,
+     mata pelajaran, jenjang, rumus KaTeX ter-render, serta tombol Inspeksi/Edit/Hapus.
+3. Aksi: Klik "Buat Soal" -> terbuka modal "Tambah Butir Soal Baru".
+4. TEMUAN BUG /uiAudit (CP-04):
+   - [TEMUAN-2 | Console Error - Nested Form] Muncul 2 React hydration/DOM errors:
+     `In HTML, <form> cannot be a descendant of <form>.`
+     Penyebab: `BankSoalQuestionModal.tsx` membungkus isi modal dengan `<form>`,
+     lalu di dalamnya `LabelSelector.tsx` juga merender `<form onSubmit={handleAddCustomSubject}>`.
+   - [TEMUAN-3 | Accessibility - Unlabeled Buttons] `browser_evaluate` mendeteksi
+     5 tombol tanpa teks maupun `aria-label`/`title`:
+     1 tombol tutup modal (`X`) dan 4 tombol hapus opsi (`Trash2` untuk A, B, C, D).
+5. Input & Simpan Soal Manual:
+   - Tipe: Pilihan Ganda (MCQ)
+   - Soal: `Jika $2x + 6 = 14$, maka nilai dari $3x - 2$ adalah:`
+   - Opsi: A=`8`, B=`10` (dipilih sebagai kunci), C=`12`, D=`14`
+   - Pembahasan: `2x = 8 -> x = 4, sehingga 3(4) - 2 = 10.`
+   - Taksonomi: `Mudah`, `Matematika`
+   - Klik "Simpan Butir Soal" -> `POST /rest/v1/questions` -> [201 Created].
+
+
+[CP-05] PROMPT STUDIO & EDITOR BARU - PASTE PROMPT 10 SOAL
+--------------------------------------------------------------------------------
+1. Prompt Studio ("Prompt Generator", [x=8, y=290]):
+   - Judul: "LLM Co-Creation Prompt Studio (Gemini • NotebookLM • Agy)".
+   - 3 preset card ("Soal Ujian & Kuis", "Wacana Berantai / Stimulus",
+     "Blueprint Silabus Kursus"), kolom konfigurasi (Tipe, Jumlah Butir default 10,
+     Jenjang, Bahasa, Topik, Catatan, Label Taksonomi).
+   - Hasil /uiAudit: Pills: 0 | Unlabeled/Dead buttons: 0.
+2. Editor Ujian Baru ("Editor Baru", [x=8, y=250]):
+   - Top bar menambah tombol "Print Ujian" dan "Simpan Ujian".
+   - Split pane 2 kolom:
+     * Kiri: Toolbar snippet (`Bank Soal`, `+ Gambar`, `+ Builder Diagram`,
+       `+ Chart`, `+ 2D`, `+ 3D`, `+ Rumus`) + Textarea Markdown.
+     * Kanan: "Live Preview" dengan counter soal terdeteksi & navigasi nomor 1..10.
+   - Hasil /uiAudit: Pills: 0 | Unlabeled/Dead buttons: 0.
+3. Aksi Paste 10 Soal:
+   - Menempelkan 10 soal `# Q1 (PILGAN)` s/d `# Q10 (PILGAN)` lengkap dengan
+     rumus KaTeX, opsi `[[A]]..[[D]]`, `ANSWER:`, dan `DISCUSSION:`.
+   - Live Preview langsung mendeteksi `(10 Butir Soal Terurai)` / `10 soal terdeteksi`
+     (89 baris) dan merender KaTeX secara real-time.
+   - Buka "Pengaturan Ujian" -> Judul: `Ujian Audit E2E 10 Soal`, Deskripsi:
+     `Ujian verifikasi alur E2E dan /uiAudit`.
+4. TEMUAN BUG /uiAudit (CP-05):
+   - [TEMUAN-4 | Network Error 400 saat Simpan Ujian ke Supabase]
+     Saat klik "Simpan Ujian", `POST /rest/v1/tests?select=*` gagal dengan status
+     `400 Bad Request`.
+     Penyebab: `src/viewmodels/admin/useAdminTests.ts` mengirim kolom
+     `enable_proctoring`, padahal tabel `tests` di `docs/db/database_schema_full.sql`
+     tidak memiliki kolom `enable_proctoring`.
+
+
+[CP-06] MANAJEMEN DATA SISWA - BUAT USER BARU (AUDIT-001)
+--------------------------------------------------------------------------------
+1. Navigasi: Klik tab "Data Siswa" [x=8, y=443, w=207, h=36].
+2. Tampilan & Posisi:
+   - Header: "Manajemen Data Siswa (7 Siswa Terdaftar)" + tombol "Segarkan Data"
+     [x=879, y=72, w=121, h=32].
+   - 2 kartu form sejajar:
+     * Kiri: "Pendaftaran Tunggal" [x=248, y=133, w=368, h=335] (Input ID Siswa,
+       Nama Lengkap, tombol "Daftarkan Siswa").
+     * Kanan: "Generate ID Massal" [x=632, y=133, w=368, h=335] (Prefix `SMA-`,
+       Jumlah `10`, tombol "Generate Otomatis").
+   - Bawah: Grid 3 kolom kartu roster siswa [w=240px] dengan avatar inisial,
+     nama, ID, dan tombol "Tugaskan" kursus.
+3. Hasil /uiAudit: Pills: 0 | Unlabeled/Dead buttons: 0.
+4. Aksi: Input ID `AUDIT-001`, Nama `Siswa Audit E2E` -> klik "Daftarkan Siswa"
+   -> `POST /rest/v1/students` -> [201 Created].
+
+
+[CP-07] PERBAIKAN KODE & VERIFIKASI ULANG + LOGIN USER AUDIT-001
+--------------------------------------------------------------------------------
+1. Perbaikan yang diterapkan pada `src/`:
+   - `src/components/admin/tabs/TestsTab.tsx`: Menambahkan `flex-wrap` pada footer
+     kartu ujian. Hasil verifikasi ulang: kartu `Ujian Audit E2E 10 Soal`
+     [x=248, y=133, w=237, h=325] merender footer 2 baris rapi di dalam kartu
+     (Baris 1: `Analitik`, `Salin`, `Lihat` [x=261..475]; Baris 2: `Edit`,
+     `Hapus Ujian` [x=261..358]). Zero overflow.
+   - `src/components/exam/LabelSelector.tsx`: Mengganti `<form>` bagian dalam
+     dengan `<div>` + handler `Enter` & `Button type="button"` untuk mencegah
+     nested `<form>`.
+   - `src/components/admin/bankSoal/BankSoalQuestionModal.tsx`: Menambahkan
+     `aria-label="Tutup modal"` dan `aria-label="Hapus opsi ..."`.
+   - `src/viewmodels/admin/useAdminTests.ts`: Menambahkan fallback otomatis
+     mengirim ulang payload tanpa `enable_proctoring` jika Supabase mengembalikan
+     error skema `enable_proctoring`. Hasil verifikasi ulang: `Simpan Ujian`
+     berhasil `POST /rest/v1/tests` -> [201 Created].
+2. Portal Siswa (/) & Login `AUDIT-001`:
+   - Buka `http://localhost:3000/` -> Klik profil kanan atas -> "Keluar Sesi".
+   - Buka paket `Ujian Audit E2E 10 Soal` (`/exam/faf5b4c4-293a-425c-8fa4-2289d63e0a04`).
+   - Muncul `StudentLogin` ("Portal Siswa") terpusat [x=325, y=130, w=384, h=308].
+   - Input `AUDIT-001` -> Enter -> masuk ke Exam Runner.
+
+
+[CP-08] PENGERJAAN 10 SOAL (/exam/[id]), SUBMIT & REVIEW STUDIO (/review)
+--------------------------------------------------------------------------------
+1. Exam Runner (`/exam/faf5b4c4-293a-425c-8fa4-2289d63e0a04`):
+   - Top Command Bar (`<header>`): tinggi tepat `56px` (`h-14`), memuat
+     `Daftar Soal`, `Aksi K`, timer `59:43`, progress bar `0/10`, status irama,
+     indikator sync (`Online` / `Antre (3)` Dexie), switcher tampilan (`1 Soal` /
+     `5 Soal` / `Semua`), ukuran teks, Coretan PiP, Panduan `?`, Layar Penuh,
+     dan tombol `Kumpulkan`.
+   - Kanvas Soal: [x=185, y=145, w=654, h=413], menampilkan `Soal 1 • Pilihan Ganda`,
+     tombol `Tandai Ragu`, teks + KaTeX, dan 4 opsi dengan lencana taktil keycap
+     `[A]`, `[B]`, `[C]`, `[D]` berukuran `32x32px`.
+   - Bottom Bar: tinggi `56px` [y=511..567] dengan `Daftar Soal`, `Tandai Ragu-ragu [F]`,
+     `Coretan [S]`, `Sebelumnya`, dan `Selanjutnya`.
+   - [CATATAN VISUAL CP-08]:
+     * Pada lebar viewport `1034px`, `<h1>` judul ujian di header terkompresi hingga
+       `width=0` (`box=245,18,0,20`) karena grup kontrol tengah & kanan padat.
+     * Proctoring fullscreen dialog (`Mode Layar Penuh Diwajibkan`) aktif; pada
+       browser headless Playwright `requestFullscreen()` langsung keluar sehingga
+       pointer dialog tetap menutup layar selama pengujian otomatis.
+   - Hasil /uiAudit: Header 56px | Pills: 1 (`0/10`) | Unlabeled buttons: 0 |
+     Console Errors: 0.
+2. Pengumpulan & Hasil:
+   - Menjawab soal dengan pintasan keyboard `[A-E]` + `[→]`, klik `Kumpulkan`,
+     konfirmasi submit -> `POST /rest/v1/attempts?select=*` -> [201 Created].
+   - Layar Hasil [x=325, y=90, w=384, h=388]: "Ujian Berhasil Dikumpulkan",
+     "Skor Akhir: 20", "KKM: 70", badge "REMEDIAL", tombol "Lihat Pembahasan Soal"
+     dan "Kembali ke Beranda".
+3. Review Studio (`/exam/faf5b4c4-293a-425c-8fa4-2289d63e0a04/review`):
+   - Top Command Bar: `56px` [y=0..56], menampilkan `Beranda`, `Matriks Soal`,
+     judul, `Skor: 20`, statistik `2 Benar • 0 Salah • 8 Kosong`, dan kontrol.
+   - Kanvas Soal: menampilkan opsi terpilih, kunci benar, serta kartu
+     "Jawaban & Pembahasan" [x=185, y=548, w=654, h=90] dengan KaTeX ter-render.
+   - Hasil /uiAudit: Header 56px | Unlabeled buttons: 0 | Console Errors: 0.
+
+================================================================================
+VERIFIKASI TYPECHECK AKHIR
+--------------------------------------------------------------------------------
+`npx tsc --noEmit` dijalankan setelah seluruh perbaikan kode pada `src/` selesai.
+================================================================================

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { PromptTab } from '@/components/admin/tabs/PromptTab';
-import { useAdminDashboardVM } from '@/viewmodels/useAdminDashboardVM';
+import { type AdminTab, useAdminDashboardVM } from '@/viewmodels/useAdminDashboardVM';
 
 type VMType = ReturnType<typeof useAdminDashboardVM>;
 
@@ -13,6 +13,8 @@ interface AdminPromptTabContainerProps {
 export function AdminPromptTabContainer({ vm }: AdminPromptTabContainerProps) {
   return (
     <PromptTab
+      preset={vm.preset}
+      setPreset={vm.setPreset}
       promptType={vm.promptType}
       setPromptType={vm.setPromptType}
       promptCount={vm.promptCount}
@@ -27,13 +29,10 @@ export function AdminPromptTabContainer({ vm }: AdminPromptTabContainerProps) {
       setPromptOther={vm.setPromptOther}
       promptLabels={vm.promptLabels}
       setPromptLabels={vm.setPromptLabels}
-      tipsRange={vm.tipsRange}
-      setTipsRange={vm.setTipsRange}
-      isCustomTips={vm.isCustomTips}
-      setIsCustomTips={vm.setIsCustomTips}
       generatedPrompt={vm.generatedPrompt}
       copiedPrompt={vm.copiedPrompt}
       onCopyPrompt={vm.handleCopyPrompt}
+      onNavigateTab={(tab) => vm.setActiveTab(tab as AdminTab)}
     />
   );
 }

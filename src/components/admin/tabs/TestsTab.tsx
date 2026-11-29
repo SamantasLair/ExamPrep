@@ -3,9 +3,8 @@
 import React from 'react';
 import type { TestRow } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { FileText, Plus, Clock, Target, LineChart, Link, Eye, Edit2, Trash2 } from 'lucide-react';
+import { FileText, Plus, Clock, Target, LineChart, Link as LinkIcon, Eye, Edit2, Trash2, ShieldCheck, Compass } from 'lucide-react';
 
 interface TestsTabProps {
   testList: TestRow[];
@@ -16,103 +15,105 @@ interface TestsTabProps {
   onCopyLink: (testId: string) => void;
 }
 
-export function TestsTab({
-  testList,
-  onCreateNew,
-  onEdit,
-  onDelete,
-  onAnalytics,
-  onCopyLink,
-}: TestsTabProps) {
+export function TestsTab({ testList, onCreateNew, onEdit, onDelete, onAnalytics, onCopyLink }: TestsTabProps) {
   return (
-    <div className="flex-1 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">Daftar Ujian Aktif</h2>
-          <p className="text-sm text-muted-foreground mt-1">Kelola dan pantau seluruh sesi ujian yang tersedia.</p>
+    <div className="flex-1 animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-4 text-left">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#E6E4DD]">
+        <div className="flex items-center">
+          <h1 className="text-xl font-serif font-bold tracking-tight text-foreground whitespace-nowrap">Daftar Ujian Aktif</h1>
+          <span className="font-mono text-xs text-muted-foreground ml-2">({testList.length} Sesi Terdaftar)</span>
         </div>
-        <Button onClick={onCreateNew} className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs transition-all gap-2 h-10 px-5 font-semibold rounded-xl">
-          <Plus className="w-4 h-4" /> Buat Ujian Baru
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={onCreateNew} className="bg-[#23533B] hover:bg-[#1A3E2C] text-white shadow-2xs gap-1.5 h-8 px-3.5 text-xs font-semibold rounded-lg">
+            <Plus className="w-3.5 h-3.5" /> Buat Ujian Baru
+          </Button>
+        </div>
       </div>
-      
+
       {testList.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed rounded-xl bg-muted/10">
-          <FileText className="w-12 h-12 text-muted-foreground/50 mb-4" />
-          <h3 className="text-lg font-semibold tracking-tight text-foreground">Belum ada ujian yang dibuat</h3>
-          <p className="text-sm text-muted-foreground mb-6">Mulai rakit sesi ujian pertama Anda sekarang.</p>
-          <Button onClick={onCreateNew} variant="outline" className="gap-2 rounded-xl font-semibold border-border/60">
-            <Plus className="w-4 h-4" /> Buat Ujian
+        <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-[#E6E4DD] rounded-xl bg-card">
+          <FileText className="w-12 h-12 text-muted-foreground/40 mb-3" />
+          <h3 className="text-base font-serif font-bold text-foreground">Belum ada ujian yang dibuat</h3>
+          <p className="text-xs text-muted-foreground mb-4">Mulai rakit sesi ujian pertama Anda dengan editor markdown atau AI Prompt.</p>
+          <Button onClick={onCreateNew} variant="outline" className="gap-1.5 rounded-lg text-xs font-medium border-[#E6E4DD] hover:bg-[#F1EFEA]">
+            <Plus className="w-3.5 h-3.5" /> Buat Ujian
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {testList.map((test) => (
-            <Card key={test.id} className="group hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 border-border/60 hover:border-primary/50 overflow-hidden flex flex-col rounded-xl bg-card">
-              <CardHeader className="p-5 border-b border-border/60 bg-gradient-to-br from-muted/30 to-muted/10 group-hover:from-primary/5 group-hover:to-transparent transition-colors pb-4">
-                <div className="flex items-start justify-between gap-4">
-                  <CardTitle className="text-lg font-semibold tracking-tight text-foreground line-clamp-2 leading-tight">{test.title}</CardTitle>
-                  <Badge variant={(!test.start_at && !test.end_at) ? "default" : "secondary"} className="shrink-0 font-semibold tracking-wide rounded-lg">
-                    {(!test.start_at && !test.end_at) ? 'HARIAN' : 'TERJADWAL'}
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="p-5 flex-1 space-y-4">
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider">Durasi</span>
-                    <span className="font-semibold text-foreground flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-primary" /> {test.duration_minutes} Menit
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider">KKM</span>
-                    <span className="font-semibold text-foreground flex items-center gap-1.5">
-                      <Target className="w-3.5 h-3.5 text-primary" /> {test.passing_grade}
-                    </span>
-                  </div>
-                </div>
-                
-                {(test.start_at || test.end_at) && (
-                  <div className="bg-muted/30 p-3 rounded-xl text-xs space-y-2 border border-border/60">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground font-medium">Mulai:</span>
-                      <span className="font-semibold text-foreground">
-                        {test.start_at ? new Date(test.start_at).toLocaleString('id-ID', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '-'}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {testList.map((test) => {
+            const isDaily = !test.start_at && !test.end_at;
+            const isStrict = test.enable_proctoring !== false;
+            return (
+              <Card key={test.id} className="group border border-[#E6E4DD] bg-card rounded-xl shadow-2xs hover:shadow-xs hover:border-[#23533B]/40 transition-all duration-200 overflow-hidden flex flex-col justify-between">
+                <div>
+                  <CardHeader className="p-4 border-b border-[#E6E4DD]/60 bg-[#FBFBF9] pb-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <CardTitle className="font-serif font-bold text-base leading-snug text-foreground line-clamp-2">{test.title}</CardTitle>
+                      <span className={`text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border shrink-0 ${isDaily ? 'bg-[#E6F2EC] text-[#1F5138] border-[#23533B]/20' : 'bg-muted/60 text-muted-foreground border-border/60'}`}>
+                        {isDaily ? 'HARIAN' : 'TERJADWAL'}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground font-medium">Selesai:</span>
-                      <span className="font-semibold text-foreground">
-                        {test.end_at ? new Date(test.end_at).toLocaleString('id-ID', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '-'}
-                      </span>
+                  </CardHeader>
+                  <CardContent className="p-4 space-y-3.5">
+                    <div className="grid grid-cols-3 gap-2 text-xs py-1">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[10px] uppercase font-mono font-semibold text-muted-foreground tracking-wider">Durasi</span>
+                        <span className="font-mono font-bold tabular-nums text-foreground flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-[#1F5138]" /> {test.duration_minutes}m
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[10px] uppercase font-mono font-semibold text-muted-foreground tracking-wider">KKM</span>
+                        <span className="font-mono font-bold tabular-nums text-foreground flex items-center gap-1">
+                          <Target className="w-3.5 h-3.5 text-[#1F5138]" /> {test.passing_grade}
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[10px] uppercase font-mono font-semibold text-muted-foreground tracking-wider">Pengawasan</span>
+                        <span className="text-[11px] font-medium text-foreground flex items-center gap-1">
+                          {isStrict ? <><ShieldCheck className="w-3.5 h-3.5 text-[#1F5138]" /><span>Ketat</span></> : <><Compass className="w-3.5 h-3.5 text-muted-foreground" /><span className="text-muted-foreground">Mandiri</span></>}
+                        </span>
+                      </div>
                     </div>
+                    {(test.start_at || test.end_at) && (
+                      <div className="bg-[#F8F7F4] p-2.5 rounded-lg text-xs space-y-1.5 border border-[#E6E4DD]">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-muted-foreground font-medium">Mulai:</span>
+                          <span className="font-mono font-semibold text-foreground">{test.start_at ? new Date(test.start_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-'}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-muted-foreground font-medium">Selesai:</span>
+                          <span className="font-mono font-semibold text-foreground">{test.end_at ? new Date(test.end_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-'}</span>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </div>
+                <div className="p-3 border-t border-[#E6E4DD]/70 bg-[#FBFBF9] flex flex-wrap items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-1">
+                    <Button size="sm" variant="ghost" className="h-7 px-2 text-[#1F5138] hover:bg-[#E6F2EC] gap-1 font-medium rounded-lg text-xs" onClick={() => onAnalytics(test.id)} title="Analisis Butir Soal">
+                      <LineChart className="w-3.5 h-3.5" /><span className="text-[11px] hidden sm:inline">Analitik</span>
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-[#F1EFEA] gap-1 font-medium rounded-lg text-xs" onClick={() => onCopyLink(test.id)} title="Salin Tautan Ujian">
+                      <LinkIcon className="w-3.5 h-3.5" /><span className="text-[11px] hidden sm:inline">Salin</span>
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-[#F1EFEA] gap-1 font-medium rounded-lg text-xs" onClick={() => window.open(`/exam/${test.id}`, '_blank')} title="Pratinjau Ujian">
+                      <Eye className="w-3.5 h-3.5" /><span className="text-[11px] hidden sm:inline">Lihat</span>
+                    </Button>
                   </div>
-                )}
-              </CardContent>
-              <div className="p-4 border-t border-border/60 bg-muted/5 flex items-center justify-between gap-2 mt-auto">
-                <div className="flex gap-2">
-                  <Button size="sm" variant="ghost" className="text-primary hover:bg-primary/10 hover:text-primary gap-1.5 font-semibold rounded-xl px-2.5" onClick={() => onAnalytics(test.id)} title="Analisis Butir Soal">
-                    <LineChart className="w-4 h-4" />
-                  </Button>
-                  <Button size="sm" variant="ghost" className="text-blue-600 hover:bg-blue-600/10 hover:text-blue-600 gap-1.5 font-semibold rounded-xl px-2.5" onClick={() => onCopyLink(test.id)} title="Salin Tautan Ujian">
-                    <Link className="w-4 h-4" />
-                  </Button>
-                  <Button size="sm" variant="ghost" className="text-emerald-600 hover:bg-emerald-600/10 hover:text-emerald-600 gap-1.5 font-semibold rounded-xl px-2.5" onClick={() => window.open(`/exam/${test.id}`, '_blank')} title="Preview Ujian">
-                    <Eye className="w-4 h-4" />
-                  </Button>
+                  <div className="flex items-center gap-1.5">
+                    <Button size="sm" variant="outline" className="h-7 px-2.5 gap-1 border-[#E6E4DD] bg-white hover:bg-[#F1EFEA] text-foreground font-medium rounded-lg text-xs shadow-2xs" onClick={() => onEdit(test)}>
+                      <Edit2 className="w-3 h-3" /><span>Edit</span>
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-7 w-7 p-0 border border-transparent text-zinc-400 hover:text-destructive hover:bg-destructive/10 hover:border-destructive/20 rounded-lg" onClick={() => onDelete(test.id)} title="Hapus Ujian">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
                 </div>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="outline" className="gap-1.5 bg-background hover:bg-muted font-semibold px-3 rounded-xl border-border/60" onClick={() => onEdit(test)}>
-                    <Edit2 className="w-3.5 h-3.5" /> Edit
-                  </Button>
-                  <Button size="sm" variant="destructive" className="gap-1.5 shadow-xs px-3 rounded-xl" onClick={() => onDelete(test.id)}>
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
         </div>
       )}
     </div>

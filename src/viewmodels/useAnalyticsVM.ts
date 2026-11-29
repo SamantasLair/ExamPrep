@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { useState, useEffect, useRef } from 'react';
+import { supabase, isLocalLanMode, isMockMode } from '@/lib/supabase';
 import type { Question } from '@/lib/types';
 import { parseMarkdown } from '@/lib/parser';
 
@@ -18,42 +18,76 @@ export function useAnalyticsVM(testId: string | null) {
   const [analysis, setAnalysis] = useState<ItemAnalysis[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
-    async function analyze() {
-      if (!testId) {
-        setAnalysis([]);
-        return;
-      }
+    const requestId = ++requestIdRef.current;
+
+    if (!testId) {
+      setAnalysis([]);
+      setLoading(false);
+      setError('');
+      return;
+    }
+
+    const controller = new AbortController();
+    const isGlobalMode = !isLocalLanMode && !isMockMode;
+
+    async function analyze(activeTestId: string) {
       setLoading(true);
       setError('');
 
       try {
-        // Fetch the test to get raw questions (to know correct answers)
-        const { data: testData, error: testErr } = await supabase
-          .from('tests')
-          .select('raw_markdown')
-          .eq('id', testId)
-          .single();
+        let rawMarkdown: string;
 
-        if (testErr || !testData) throw new Error('Gagal mengambil soal ujian.');
-        
+        if (isGlobalMode) {
+          const res = await fetch('/api/admin/tests?id=' + encodeURIComponent(activeTestId), {
+            signal: controller.signal,
+          });
+          const json = await res.json().catch(() => null);
+
+          if (!res.ok || json?.error) {
+            const errMsg = typeof json?.error === 'string' && json.error
+              ? json.error
+              : 'Gagal mengambil soal ujian.';
+            throw new Error(errMsg);
+          }
+
+          const row = Array.isArray(json?.data) ? json.data[0] : json?.data;
+          if (!row || typeof row.raw_markdown !== 'string') {
+            throw new Error('Gagal mengambil soal ujian.');
+          }
+          rawMarkdown = row.raw_markdown;
+        } else {
+          const { data: testData, error: testErr } = await supabase
+            .from('tests')
+            .select('raw_markdown')
+            .eq('id', activeTestId)
+            .single();
+
+          if (testErr || !testData) throw new Error('Gagal mengambil soal ujian.');
+          rawMarkdown = testData.raw_markdown;
+        }
+
+        if (controller.signal.aborted || requestId !== requestIdRef.current) return;
+
         let questions: Question[] = [];
         try {
-          questions = parseMarkdown(testData.raw_markdown);
+          questions = parseMarkdown(rawMarkdown);
         } catch (e) {
           throw new Error('Gagal mem-parsing soal: ' + (e instanceof Error ? e.message : String(e)), { cause: e });
         }
 
         // Fetch IRT data from Server-Side RPC
         const { data: irtData, error: irtErr } = await supabase
-          .rpc('calculate_irt', { p_test_id: testId });
+          .rpc('calculate_irt', { p_test_id: activeTestId });
+
+        if (controller.signal.aborted || requestId !== requestIdRef.current) return;
 
         if (irtErr) throw new Error('Gagal menghitung analitik di server: ' + irtErr.message);
 
         if (!irtData || irtData.length === 0) {
           setAnalysis([]);
-          setLoading(false);
           return;
         }
 
@@ -100,14 +134,27 @@ export function useAnalyticsVM(testId: string | null) {
 
         setAnalysis(results);
       } catch (err: unknown) {
+        if (
+          controller.signal.aborted ||
+          requestId !== requestIdRef.current ||
+          (err instanceof Error && err.name === 'AbortError')
+        ) {
+          return;
+        }
         console.error('[useAnalyticsVM] Analytics computation error:', err);
         setError(err instanceof Error ? err.message : 'Terjadi kesalahan analitik.');
       } finally {
-        setLoading(false);
+        if (requestId === requestIdRef.current && !controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
-    analyze();
+    analyze(testId);
+
+    return () => {
+      controller.abort();
+    };
   }, [testId]);
 
   return { analysis, loading, error };

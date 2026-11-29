@@ -28,7 +28,7 @@ export function CourseBentoActiveCard({ loading, activeEnrolled }: CourseBentoAc
         <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
           <Layers className="w-4 h-4 text-primary" /> Kursus Sedang Berjalan
         </CardTitle>
-        <Badge variant="outline" className="text-[11px] font-medium border-primary/30 text-primary">
+        <Badge variant="outline" className="text-[11px] font-medium border-primary/30 text-primary rounded-md">
           {activeEnrolled.length} Modul Aktif
         </Badge>
       </CardHeader>
@@ -43,12 +43,12 @@ export function CourseBentoActiveCard({ loading, activeEnrolled }: CourseBentoAc
             {activeEnrolled.map(({ course, progress, completedUnitsCount, masteryScore }) => (
               <div
                 key={course.id}
-                className="p-4 rounded-xl border border-border/70 bg-card hover:border-primary/40 hover:bg-muted/10 transition-all flex flex-col justify-between gap-3 shadow-2xs group"
+                className="p-4 rounded-lg border border-border/70 bg-card hover:border-primary/40 hover:bg-muted/10 transition-all flex flex-col justify-between gap-3 shadow-2xs group"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
-                      <Badge variant="secondary" className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5">
+                      <Badge variant="secondary" className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md">
                         {course.level}
                       </Badge>
                       <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, useTransition } from 'react';
+import { useState, useEffect, useMemo, useRef, useTransition } from 'react';
 import type { CourseLearningSettings, Question } from '@/lib/types';
 import { parseMarkdown } from '@/lib/parser';
 import { resolveQuestionsFromIds } from '@/lib/questionResolver';
@@ -10,11 +10,17 @@ import { getCourseByIdOrSlug } from '@/lib/coursesMockData';
 import { evaluateRetryScore } from '../hooks/quizSessionUtils';
 import type { UseOpenBookSessionProps, UseOpenBookSessionReturn } from './types';
 
-function loadDraft<T>(key: string, field: 'answers' | 'submittedStatus'): Record<string, T> {
+type GradedResult = {
+  isCorrect: boolean;
+  correctAnswer?: Question['correctAnswer'];
+  explanation?: Question['discussion'];
+};
+
+function loadDraft<T>(key: string, field: 'answers' | 'submittedStatus' | 'gradedResults'): Record<string, T> {
   if (typeof window === 'undefined') return {};
   try {
     const parsed = JSON.parse(sessionStorage.getItem(key) || '{}');
-    return typeof parsed[field] === 'object' ? parsed[field] : {};
+    return parsed[field] !== null && typeof parsed[field] === 'object' ? parsed[field] : {};
   } catch { return {}; }
 }
 
@@ -45,7 +51,7 @@ export function useOpenBookSession({
     return () => { isMounted = false; };
   }, [exercise]);
 
-  const questions: Question[] = useMemo(() => {
+  const baseQuestions: Question[] = useMemo(() => {
     if (exercise.questions && exercise.questions.length > 0) return exercise.questions;
     if (resolvedQuestions.length > 0) return resolvedQuestions;
     return exercise.material_content ? parseMarkdown(exercise.material_content) : [];
@@ -54,37 +60,114 @@ export function useOpenBookSession({
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [answers, setAnswers] = useState<Record<string, string>>(() => loadDraft(draftKey, 'answers'));
   const [submittedStatus, setSubmittedStatus] = useState<Record<string, boolean>>(() => loadDraft(draftKey, 'submittedStatus'));
+  const [gradedResults, setGradedResults] = useState<Record<string, GradedResult>>(() => loadDraft(draftKey, 'gradedResults'));
   const [showGuide, setShowGuide] = useState<boolean>(initialGuideOpen);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [completionScore, setCompletionScore] = useState<number | null>(null);
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState<boolean>(false); const [isResetDialogOpen, setIsResetDialogOpen] = useState<boolean>(false);
+  const inFlightControllersRef = useRef<Map<string, AbortController>>(new Map());
+
+  useEffect(() => {
+    const controllers = inFlightControllersRef.current;
+    return () => {
+      controllers.forEach((controller) => controller.abort());
+      controllers.clear();
+    };
+  }, []);
+
+  const questions: Question[] = useMemo(() => {
+    return baseQuestions.map((q) => {
+      const graded = gradedResults[String(q.id)];
+      if (!graded) return q;
+      return {
+        ...q,
+        correctAnswer: graded.correctAnswer ?? q.correctAnswer,
+        discussion: graded.explanation ?? q.discussion,
+      };
+    });
+  }, [baseQuestions, gradedResults]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      if (Object.keys(answers).length > 0 || Object.keys(submittedStatus).length > 0) {
-        sessionStorage.setItem(draftKey, JSON.stringify({ answers, submittedStatus, updatedAt: Date.now() }));
+      if (Object.keys(answers).length > 0 || Object.keys(submittedStatus).length > 0 || Object.keys(gradedResults).length > 0) {
+        sessionStorage.setItem(draftKey, JSON.stringify({ answers, submittedStatus, gradedResults, updatedAt: Date.now() }));
       }
     } catch {}
-  }, [answers, submittedStatus, draftKey]);
+  }, [answers, submittedStatus, gradedResults, draftKey]);
 
   const activeGuide = guideMarkdown || exercise.material_content || '';
   const activeQuestion = questions[currentIndex];
   const totalQuestions = questions.length;
   const answeredCount = Object.keys(answers).length;
   const gradedCount = Object.keys(submittedStatus).length;
-  const correctCount = useMemo(() => questions.filter((q) => submittedStatus[String(q.id)] && answers[String(q.id)] === q.correctAnswer).length, [questions, answers, submittedStatus]);
+  const correctCount = useMemo(
+    () => questions.filter((q) => {
+      const id = String(q.id);
+      if (!submittedStatus[id]) return false;
+      const graded = gradedResults[id];
+      return graded ? graded.isCorrect : answers[id] === q.correctAnswer;
+    }).length,
+    [questions, answers, submittedStatus, gradedResults],
+  );
   const accuracyPercent = gradedCount > 0 ? Math.round((correctCount / gradedCount) * 100) : 0;
 
   const handleSelectAnswer = (qId: string | number, answerKey: string) => {
     setAnswers((prev) => ({ ...prev, [String(qId)]: answerKey }));
   };
   const handleSubmitAnswer = async (qId: string | number, answerKey: string, isCorrect: boolean) => {
-    setSubmittedStatus((prev) => ({ ...prev, [String(qId)]: true }));
+    const id = String(qId);
+    const targetQuestion = baseQuestions.find((q) => String(q.id) === id);
+
+    if (targetQuestion?.correctAnswer === undefined) {
+      inFlightControllersRef.current.get(id)?.abort();
+      const controller = new AbortController();
+      inFlightControllersRef.current.set(id, controller);
+
+      let resolvedIsCorrect = false;
+      try {
+        const response = await fetch('/api/questions/grade', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            questionIds: [id],
+            answers: { [id]: answerKey },
+          }),
+          signal: controller.signal,
+        });
+
+        if (!response.ok) return;
+
+        const payload = await response.json();
+        const result: GradedResult | undefined = payload?.data?.results?.[id];
+        if (!result) return;
+
+        resolvedIsCorrect = Boolean(result.isCorrect);
+        setGradedResults((prev) => ({ ...prev, [id]: result }));
+        setSubmittedStatus((prev) => ({ ...prev, [id]: true }));
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        return;
+      } finally {
+        if (inFlightControllersRef.current.get(id) === controller) {
+          inFlightControllersRef.current.delete(id);
+        }
+      }
+
+      try {
+        await enqueueCourseDelta({
+          courseId, userId, entityType: 'EXERCISE_ANSWER', entityId: `${exercise.id}_${qId}`, timestamp: Date.now(),
+          payload: { exerciseId: exercise.id, questionId: id, selectedAnswer: answerKey, isCorrect: resolvedIsCorrect, answeredAt: new Date().toISOString() },
+        });
+      } catch {}
+      return;
+    }
+
+    setSubmittedStatus((prev) => ({ ...prev, [id]: true }));
     try {
       await enqueueCourseDelta({
         courseId, userId, entityType: 'EXERCISE_ANSWER', entityId: `${exercise.id}_${qId}`, timestamp: Date.now(),
-        payload: { exerciseId: exercise.id, questionId: String(qId), selectedAnswer: answerKey, isCorrect, answeredAt: new Date().toISOString() },
+        payload: { exerciseId: exercise.id, questionId: id, selectedAnswer: answerKey, isCorrect, answeredAt: new Date().toISOString() },
       });
     } catch {}
   };
@@ -140,8 +223,11 @@ export function useOpenBookSession({
     else handleFinishExercise();
   };
   const handleRetry = () => {
+    inFlightControllersRef.current.forEach((controller) => controller.abort());
+    inFlightControllersRef.current.clear();
     setAnswers({});
     setSubmittedStatus({});
+    setGradedResults({});
     setCurrentIndex(0);
     setIsCompleted(false);
     setCompletionScore(null);

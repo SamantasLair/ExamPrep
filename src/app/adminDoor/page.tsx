@@ -43,8 +43,6 @@ export default function AdminDoorPage() {
     if (success) {
       setError(false);
       setIsAuthenticated(true);
-      // Persist password temporarily for client-side Supabase writes
-      localStorage.setItem('temp_admin_pass', password);
     } else {
       setError(true);
       setPassword('');

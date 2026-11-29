@@ -70,7 +70,7 @@ export function TheoryCalloutBlock({
 
   return (
     <aside
-      className={cn('my-5 rounded-lg border-l-4 p-4 transition-colors', conf.border, conf.bg)}
+      className={cn('my-5 rounded-lg border border-border/60 p-4 transition-colors', conf.border, conf.bg)}
       role="note"
       aria-label={displayTitle}
     >
@@ -86,5 +86,3 @@ export function TheoryCalloutBlock({
     </aside>
   );
 }
-
-export const CalloutBox = TheoryCalloutBlock;

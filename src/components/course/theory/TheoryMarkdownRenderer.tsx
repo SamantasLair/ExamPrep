@@ -31,7 +31,7 @@ function renderSingleParagraph(para: string, key?: string | number) {
   if (trimmed.startsWith('### ')) return <h4 key={key} className="text-base font-semibold text-foreground mt-5 mb-2 tracking-tight">{renderFormattedInline(trimmed.slice(4))}</h4>;
   if (trimmed.startsWith('## ')) return <h3 key={key} className="text-xl font-semibold text-foreground mt-6 mb-2.5 tracking-tight border-b border-border/40 pb-1.5">{renderFormattedInline(trimmed.slice(3))}</h3>;
   if (trimmed.startsWith('# ')) return <h2 key={key} className="text-2xl font-bold text-foreground mt-7 mb-3 tracking-tight">{renderFormattedInline(trimmed.slice(2))}</h2>;
-  if (trimmed.startsWith('> ')) return <blockquote key={key} className="border-l-4 border-primary/50 pl-4 py-1 italic my-3 text-muted-foreground bg-muted/20 rounded-r-md">{renderFormattedInline(trimmed.slice(2))}</blockquote>;
+  if (trimmed.startsWith('> ')) return <blockquote key={key} className="border border-border bg-muted/20 rounded-lg p-3 italic my-3 text-muted-foreground">{renderFormattedInline(trimmed.slice(2))}</blockquote>;
   if (trimmed.includes('|') && trimmed.includes('\n') && /\|.*\|/.test(trimmed)) {
     const lines = trimmed.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     const delimIdx = lines.findIndex((l) => /^\|?\s*:?-+:?\s*\|/.test(l));

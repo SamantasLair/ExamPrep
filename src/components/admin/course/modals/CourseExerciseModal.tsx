@@ -159,7 +159,12 @@ export function CourseExerciseModal({ isOpen, onClose, exercise, subChapterId, o
         </div>
       </div>
       {isBankPickerOpen && (
-        <BankSoalPickerModal onClose={() => setIsBankPickerOpen(false)} onAddSelected={handleAddSelectedQuestions} />
+        <BankSoalPickerModal
+          onClose={() => setIsBankPickerOpen(false)}
+          onAddSelected={handleAddSelectedQuestions}
+          existingIds={questionIds}
+          contextTitle={title || 'Latihan'}
+        />
       )}
     </>,
     document.body

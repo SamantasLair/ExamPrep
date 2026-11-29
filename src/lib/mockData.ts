@@ -484,7 +484,7 @@ export const INITIAL_QUESTIONS: QuestionRow[] = [
     id: 'q-bank-031',
     stimulus_id: 'english-marine-energy',
     chain_index: 1,
-    body: "# Q31 (PILGAN)\nWhat is the primary advantage of ocean tidal energy over solar and wind energy mentioned in paragraph 1?\n\n[[A]] Lower manufacturing capital cost for subsea installations.\n[[B]] Highly predictable generation cycles governed by celestial gravitation.\n[[C]] Minimal physical footprint on coastal environments.\n[[D]] Total immunity from mechanical wear and corrosion.\n[[E]] Immediate global ubiquity in all freshwater ecosystems.\n\nANSWER: B\nDISCUSSION:\nParagraph 1 states that unlike intermittent solar and wind energy, tidal cycles are governed by celestial gravitational interactions, allowing electricity forecasts with mathematical precision months in advance.\nLABELS: Literasi Bahasa Inggris, Main Idea, Reading Comprehension",
+    body: "# Q31 (PILGAN)\nWhat is the primary advantage of ocean tidal energy over solar and wind energy mentioned in paragraph 1?\n\n[[A]] Lower manufacturing capital cost for subsea installations.\n[[B]] Highly predictable generation cycles governed by celestial gravitation.\n[[C]] Minimal physical footprint on coastal environments.\n[[D]] Total immunity from mechanical wear and corrosion.\n[[E]] Immediate global ubiquity in all freshwater ecosystems.\n\nANSWER: B\nTIPS_THEORY:\nPerbedaan mendasar antara energi pasang surut (tidal) dengan surya/angin terletak pada determinisme astronomis: siklus gravitasi bumi, bulan, dan matahari bersifat periodik dan dapat diprediksi dengan presisi matematis tinggi.\nTIPS_PRACTICE:\nLacak kalimat kontras pada paragraf pembuka ('Unlike atmospheric solar and wind systems...') dan identifikasi frasa 'astronomical predictability'.\nDISCUSSION:\nParagraph 1 states that unlike intermittent solar and wind energy, tidal cycles are governed by celestial gravitational interactions, allowing electricity forecasts with mathematical precision months in advance.\nLABELS: Literasi Bahasa Inggris, Main Idea, Reading Comprehension",
     type: 'MCQ',
     labels: {
       difficulty: ["Mudah"],
@@ -497,7 +497,7 @@ export const INITIAL_QUESTIONS: QuestionRow[] = [
     id: 'q-bank-032',
     stimulus_id: 'english-marine-energy',
     chain_index: 2,
-    body: "# Q32 (PILGAN)\nAccording to paragraph 2, why can a compact underwater turbine produce power comparable to a larger terrestrial wind turbine?\n\n[[A]] Seawater moves at three times the speed of terrestrial wind currents.\n[[B]] Submerged marine generators are constructed using radioactive isotopes.\n[[C]] Seawater density is approximately 830 times greater than air density.\n[[D]] Tidal straits generate thermal energy through tectonic friction.\n[[E]] Deep ocean currents exhibit zero drag resistance.\n\nANSWER: C\nDISCUSSION:\nParagraph 2 explains that because seawater is roughly 830 times denser than air, a smaller turbine can harvest the same mechanical thrust as a much larger wind turbine.\nLABELS: Literasi Bahasa Inggris, Detail Inquiry",
+    body: "# Q32 (PILGAN)\nAccording to paragraph 2, why can a compact underwater turbine produce power comparable to a larger terrestrial wind turbine?\n\n[[A]] Seawater moves at three times the speed of terrestrial wind currents.\n[[B]] Submerged marine generators are constructed using radioactive isotopes.\n[[C]] Seawater density is approximately 830 times greater than air density.\n[[D]] Tidal straits generate thermal energy through tectonic friction.\n[[E]] Deep ocean currents exhibit zero drag resistance.\n\nANSWER: C\nTIPS_THEORY:\nRumus fluks daya kinetik fluida sebanding dengan massa jenis medium (P = 0.5 * Cp * rho * A * v^3). Karena massa jenis air laut jauh lebih tinggi daripada udara, luas sapuan rotor (A) yang dibutuhkan jauh lebih kecil.\nTIPS_PRACTICE:\nPeriksa perbandingan angka massa jenis (density ratio ~830:1) antara seawater dan air pada teks paragraf 2.\nDISCUSSION:\nParagraph 2 explains that because seawater is roughly 830 times denser than air, a smaller turbine can harvest the same mechanical thrust as a much larger wind turbine.\nLABELS: Literasi Bahasa Inggris, Detail Inquiry",
     type: 'MCQ',
     labels: {
       difficulty: ["Sedang"],
@@ -510,7 +510,7 @@ export const INITIAL_QUESTIONS: QuestionRow[] = [
     id: 'q-bank-033',
     stimulus_id: 'english-marine-energy',
     chain_index: 3,
-    body: "# Q33 (PILGAN)\nThe word **\"formidable\"** in paragraph 3 is closest in meaning to:\n\n[[A]] Insignificant\n[[B]] Challenging and daunting\n[[C]] Easily resolvable\n[[D]] Obsolete\n[[E]] Theoretical\n\nANSWER: B\nDISCUSSION:\n'Formidable' means inspiring fear or respect through being impressively large, powerful, intense, or difficult. In this context, 'challenging and daunting' is the closest synonym.\nLABELS: Literasi Bahasa Inggris, Vocabulary in Context",
+    body: "# Q33 (PILGAN)\nThe word **\"formidable\"** in paragraph 3 is closest in meaning to:\n\n[[A]] Insignificant\n[[B]] Challenging and daunting\n[[C]] Easily resolvable\n[[D]] Obsolete\n[[E]] Theoretical\n\nANSWER: B\nTIPS_THEORY:\nKata sifat 'formidable' berasal dari bahasa Latin formidabilis (menimbulkan rasa gentar/hormat karena besarnya tantangan atau kesulitan teknis yang dihadapi).\nTIPS_PRACTICE:\nAmati konteks kalimat: biofouling dan korosi air laut merupakan rintangan teknik yang berat, sehingga 'challenging and daunting' merupakan padanan makna yang paling tepat.\nDISCUSSION:\n'Formidable' means inspiring fear or respect through being impressively large, powerful, intense, or difficult. In this context, 'challenging and daunting' is the closest synonym.\nLABELS: Literasi Bahasa Inggris, Vocabulary in Context",
     type: 'MCQ',
     labels: {
       difficulty: ["Mudah"],
@@ -523,7 +523,7 @@ export const INITIAL_QUESTIONS: QuestionRow[] = [
     id: 'q-bank-034',
     stimulus_id: 'english-marine-energy',
     chain_index: 4,
-    body: "# Q34 (PILGAN)\nWhich of the following environmental concerns is explicitly raised by marine biologists in paragraph 3?\n\n[[A]] The depletion of oceanic dissolved oxygen levels.\n[[B]] Excessive heating of coastal surface water temperatures.\n[[C]] Acoustic emissions that disrupt marine mammal navigation.\n[[D]] Chemical contamination from turbine photovoltaic coatings.\n[[E]] Complete destruction of deep pelagic phytoplankton colonies.\n\nANSWER: C\nDISCUSSION:\nParagraph 3 mentions ecological concerns including 'acoustic emissions disturbing marine mammal navigation and hydrodynamic alterations impacting coastal benthic habitats'.\nLABELS: Literasi Bahasa Inggris, Detail Analysis",
+    body: "# Q34 (PILGAN)\nWhich of the following environmental concerns is explicitly raised by marine biologists in paragraph 3?\n\n[[A]] The depletion of oceanic dissolved oxygen levels.\n[[B]] Excessive heating of coastal surface water temperatures.\n[[C]] Acoustic emissions that disrupt marine mammal navigation.\n[[D]] Chemical contamination from turbine photovoltaic coatings.\n[[E]] Complete destruction of deep pelagic phytoplankton colonies.\n\nANSWER: C\nTIPS_THEORY:\nPada soal detail tersurat (explicit detail inquiry), opsi benar selalu merupakan parafrasa langsung dari fakta yang dituliskan penulis, bukan inferensi spekulatif di luar teks.\nTIPS_PRACTICE:\nCari kata kunci 'marine biologists' atau 'ecological concerns' pada teks wacana dan verifikasi kecocokan frasa 'acoustic emissions'.\nDISCUSSION:\nParagraph 3 mentions ecological concerns including 'acoustic emissions disturbing marine mammal navigation and hydrodynamic alterations impacting coastal benthic habitats'.\nLABELS: Literasi Bahasa Inggris, Detail Analysis",
     type: 'MCQ',
     labels: {
       difficulty: ["Sedang"],
@@ -536,7 +536,7 @@ export const INITIAL_QUESTIONS: QuestionRow[] = [
     id: 'q-bank-035',
     stimulus_id: 'english-marine-energy',
     chain_index: 5,
-    body: "# Q35 (PILGAN)\nWhat tone does the author adopt regarding the future of marine energy commercialization?\n\n[[A]] Cynical and dismissive\n[[B]] Recklessly optimistic\n[[C]] Objective and pragmatic\n[[D]] Sarcastic and skeptical\n[[E]] Indifferent and disinterested\n\nANSWER: C\nDISCUSSION:\nThe author presents both the clear advantages (high predictability, energy density) and the genuine technical/ecological challenges objectively and pragmatically.\nLABELS: Literasi Bahasa Inggris, Author Tone",
+    body: "# Q35 (PILGAN)\nWhat tone does the author adopt regarding the future of marine energy commercialization?\n\n[[A]] Cynical and dismissive\n[[B]] Recklessly optimistic\n[[C]] Objective and pragmatic\n[[D]] Sarcastic and skeptical\n[[E]] Indifferent and disinterested\n\nANSWER: C\nTIPS_THEORY:\nNada penulis (*author tone*) dianalisis dari keseimbangan penyajian fakta: jika penulis memaparkan keunggulan efisiensi sekaligus mengakui rintangan ekologis dan biaya secara proporsional, nadanya bersifat objektif dan pragmatis.\nTIPS_PRACTICE:\nEliminasi opsi yang mencerminkan bias emosional ekstrem (cynical, recklessly optimistic, sarcastic) karena teks tergolong artikel tinjauan akademik netral.\nDISCUSSION:\nThe author presents both the clear advantages (high predictability, energy density) and the genuine technical/ecological challenges objectively and pragmatically.\nLABELS: Literasi Bahasa Inggris, Author Tone",
     type: 'MCQ',
     labels: {
       difficulty: ["Sulit"],
@@ -549,7 +549,7 @@ export const INITIAL_QUESTIONS: QuestionRow[] = [
     id: 'q-bank-036',
     stimulus_id: null,
     chain_index: null,
-    body: "# Q36 (PILGAN)\nChoose the option that correctly completes the sentence:\n\"Had the meteorological department issued the warning earlier, the maritime fleet ______ in the harbor.\"\n\n[[A]] will remain\n[[B]] would have remained\n[[C]] would remain\n[[D]] has remained\n[[E]] had remained\n\nANSWER: B\nDISCUSSION:\nThis is a third conditional inversion (Past Unreal Conditional): 'Had + subject + past participle, subject + would have + past participle'.\nLABELS: Bahasa Inggris, Conditional Sentence",
+    body: "# Q36 (PILGAN)\nChoose the option that correctly completes the sentence:\n\"Had the meteorological department issued the warning earlier, the maritime fleet ______ in the harbor.\"\n\n[[A]] will remain\n[[B]] would have remained\n[[C]] would remain\n[[D]] has remained\n[[E]] had remained\n\nANSWER: B\nTIPS_THEORY:\nStruktur inversi kalimat pengandaian tipe ke-3 (Past Unreal Conditional) menghilangkan konjungsi 'if' dan menempatkan 'Had' di awal: Had + Subject + V3, Subject + would/could/might + have + V3.\nTIPS_PRACTICE:\nIdentifikasi klausa anak 'Had the... issued' sebagai indikator pasti bahwa klausa utama wajib berpasangan dengan modal lampau sempurna 'would have remained'.\nDISCUSSION:\nThis is a third conditional inversion (Past Unreal Conditional): 'Had + subject + past participle, subject + would have + past participle'.\nLABELS: Bahasa Inggris, Conditional Sentence",
     type: 'MCQ',
     labels: {
       difficulty: ["Sulit"],
@@ -562,7 +562,7 @@ export const INITIAL_QUESTIONS: QuestionRow[] = [
     id: 'q-bank-037',
     stimulus_id: null,
     chain_index: null,
-    body: "# Q37 (PILGAN)\nChoose the sentence that displays correct subject-verb agreement:\n\n[[A]] Neither the lead researcher nor his assistants was present at the conference.\n[[B]] Each of the experimental samples were labeled with a unique cryptographic barcode.\n[[C]] The team of aerospace engineers has successfully completed the telemetry trial.\n[[D]] A collection of classical literature manuscripts are on display in the museum.\n[[E]] Either the sensors or the battery pack have malfunctioned during descent.\n\nANSWER: C\nDISCUSSION:\n'The team' is a singular collective noun functioning as a unit, taking the singular verb 'has completed'.\nLABELS: Bahasa Inggris, Subject-Verb Agreement",
+    body: "# Q37 (PILGAN)\nChoose the sentence that displays correct subject-verb agreement:\n\n[[A]] Neither the lead researcher nor his assistants was present at the conference.\n[[B]] Each of the experimental samples were labeled with a unique cryptographic barcode.\n[[C]] The team of aerospace engineers has successfully completed the telemetry trial.\n[[D]] A collection of classical literature manuscripts are on display in the museum.\n[[E]] Either the sensors or the battery pack have malfunctioned during descent.\n\nANSWER: C\nTIPS_THEORY:\nFrasa preposisi pengikut subjek ('of aerospace engineers') tidak mengubah jumlah subjek utama ('The team', singular collective noun). Subjek tunggal memerlukan kata kerja tunggal ('has completed').\nTIPS_PRACTICE:\nAbaikan frasa penjelas di antara subjek dan verba untuk menguji kesesuaian: 'The team ... has completed'.\nDISCUSSION:\n'The team' is a singular collective noun functioning as a unit, taking the singular verb 'has completed'.\nLABELS: Bahasa Inggris, Subject-Verb Agreement",
     type: 'MCQ',
     labels: {
       difficulty: ["Mudah"],
@@ -575,7 +575,7 @@ export const INITIAL_QUESTIONS: QuestionRow[] = [
     id: 'q-bank-038',
     stimulus_id: null,
     chain_index: null,
-    body: "# Q38 (PILGAN)\nWhich word best completes the blank in context?\n\"The pharmaceutical committee requested additional clinical trials to verify that the vaccine produced ______ antibodies without causing severe adverse reactions.\"\n\n[[A]] transient\n[[B]] potent\n[[C]] nominal\n[[D]] arbitrary\n[[E]] hazardous\n\nANSWER: B\nDISCUSSION:\n'Potent' means having great power, influence, or effect (producing strong/effective antibodies).\nLABELS: Bahasa Inggris, Vocabulary in Context",
+    body: "# Q38 (PILGAN)\nWhich word best completes the blank in context?\n\"The pharmaceutical committee requested additional clinical trials to verify that the vaccine produced ______ antibodies without causing severe adverse reactions.\"\n\n[[A]] transient\n[[B]] potent\n[[C]] nominal\n[[D]] arbitrary\n[[E]] hazardous\n\nANSWER: B\nTIPS_THEORY:\nDalam ranah farmakologis dan imunologi, antibodi diharapkan memiliki kekuatan efikasi tinggi (daya netralisasi patogen yang efektif), yang diistilahkan dengan kata 'potent'.\nTIPS_PRACTICE:\nPeriksa konteks kalimat: komite membutuhkan bukti efektivitas ('without adverse reactions'), sehingga kata sifat positif kuat 'potent' adalah padanan terbaik.\nDISCUSSION:\n'Potent' means having great power, influence, or effect (producing strong/effective antibodies).\nLABELS: Bahasa Inggris, Vocabulary in Context",
     type: 'MCQ',
     labels: {
       difficulty: ["Sedang"],
@@ -588,7 +588,7 @@ export const INITIAL_QUESTIONS: QuestionRow[] = [
     id: 'q-bank-039',
     stimulus_id: null,
     chain_index: null,
-    body: "# Q39 (PILGAN)\nIdentify the sentence containing a misplaced modifier:\n\n[[A]] Walking through the park at sunrise, the morning mist was refreshing.\n[[B]] While preparing for the exam, she summarized all key formulas in a notebook.\n[[C]] After graduating from university, he joined an international research consortium.\n[[D]] Because the rain was torrential, we postponed the field expedition.\n[[E]] Driven by scientific curiosity, Marie Curie discovered two radioactive elements.\n\nANSWER: A\nDISCUSSION:\nIn sentence A, 'Walking through the park at sunrise' modifies 'the morning mist', which cannot walk! This is a classic dangling modifier.\nLABELS: Bahasa Inggris, Modifier Error",
+    body: "# Q39 (PILGAN)\nIdentify the sentence containing a misplaced modifier:\n\n[[A]] Walking through the park at sunrise, the morning mist was refreshing.\n[[B]] While preparing for the exam, she summarized all key formulas in a notebook.\n[[C]] After graduating from university, he joined an international research consortium.\n[[D]] Because the rain was torrential, we postponed the field expedition.\n[[E]] Driven by scientific curiosity, Marie Curie discovered two radioactive elements.\n\nANSWER: A\nTIPS_THEORY:\nDangling modifier terjadi ketika klausa partisipial pembuka tidak logis jika melakukan tindakan terhadap kata benda yang berada tepat setelah tanda koma ('the morning mist cannot walk through the park').\nTIPS_PRACTICE:\nCek subjek setelah tanda koma pada setiap opsi: subjek harus merupakan pelaku logis dari aksi di klausa awal.\nDISCUSSION:\nIn sentence A, 'Walking through the park at sunrise' modifies 'the morning mist', which cannot walk! This is a classic dangling modifier.\nLABELS: Bahasa Inggris, Modifier Error",
     type: 'MCQ',
     labels: {
       difficulty: ["Sulit"],
@@ -601,7 +601,7 @@ export const INITIAL_QUESTIONS: QuestionRow[] = [
     id: 'q-bank-040',
     stimulus_id: null,
     chain_index: null,
-    body: "# Q40 (PILGAN)\nThe phrase **\"on the fence\"** in an idiom context signifies:\n\n[[A]] In an extremely hazardous situation\n[[B]] Undecided or hesitant between two options\n[[C]] Achieving total consensus\n[[D]] Operating beyond legal boundaries\n[[E]] Fully committed to a specific outcome\n\nANSWER: B\nDISCUSSION:\nThe idiom 'on the fence' means neutral, undecided, or unable to choose between two alternatives.\nLABELS: Bahasa Inggris, Idiomatic Expressions",
+    body: "# Q40 (PILGAN)\nThe phrase **\"on the fence\"** in an idiom context signifies:\n\n[[A]] In an extremely hazardous situation\n[[B]] Undecided or hesitant between two options\n[[C]] Achieving total consensus\n[[D]] Operating beyond legal boundaries\n[[E]] Fully committed to a specific outcome\n\nANSWER: B\nTIPS_THEORY:\nMetafora 'sitting on a fence' menggambarkan seseorang yang duduk tepat di atas pagar pembatas antara dua pekarangan tanpa memihak ke salah satu sisi (ragu-ragu/belum menentukan pilihan).\nTIPS_PRACTICE:\nIngat representasi spasial idiom: berada di tengah-tengah dua kubu mengindikasikan status netral atau 'undecided'.\nDISCUSSION:\nThe idiom 'on the fence' means neutral, undecided, or unable to choose between two alternatives.\nLABELS: Bahasa Inggris, Idiomatic Expressions",
     type: 'MCQ',
     labels: {
       difficulty: ["Mudah"],
@@ -609,6 +609,19 @@ export const INITIAL_QUESTIONS: QuestionRow[] = [
       ageRange: ["SMA / UTBK"]
     },
     created_at: '2026-02-20T08:00:00.000Z'
+  },
+  {
+    id: 'q-bank-eng-multi-1',
+    stimulus_id: 'english-marine-energy',
+    chain_index: 6,
+    body: "# Q41 (MULTI)\nBased on the analysis of ocean tidal power, which of the following statements are ACCURATE according to the passage? (Choose ALL that apply)\n\n[[A]] Tidal stream energy forecasts are largely immune to atmospheric meteorological turbulence.\n[[B]] Submerged tidal turbines require greater blade diameter than land-based wind turbines to generate equivalent wattage.\n[[C]] Hydrodynamic density differences permit smaller marine rotor disks to capture equivalent kinetic thrust.\n[[D]] Biofouling and acoustic disruption have been completely eliminated through nanotechnology.\n\nANSWER: A, C\nTIPS_THEORY:\nPilihan ganda kompleks menguji validasi simultan atas beberapa klaim teknis wacana. Setiap opsi harus diverifikasi secara independen terhadap data numerik dan bukti tekstual.\nTIPS_PRACTICE:\nVerifikasi opsi A (prediktabilitas astronomis) dan opsi C (massa jenis air ~830x udara). Opsi B salah karena turbin laut justru membutuhkan diameter lebih kecil, dan opsi D salah karena biofouling masih menjadi rintangan nyata.\nDISCUSSION:\nStatements A and C are correct: tidal energy is governed by celestial orbits rather than weather, and the high density of seawater enables compact rotor dimensions. Statements B and D directly contradict the passage.\nLABELS: Literasi Bahasa Inggris, Reading Comprehension, Multi-Select",
+    type: 'MULTI',
+    labels: {
+      difficulty: ["Sulit"],
+      subject: ["Bahasa Inggris"],
+      ageRange: ["SMA / UTBK"]
+    },
+    created_at: '2026-02-21T08:00:00.000Z'
   },
   {
     id: 'q-bank-041',

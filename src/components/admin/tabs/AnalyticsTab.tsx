@@ -4,7 +4,8 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Columns, AlertTriangle, LineChart } from 'lucide-react';
+import { EditorialToast } from '@/components/ui/editorial-toast';
+import { Columns, LineChart, ArrowLeft } from 'lucide-react';
 import type { ItemAnalysis } from '@/viewmodels/useAnalyticsVM';
 
 interface AnalyticsTabProps {
@@ -17,24 +18,24 @@ interface AnalyticsTabProps {
 function getDifficultyBadge(status: ItemAnalysis['status']) {
   switch (status) {
     case 'too_hard':
-      return <Badge variant="destructive" className="font-semibold shadow-xs text-[10px] rounded-lg">Sangat Sulit</Badge>;
+      return <Badge variant="destructive" className="font-semibold text-[10px] rounded-md px-1.5 py-0.5">Sangat Sulit</Badge>;
     case 'too_easy':
-      return <Badge variant="outline" className="border-primary/40 text-primary bg-primary/10 font-semibold text-[10px] rounded-lg">Terlalu Mudah</Badge>;
+      return <Badge variant="outline" className="border-[#23533B]/30 text-[#1F5138] bg-[#E6F2EC] font-semibold text-[10px] rounded-md px-1.5 py-0.5">Terlalu Mudah</Badge>;
     case 'ideal':
-      return <Badge variant="secondary" className="font-semibold shadow-xs text-[10px] rounded-lg">Ideal</Badge>;
+      return <Badge variant="secondary" className="font-semibold text-[10px] rounded-md px-1.5 py-0.5">Ideal</Badge>;
   }
 }
 
 function getDiscriminationBadge(status: ItemAnalysis['discriminationStatus']) {
   switch (status) {
     case 'excellent':
-      return <Badge variant="default" className="font-semibold shadow-xs text-[10px] rounded-lg">Pembeda Prima</Badge>;
+      return <Badge className="bg-[#23533B] text-white font-semibold text-[10px] rounded-md px-1.5 py-0.5">Pembeda Prima</Badge>;
     case 'good':
-      return <Badge variant="secondary" className="font-semibold shadow-xs text-[10px] rounded-lg">Pembeda Baik</Badge>;
+      return <Badge variant="secondary" className="font-semibold text-[10px] rounded-md px-1.5 py-0.5">Pembeda Baik</Badge>;
     case 'marginal':
-      return <Badge variant="outline" className="border-border text-muted-foreground bg-muted/40 font-semibold text-[10px] rounded-lg">Pembeda Cukup</Badge>;
+      return <Badge variant="outline" className="border-[#E6E4DD] text-muted-foreground bg-[#F8F7F4] font-semibold text-[10px] rounded-md px-1.5 py-0.5">Pembeda Cukup</Badge>;
     case 'poor':
-      return <Badge variant="destructive" className="font-semibold shadow-xs text-[10px] rounded-lg">Pembeda Buruk</Badge>;
+      return <Badge variant="destructive" className="font-semibold text-[10px] rounded-md px-1.5 py-0.5">Pembeda Buruk</Badge>;
   }
 }
 
@@ -45,76 +46,81 @@ export function AnalyticsTab({
   onBackToTests,
 }: AnalyticsTabProps) {
   return (
-    <div className="flex-1 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">Analisis Butir Soal (Psikometri CTT)</h2>
-          <p className="text-sm text-muted-foreground mt-1">Mengevaluasi tingkat kesukaran ($p$) dan daya pembeda ($D$) untuk memastikan kalibrasi ujian yang presisi.</p>
+    <div className="space-y-4 animate-in fade-in slide-in-from-bottom-3 duration-300 pb-20 text-left">
+      {/* Standardized Editorial Header Row */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#E6E4DD]">
+        <div className="flex items-center">
+          <h1 className="text-xl font-serif font-bold tracking-tight text-foreground whitespace-nowrap">
+            Analisis Butir Soal (Psikometri CTT)
+          </h1>
+          <span className="font-mono text-xs text-muted-foreground ml-2">
+            ({analysis.length} Butir Soal)
+          </span>
         </div>
-        <Button onClick={onBackToTests} variant="outline" className="gap-2 h-10 px-5 font-semibold rounded-xl border-border/60">
-          Kembali ke Daftar
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            onClick={onBackToTests}
+            variant="outline"
+            className="h-8 gap-1.5 text-xs rounded-lg border-[#E6E4DD] hover:bg-[#F1EFEA] text-foreground"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Daftar
+          </Button>
+        </div>
       </div>
 
+      <EditorialToast
+        message={error}
+        isError={true}
+        onClear={() => {}}
+      />
+
       {loading ? (
-        <div className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed rounded-xl bg-muted/10 animate-pulse">
-          <Columns className="w-12 h-12 text-muted-foreground/50 mb-4" />
-          <h3 className="text-lg font-semibold tracking-tight text-foreground">Menganalisis Pola Respons...</h3>
-        </div>
-      ) : error ? (
-        <div className="flex flex-col items-center justify-center p-12 text-center border-2 border-destructive/20 bg-destructive/5 rounded-xl">
-          <AlertTriangle className="w-12 h-12 text-destructive mb-4" />
-          <h3 className="text-lg font-semibold text-destructive">Gagal Menarik Data</h3>
-          <p className="text-sm text-muted-foreground">{error}</p>
+        <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-[#E6E4DD] rounded-xl bg-card animate-pulse">
+          <Columns className="w-12 h-12 text-muted-foreground/40 mb-3" />
+          <h3 className="text-base font-serif font-bold text-foreground">Menganalisis Pola Respons...</h3>
         </div>
       ) : analysis.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed rounded-xl bg-muted/10">
-          <LineChart className="w-12 h-12 text-muted-foreground/50 mb-4" />
-          <h3 className="text-lg font-semibold tracking-tight text-foreground">Data Belum Mencukupi</h3>
-          <p className="text-sm text-muted-foreground">Belum ada populasi percobaan yang memadai untuk menghitung tingkat kesukaran dan daya pembeda.</p>
+        <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-[#E6E4DD] rounded-xl bg-card">
+          <LineChart className="w-12 h-12 text-muted-foreground/40 mb-3" />
+          <h3 className="text-base font-serif font-bold text-foreground">Data Belum Mencukupi</h3>
+          <p className="text-xs text-muted-foreground">Belum ada populasi percobaan yang memadai untuk menghitung tingkat kesukaran dan daya pembeda.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {analysis.map((item, idx) => (
-            <Card key={item.questionId} className="group hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 border-border/60 hover:border-primary/50 overflow-hidden flex flex-col rounded-xl bg-card">
-              <CardHeader className="p-4 border-b border-border/60 bg-gradient-to-br from-muted/30 to-muted/10 pb-3">
+            <Card key={item.questionId} className="border border-[#E6E4DD] bg-card rounded-xl shadow-2xs hover:shadow-xs hover:border-[#23533B]/40 transition-all duration-200 overflow-hidden flex flex-col justify-between">
+              <CardHeader className="p-3.5 border-b border-[#E6E4DD] bg-[#F8F7F4] pb-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex flex-col">
-                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Nomor Soal</span>
-                    <CardTitle className="text-lg font-semibold tracking-tight text-foreground line-clamp-1 leading-tight">Q{idx + 1}</CardTitle>
+                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Butir Soal</span>
+                    <CardTitle className="text-base font-serif font-bold text-foreground">Q{idx + 1}</CardTitle>
                   </div>
                   {getDifficultyBadge(item.status)}
                 </div>
               </CardHeader>
-              <CardContent className="p-4 flex-1 flex flex-col justify-center gap-3 bg-background">
-                <div className="grid grid-cols-2 gap-3 w-full">
-                  <div className="flex flex-col items-center justify-center p-3 rounded-lg border border-border/60 bg-card text-card-foreground">
-                    <span className="text-3xl font-bold tracking-tight text-foreground">
-                      {item.p.toFixed(2)}
+
+              <CardContent className="p-3.5 flex-1 flex flex-col justify-center gap-3 bg-card">
+                <div className="grid grid-cols-2 gap-2.5 w-full">
+                  <div className="flex flex-col items-center justify-center p-2.5 rounded-lg border border-[#E6E4DD] bg-[#F8F7F4]">
+                    <span className="text-2xl font-bold font-mono tracking-tight text-foreground">
+                      {Number.isFinite(Number(item.p)) ? Number(item.p).toFixed(2) : '0.00'}
                     </span>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mt-1">Kesukaran ($p$)</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mt-0.5">Kesukaran ($p$)</span>
                   </div>
-                  <div className="flex flex-col items-center justify-center p-3 rounded-lg border border-border/60 bg-card text-card-foreground">
-                    <span className="text-3xl font-bold tracking-tight text-foreground">
-                      {item.d.toFixed(2)}
+                  <div className="flex flex-col items-center justify-center p-2.5 rounded-lg border border-[#E6E4DD] bg-[#F8F7F4]">
+                    <span className="text-2xl font-bold font-mono tracking-tight text-foreground">
+                      {Number.isFinite(Number(item.d)) ? Number(item.d).toFixed(2) : '0.00'}
                     </span>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mt-1">Pembeda ($D$)</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mt-0.5">Pembeda ($D$)</span>
                   </div>
                 </div>
-                <div className="flex items-center justify-center pt-1">
+
+                <div className="pt-2 border-t border-[#E6E4DD]/60 flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground text-[11px]">Kualitas Pembeda:</span>
                   {getDiscriminationBadge(item.discriminationStatus)}
                 </div>
               </CardContent>
-              <div className="p-3 border-t border-border/60 bg-muted/10 grid grid-cols-2 gap-2 text-xs font-medium text-muted-foreground mt-auto">
-                <div className="flex flex-col px-2">
-                  <span className="text-[10px] uppercase font-semibold">Tipe Soal</span>
-                  <span className="font-semibold text-foreground line-clamp-1">{item.type}</span>
-                </div>
-                <div className="flex flex-col px-2 border-l border-border/60">
-                  <span className="text-[10px] uppercase font-semibold">Rasio Benar</span>
-                  <span className="font-semibold text-foreground line-clamp-1">{item.correctAttempts} / {item.totalAttempts}</span>
-                </div>
-              </div>
             </Card>
           ))}
         </div>

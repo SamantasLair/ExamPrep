@@ -1,5 +1,6 @@
 import type { Course, CourseCategory } from '@/lib/types';
 import { AGENTIC_AI_COURSE } from '@/data/courses/agenticAI';
+import { SAMPLE_ENG_CATEGORIES } from '@/data/courses/englishLiteracy';
 
 export const SAMPLE_GEOM_CATEGORIES: CourseCategory[] = [
   {
@@ -593,15 +594,40 @@ export const INITIAL_COURSES: Course[] = [
     tags: ['Bahasa Inggris', 'Reading Comprehension', 'Literasi', 'SNBT'],
     estimated_hours: 10,
     created_at: '2026-03-08T09:00:00.000Z',
-    updated_at: '2026-03-18T14:00:00.000Z'
+    updated_at: '2026-03-18T14:00:00.000Z',
+    categories: SAMPLE_ENG_CATEGORIES
   },
   AGENTIC_AI_COURSE
 ];
 
+export function getLiveCourses(): Course[] {
+  if (typeof window === 'undefined') return INITIAL_COURSES;
+  try {
+    const raw = localStorage.getItem('exaprep_mock_courses');
+    if (!raw) return INITIAL_COURSES;
+    const parsed = JSON.parse(raw) as Course[];
+    if (!Array.isArray(parsed) || parsed.length === 0) return INITIAL_COURSES;
+
+    const courseMap = new Map<string, Course>();
+    INITIAL_COURSES.forEach((c) => courseMap.set(c.id, c));
+    parsed.forEach((c) => {
+      const init = courseMap.get(c.id);
+      if (init && (!c.categories || c.categories.length === 0) && init.categories && init.categories.length > 0) {
+        c.categories = init.categories;
+      }
+      courseMap.set(c.id, c);
+    });
+    return Array.from(courseMap.values());
+  } catch {
+    return INITIAL_COURSES;
+  }
+}
+
 export function getCourseByIdOrSlug(idOrSlug: string): Course | undefined {
-  return INITIAL_COURSES.find(
-    (c) => c.id === idOrSlug || c.slug === idOrSlug
-  );
+  const live = getLiveCourses();
+  const found = live.find((c) => c.id === idOrSlug || c.slug === idOrSlug);
+  if (found) return found;
+  return INITIAL_COURSES.find((c) => c.id === idOrSlug || c.slug === idOrSlug);
 }
 
 export interface SubChapterContext {

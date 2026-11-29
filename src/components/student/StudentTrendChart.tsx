@@ -10,16 +10,6 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 
-export interface TrendPoint {
-  attempt?: string;
-  name?: string;
-  label?: string;
-  score: number;
-  testName?: string;
-  date?: string;
-  [key: string]: unknown;
-}
-
 export interface StudentTrendChartProps {
   chartData: Array<{
     attempt?: string;
@@ -46,24 +36,24 @@ export function StudentTrendChart({ chartData }: StudentTrendChartProps) {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart data={normalizedData} margin={{ top: 10, right: 15, left: -20, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6E4DD" />
         <XAxis
           dataKey={xKey}
           axisLine={false}
           tickLine={false}
-          tick={{ fontSize: 11, fill: '#6b7280' }}
+          tick={{ fontSize: 11, fill: '#71717a' }}
           dy={8}
         />
         <YAxis
           axisLine={false}
           tickLine={false}
-          tick={{ fontSize: 11, fill: '#6b7280' }}
+          tick={{ fontSize: 11, fill: '#71717a' }}
           domain={[0, 100]}
         />
         <RechartsTooltip
           contentStyle={{
             borderRadius: '12px',
-            border: '1px solid #e5e7eb',
+            border: '1px solid #E6E4DD',
             boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
           }}
           labelStyle={{ fontWeight: 'bold', color: '#111827', marginBottom: '4px' }}
@@ -80,15 +70,13 @@ export function StudentTrendChart({ chartData }: StudentTrendChartProps) {
         <Line
           type="monotone"
           dataKey="score"
-          stroke="var(--color-primary, #3b82f6)"
+          stroke="var(--color-primary, #23533B)"
           strokeWidth={3.5}
           dot={{ strokeWidth: 3, r: 4, fill: 'white' }}
-          activeDot={{ r: 7, strokeWidth: 0, fill: 'var(--color-primary, #3b82f6)' }}
+          activeDot={{ r: 7, strokeWidth: 0, fill: 'var(--color-primary, #23533B)' }}
           animationDuration={1200}
         />
       </LineChart>
     </ResponsiveContainer>
   );
 }
-
-export default StudentTrendChart;

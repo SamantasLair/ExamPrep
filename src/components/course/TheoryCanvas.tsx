@@ -102,6 +102,7 @@ export function TheoryCanvas(props: TheoryCanvasProps) {
           tracker={tracker}
           steppedTracker={steppedTracker}
           totalPages={totalPages}
+          settings={settings}
         />
       </article>
     </div>

@@ -6,18 +6,21 @@ import { Button } from '@/components/ui/button';
 import { CheckCircle2, BookOpen, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { useTheoryReadingTracker } from './useTheoryReadingTracker';
 import type { useSteppedTheoryTracker } from './useSteppedTheoryTracker';
+import type { CourseLearningSettings } from '@/lib/types';
 
 export interface TheoryActionBarProps {
   tracker: ReturnType<typeof useTheoryReadingTracker>;
   steppedTracker: ReturnType<typeof useSteppedTheoryTracker>;
   totalPages: number;
+  settings?: CourseLearningSettings;
 }
 
-export function TheoryActionBar({ tracker, steppedTracker, totalPages }: TheoryActionBarProps) {
+export function TheoryActionBar({ tracker, steppedTracker, totalPages, settings }: TheoryActionBarProps) {
   const { isCompleted, isSubmitting, isReadyToComplete, dwellSeconds, minScrollDepthPct, handleToggleCompleted } = tracker;
   const { currentPageIndex, visitedPages, isFinalPage, canMarkComplete, remainingDwellSeconds, prevPage, nextPage } = steppedTracker;
   const effectiveReadyToComplete = totalPages > 1 ? canMarkComplete : isReadyToComplete;
   const isAllPagesVisited = visitedPages.size === totalPages;
+  const canBypassTimer = Boolean(settings?.gatingPolicy && settings.gatingPolicy !== 'strict_linear');
 
   return (
     <footer className="mt-12 pt-6 border-t border-border/60">
@@ -91,7 +94,7 @@ export function TheoryActionBar({ tracker, steppedTracker, totalPages }: TheoryA
               </Button>
             ) : (
               <div
-                className="relative flex-1 sm:flex-none"
+                className="relative flex items-center gap-2 flex-1 sm:flex-none"
                 title={
                   !isCompleted && !canMarkComplete
                     ? !isAllPagesVisited
@@ -100,6 +103,16 @@ export function TheoryActionBar({ tracker, steppedTracker, totalPages }: TheoryA
                     : undefined
                 }
               >
+                {!isCompleted && !canMarkComplete && canBypassTimer && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleToggleCompleted(true)}
+                    className="text-xs text-[#1F5138] hover:bg-[#E6F2EC] rounded-lg font-medium"
+                  >
+                    Lewati Timer (Mode Mandiri)
+                  </Button>
+                )}
                 <Button
                   variant={isCompleted ? 'outline' : 'default'}
                   size="sm"
@@ -130,32 +143,44 @@ export function TheoryActionBar({ tracker, steppedTracker, totalPages }: TheoryA
             )}
           </div>
         ) : (
-          <Button
-            variant={isCompleted ? 'outline' : 'default'}
-            size="sm"
-            disabled={isSubmitting || (!isCompleted && !isReadyToComplete)}
-            onClick={() => handleToggleCompleted()}
-            className={cn(
-              'w-full sm:w-auto font-medium transition-all shadow-xs',
-              isCompleted
-                ? 'border-emerald-600/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30'
-                : isReadyToComplete
-                  ? 'bg-primary text-primary-foreground hover:bg-primary/90 ring-2 ring-primary/20'
-                  : 'bg-muted text-muted-foreground cursor-not-allowed opacity-60'
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            {!isCompleted && !isReadyToComplete && canBypassTimer && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleToggleCompleted(true)}
+                className="text-xs text-[#1F5138] hover:bg-[#E6F2EC] rounded-lg font-medium"
+              >
+                Lewati Timer (Mode Mandiri)
+              </Button>
             )}
-          >
-            {isCompleted ? (
-              <>
-                <CheckCircle2 className="size-4 mr-1.5" />
-                <span>Selesai (Klik untuk Batal)</span>
-              </>
-            ) : (
-              <>
-                <Check className="size-4 mr-1.5" />
-                <span>{isReadyToComplete ? 'Tandai Selesai Dibaca' : 'Belum Selesai Dibaca'}</span>
-              </>
-            )}
-          </Button>
+            <Button
+              variant={isCompleted ? 'outline' : 'default'}
+              size="sm"
+              disabled={isSubmitting || (!isCompleted && !isReadyToComplete)}
+              onClick={() => handleToggleCompleted()}
+              className={cn(
+                'w-full sm:w-auto font-medium transition-all shadow-xs',
+                isCompleted
+                  ? 'border-emerald-600/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30'
+                  : isReadyToComplete
+                    ? 'bg-primary text-primary-foreground hover:bg-primary/90 ring-2 ring-primary/20'
+                    : 'bg-muted text-muted-foreground cursor-not-allowed opacity-60'
+              )}
+            >
+              {isCompleted ? (
+                <>
+                  <CheckCircle2 className="size-4 mr-1.5" />
+                  <span>Selesai (Klik untuk Batal)</span>
+                </>
+              ) : (
+                <>
+                  <Check className="size-4 mr-1.5" />
+                  <span>{isReadyToComplete ? 'Tandai Selesai Dibaca' : 'Belum Selesai Dibaca'}</span>
+                </>
+              )}
+            </Button>
+          </div>
         )}
       </div>
     </footer>

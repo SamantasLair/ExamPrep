@@ -3,9 +3,10 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Course } from '@/lib/types';
-import { INITIAL_COURSES } from '@/lib/coursesMockData';
+import { INITIAL_COURSES, getLiveCourses } from '@/lib/coursesMockData';
 import { INITIAL_ENROLLMENTS } from '@/lib/mockData';
 import { db, type CourseProgressRecord, type CourseEnrollmentRecord } from '@/lib/db';
+import { supabase } from '@/lib/supabase';
 import { Search } from 'lucide-react';
 import { CourseCatalogFilterBar, type AssignmentFilter } from './catalog/CourseCatalogFilterBar';
 import { CourseCatalogCard } from './catalog/CourseCatalogCard';
@@ -15,7 +16,7 @@ interface CourseCatalogProps {
 }
 
 export function CourseCatalog({ studentId }: CourseCatalogProps) {
-  const [courses] = useState<Course[]>(INITIAL_COURSES);
+  const [courses, setCourses] = useState<Course[]>(() => getLiveCourses());
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua Kategori');
   const [selectedLevel, setSelectedLevel] = useState<string>('ALL');
@@ -25,21 +26,25 @@ export function CourseCatalog({ studentId }: CourseCatalogProps) {
 
   useEffect(() => {
     async function loadData() {
+      try {
+        const { data } = await supabase.from('courses').select('*').order('created_at', { ascending: false });
+        if (data && data.length > 0) {
+          const courseMap = new Map<string, Course>();
+          INITIAL_COURSES.forEach((c) => courseMap.set(c.id, c));
+          (data as Course[]).forEach((c) => courseMap.set(c.id, c));
+          setCourses(Array.from(courseMap.values()));
+        } else {
+          setCourses(getLiveCourses());
+        }
+      } catch {
+        setCourses(getLiveCourses());
+      }
+
       if (!studentId) {
-        setProgressMap({
-          'course-geom-01': 65,
-          'course-alj-01': 30
-        });
+        setProgressMap({ 'course-geom-01': 65, 'course-alj-01': 30 });
         const defaultEnrollments: CourseEnrollmentRecord[] = INITIAL_ENROLLMENTS.map((e) => ({
-          id: e.id,
-          userId: 'default_guest',
-          courseId: e.course_id,
-          status: e.status,
-          policy: e.policy,
-          assignedAt: e.assigned_at,
-          dueDate: e.due_date,
-          completedAt: e.completed_at,
-          progressPct: e.progress_pct ?? 0
+          id: e.id, userId: 'default_guest', courseId: e.course_id, status: e.status, policy: e.policy,
+          assignedAt: e.assigned_at, dueDate: e.due_date, completedAt: e.completed_at, progressPct: e.progress_pct ?? 0
         }));
         setEnrollments(defaultEnrollments);
         return;
@@ -160,13 +165,13 @@ export function CourseCatalog({ studentId }: CourseCatalogProps) {
           ))}
         </div>
       ) : (
-        <div className="p-12 text-center border border-dashed rounded-xl space-y-3 bg-card/30">
-          <div className="w-10 h-10 rounded-full bg-muted/60 flex items-center justify-center mx-auto text-muted-foreground">
-            <Search className="w-5 h-5" />
+        <div className="p-12 text-center border border-dashed border-[#E6E4DD] rounded-xl space-y-3 bg-white">
+          <div className="w-10 h-10 rounded-lg bg-[#F1EFEA] flex items-center justify-center mx-auto text-zinc-500">
+            <Search className="w-5 h-5 text-[#23533B]" />
           </div>
           <div className="space-y-1">
-            <h4 className="text-sm font-semibold text-foreground">Tidak ada kursus yang sesuai</h4>
-            <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+            <h4 className="font-serif text-sm font-bold text-zinc-900">Tidak ada kursus yang sesuai</h4>
+            <p className="text-xs text-zinc-600 max-w-sm mx-auto font-sans">
               Cobalah ubah kata kunci pencarian atau pilih filter kategori keilmuan yang berbeda.
             </p>
           </div>
@@ -178,7 +183,7 @@ export function CourseCatalog({ studentId }: CourseCatalogProps) {
               setSelectedCategory('Semua Kategori');
               setSelectedLevel('ALL');
             }}
-            className="text-xs h-8"
+            className="text-xs h-8 border-[#E6E4DD] text-[#23533B] hover:bg-[#F1EFEA] font-semibold rounded-lg"
           >
             Reset Filter
           </Button>

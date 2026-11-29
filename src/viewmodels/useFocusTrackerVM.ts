@@ -2,8 +2,14 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 
 const MAX_VIOLATIONS = 3;
 
-export function useFocusTrackerVM(examId: string, onMaxViolations?: () => void, studentId?: string) {
+export function useFocusTrackerVM(
+  examId: string,
+  onMaxViolations?: () => void,
+  studentId?: string | null,
+  enabled: boolean = true
+) {
   const getInitialViolations = () => {
+    if (!enabled) return 0;
     try {
       if (typeof window !== 'undefined') {
         const key = studentId ? `exaprep_violations_${examId}_${studentId}` : `exaprep_violations_${examId}`;
@@ -21,7 +27,7 @@ export function useFocusTrackerVM(examId: string, onMaxViolations?: () => void, 
 
   const initialSavedCount = getInitialViolations();
   const [violationCount, setViolationCount] = useState(initialSavedCount);
-  const [isFocused, setIsFocused] = useState(() => initialSavedCount < MAX_VIOLATIONS);
+  const [isFocused, setIsFocused] = useState(() => !enabled || initialSavedCount < MAX_VIOLATIONS);
 
   const onMaxRef = useRef(onMaxViolations);
   useEffect(() => {
@@ -33,6 +39,7 @@ export function useFocusTrackerVM(examId: string, onMaxViolations?: () => void, 
 
   const isInitialMountRef = useRef(true);
   useEffect(() => {
+    if (!enabled) return;
     if (isInitialMountRef.current) {
       isInitialMountRef.current = false;
       const savedCount = initialSavedCount;
@@ -40,9 +47,10 @@ export function useFocusTrackerVM(examId: string, onMaxViolations?: () => void, 
         onMaxRef.current?.();
       }
     }
-  }, [initialSavedCount]);
+  }, [enabled, initialSavedCount]);
 
   const recordViolation = useCallback(() => {
+    if (!enabled) return;
     const now = Date.now();
     if (now - lastViolationTimeRef.current < 500) {
       return;
@@ -63,9 +71,10 @@ export function useFocusTrackerVM(examId: string, onMaxViolations?: () => void, 
       }
       return newCount;
     });
-  }, [storageKey]);
+  }, [enabled, storageKey]);
 
   useEffect(() => {
+    if (!enabled) return;
     const handleVisibilityChange = () => {
       if (document.hidden) {
         recordViolation();
@@ -83,7 +92,7 @@ export function useFocusTrackerVM(examId: string, onMaxViolations?: () => void, 
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('blur', handleBlur);
     };
-  }, [recordViolation]);
+  }, [enabled, recordViolation]);
 
   const acknowledgeWarning = useCallback(() => {
     if (violationCount >= MAX_VIOLATIONS) return;

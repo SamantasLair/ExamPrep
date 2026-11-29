@@ -41,10 +41,10 @@ export function CourseCatalogFilterBar({
   setSelectedCategory,
 }: CourseCatalogFilterBarProps) {
   return (
-    <div className="p-4 rounded-xl border border-border/70 bg-card/60 backdrop-blur-sm space-y-4">
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-border/40 scrollbar-none">
-        <span className="text-[11px] font-medium text-muted-foreground px-2 flex items-center gap-1 shrink-0">
-          <Layers className="w-3.5 h-3.5" />
+    <div className="p-4 rounded-xl border border-[#E6E4DD] bg-white space-y-3.5 shadow-2xs">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-[#E6E4DD] scrollbar-none">
+        <span className="text-[11px] font-sans font-medium text-zinc-500 px-2 flex items-center gap-1 shrink-0">
+          <Layers className="w-3.5 h-3.5 text-[#23533B]" />
           Tampilan:
         </span>
         {[
@@ -56,12 +56,13 @@ export function CourseCatalogFilterBar({
           return (
             <button
               key={tab.key}
+              type="button"
               onClick={() => setAssignmentFilter(tab.key as AssignmentFilter)}
               className={cn(
-                'px-3 py-1 text-xs font-medium rounded-lg transition-all shrink-0 cursor-pointer border',
+                'px-3 py-1 text-xs rounded-lg transition-all shrink-0 cursor-pointer border font-sans',
                 isActive
-                  ? 'bg-primary text-primary-foreground font-semibold border-primary shadow-2xs'
-                  : 'bg-muted/40 text-muted-foreground border-transparent hover:bg-muted hover:text-foreground'
+                  ? 'bg-[#23533B] text-white font-semibold border-[#23533B] shadow-2xs'
+                  : 'bg-[#F1EFEA] text-zinc-600 border-transparent hover:bg-[#E6E4DD] hover:text-zinc-900 font-medium'
               )}
             >
               {tab.label}
@@ -72,29 +73,30 @@ export function CourseCatalogFilterBar({
 
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari kursus berdasarkan topik, konsep, atau kata kunci..."
-            className="h-9 pl-9 text-xs rounded-lg border-border/70 bg-background focus:border-primary shadow-2xs"
+            className="h-9 pl-9 text-xs rounded-lg border-[#E6E4DD] bg-[#F8F7F4] text-zinc-900 placeholder:text-zinc-400 focus:border-[#23533B] focus:bg-white shadow-2xs font-sans"
           />
         </div>
 
         <div className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-          <span className="text-[11px] font-medium text-muted-foreground px-2 flex items-center gap-1 shrink-0">
-            <GraduationCap className="w-3.5 h-3.5" />
+          <span className="text-[11px] font-sans font-medium text-zinc-500 px-2 flex items-center gap-1 shrink-0">
+            <GraduationCap className="w-3.5 h-3.5 text-[#23533B]" />
             Tingkat:
           </span>
           {(['ALL', 'SMA', 'UTBK', 'OLIMPIADE'] as const).map((lvl) => (
             <button
               key={lvl}
+              type="button"
               onClick={() => setSelectedLevel(lvl)}
               className={cn(
-                'px-2.5 py-1 text-[11px] font-medium rounded-md transition-all shrink-0 cursor-pointer',
+                'px-2.5 py-1 text-[11px] rounded-md transition-all shrink-0 cursor-pointer font-mono font-medium',
                 selectedLevel === lvl
-                  ? 'bg-primary text-primary-foreground font-semibold shadow-2xs'
-                  : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'
+                  ? 'bg-[#23533B] text-white font-semibold shadow-2xs'
+                  : 'bg-[#F1EFEA] text-zinc-600 hover:bg-[#E6E4DD] hover:text-zinc-900'
               )}
             >
               {lvl === 'ALL' ? 'Semua Tingkat' : lvl}
@@ -103,9 +105,9 @@ export function CourseCatalogFilterBar({
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 overflow-x-auto pt-2 border-t border-border/40 scrollbar-none">
-        <div className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground pr-2 shrink-0">
-          <Filter className="w-3 h-3" />
+      <div className="flex items-center gap-1.5 overflow-x-auto pt-2 border-t border-[#E6E4DD] scrollbar-none">
+        <div className="flex items-center gap-1 text-[11px] font-sans font-medium text-zinc-500 pr-2 shrink-0">
+          <Filter className="w-3 h-3 text-[#23533B]" />
           <span>Kategori:</span>
         </div>
         {SCIENTIFIC_CATEGORIES.map((cat) => {
@@ -113,12 +115,13 @@ export function CourseCatalogFilterBar({
           return (
             <button
               key={cat}
+              type="button"
               onClick={() => setSelectedCategory(cat)}
               className={cn(
-                'px-2.5 py-1 text-[11px] rounded-md transition-all shrink-0 cursor-pointer',
+                'px-2.5 py-1 text-[11px] rounded-md transition-all shrink-0 cursor-pointer font-sans',
                 isActive
-                  ? 'bg-secondary text-secondary-foreground font-medium border border-border/80'
-                  : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground'
+                  ? 'bg-[#E6F2EC] text-[#1F5138] font-semibold border border-[#23533B]/20'
+                  : 'text-zinc-600 hover:bg-[#F1EFEA] hover:text-zinc-900 font-medium'
               )}
             >
               {cat}

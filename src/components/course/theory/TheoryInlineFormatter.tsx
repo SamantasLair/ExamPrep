@@ -73,7 +73,3 @@ export function renderFormattedInline(text: string): React.ReactNode[] {
   }
   return renderFormattedTextOnly(text);
 }
-
-export function FormattedInline({ text, className }: { text: string; className?: string }) {
-  return <span className={className}>{renderFormattedInline(text)}</span>;
-}

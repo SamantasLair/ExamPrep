@@ -34,63 +34,63 @@ const THEMES: ThemeConfig[] = [
   {
     id: 'cosmic',
     name: 'Cosmic Orbit',
-    bg: 'bg-gradient-to-br from-indigo-950 via-slate-900 to-violet-950',
-    accent: 'text-indigo-400',
-    badgeBg: 'bg-indigo-500/20 border-indigo-400/40 text-indigo-200',
+    bg: 'bg-gradient-to-br from-background via-card to-background',
+    accent: 'text-primary',
+    badgeBg: 'bg-primary/10 border-primary/20 text-primary',
     subtitle: 'Menjelajahi Cakrawala Ilmu Pengetahuan',
     Icon: Compass
   },
   {
     id: 'cyber',
     name: 'Cyber Grid',
-    bg: 'bg-gradient-to-br from-zinc-950 via-slate-950 to-cyan-950',
-    accent: 'text-cyan-400',
-    badgeBg: 'bg-cyan-500/20 border-cyan-400/40 text-cyan-200',
+    bg: 'bg-gradient-to-br from-background via-card to-chart-2/20',
+    accent: 'text-chart-2',
+    badgeBg: 'bg-chart-2/15 border-chart-2/30 text-chart-2',
     subtitle: 'Inisialisasi Sistem Asesmen Digital Berkinerja Tinggi',
     Icon: Terminal
   },
   {
     id: 'origami',
     name: 'Geometric Origami',
-    bg: 'bg-gradient-to-br from-slate-950 via-purple-950 to-slate-900',
-    accent: 'text-purple-400',
-    badgeBg: 'bg-purple-500/20 border-purple-400/40 text-purple-200',
+    bg: 'bg-gradient-to-br from-background via-card to-chart-5/20',
+    accent: 'text-chart-5',
+    badgeBg: 'bg-chart-5/15 border-chart-5/30 text-chart-5',
     subtitle: 'Membuka Dimensi Baru Kemampuan Berpikir Kritis',
     Icon: Shapes
   },
   {
     id: 'celebration',
     name: 'Celebration Pulse',
-    bg: 'bg-gradient-to-br from-rose-950 via-slate-950 to-amber-950',
-    accent: 'text-amber-400',
-    badgeBg: 'bg-amber-500/20 border-amber-400/40 text-amber-200',
+    bg: 'bg-gradient-to-br from-background via-card to-chart-3/20',
+    accent: 'text-chart-3',
+    badgeBg: 'bg-chart-3/15 border-chart-3/30 text-chart-3',
     subtitle: 'Siapkan Semangat Menuju Prestasi Gemilang',
     Icon: Sparkles
   },
   {
     id: 'academic',
     name: 'Academic Achievement',
-    bg: 'bg-gradient-to-br from-blue-950 via-slate-950 to-blue-900',
-    accent: 'text-blue-400',
-    badgeBg: 'bg-blue-500/20 border-blue-400/40 text-blue-200',
+    bg: 'bg-gradient-to-br from-background via-card to-chart-4/20',
+    accent: 'text-chart-4',
+    badgeBg: 'bg-chart-4/15 border-chart-4/30 text-chart-4',
     subtitle: 'Menjunjung Tinggi Integritas & Keunggulan Belajar',
     Icon: GraduationCap
   },
   {
     id: 'curtain',
     name: 'Kinetic Curtain',
-    bg: 'bg-gradient-to-br from-zinc-950 via-neutral-900 to-stone-950',
-    accent: 'text-emerald-400',
-    badgeBg: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200',
+    bg: 'bg-gradient-to-br from-background via-muted to-accent/20',
+    accent: 'text-accent-foreground',
+    badgeBg: 'bg-accent/20 border-accent/40 text-accent-foreground',
     subtitle: 'Pintu Gerbang Menuju Potensi Tertinggi Terbuka',
     Icon: BookOpen
   },
   {
     id: 'zen',
     name: 'Zen Wave',
-    bg: 'bg-gradient-to-br from-teal-950 via-slate-950 to-emerald-950',
-    accent: 'text-teal-400',
-    badgeBg: 'bg-teal-500/20 border-teal-400/40 text-teal-200',
+    bg: 'bg-gradient-to-br from-background via-card to-chart-1/20',
+    accent: 'text-chart-1',
+    badgeBg: 'bg-chart-1/15 border-chart-1/30 text-chart-1',
     subtitle: 'Ketenangan Fokus Menghasilkan Ketajaman Analisis',
     Icon: Activity
   }
@@ -248,12 +248,12 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
   const content = (
     <div
       ref={containerRef}
-      className={`fixed inset-0 w-screen h-screen z-[99999] flex items-center justify-center ${theme.bg} text-white overflow-hidden select-none p-4`}
+      className={`fixed inset-0 w-screen h-screen z-[99999] flex items-center justify-center ${theme.bg} text-foreground overflow-hidden select-none p-4`}
     >
       {[...Array(12)].map((_, i) => (
         <div
           key={i}
-          className="theme-geo-shape absolute rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm pointer-events-none opacity-0"
+          className="theme-geo-shape absolute rounded-2xl border border-foreground/10 bg-foreground/5 backdrop-blur-sm pointer-events-none opacity-0"
           style={{
             width: `${28 + (i % 4) * 18}px`,
             height: `${28 + (i % 4) * 18}px`,
@@ -267,14 +267,14 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
       <div ref={cardRef} className="text-center z-10 max-w-lg w-full px-4 flex flex-col items-center justify-center opacity-0 my-auto">
         <div
           ref={iconRef}
-          className="w-20 h-20 md:w-28 md:h-28 rounded-3xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center shadow-2xl shadow-black/40 mb-5"
+          className="w-20 h-20 md:w-28 md:h-28 rounded-3xl bg-card/40 border border-border/40 backdrop-blur-md flex items-center justify-center shadow-2xl shadow-background/50 mb-5"
         >
           <CurrentIcon className={`w-10 h-10 md:w-14 md:h-14 ${theme.accent}`} />
         </div>
 
         <h1
           ref={titleRef}
-          className="text-2xl md:text-4xl font-black tracking-tight text-white/90 drop-shadow-md opacity-0"
+          className="text-2xl md:text-4xl font-black tracking-tight text-foreground drop-shadow-md opacity-0"
         >
           Selamat Datang,
         </h1>
@@ -288,7 +288,7 @@ export function WelcomeAnimation({ name, onComplete }: WelcomeAnimationProps) {
 
         <p
           ref={subtitleRef}
-          className="mt-4 text-xs md:text-sm font-medium text-white/65 tracking-wide uppercase opacity-0 max-w-sm mx-auto"
+          className="mt-4 text-xs md:text-sm font-medium text-muted-foreground tracking-wide uppercase opacity-0 max-w-sm mx-auto"
         >
           {theme.subtitle}
         </p>

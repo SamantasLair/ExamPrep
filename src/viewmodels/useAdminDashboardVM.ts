@@ -3,11 +3,10 @@ import type { TestRow } from '@/lib/types';
 import { useAdminTests } from './admin/useAdminTests';
 import { useAdminStudents } from './admin/useAdminStudents';
 import { useAdminAttempts } from './admin/useAdminAttempts';
-import { useAdminEditor, SAMPLE_MARKDOWN } from './admin/useAdminEditor';
+import { useAdminEditor } from './admin/useAdminEditor';
 import { useAdminPrint } from './admin/useAdminPrint';
 import { useAdminPrompt } from './admin/useAdminPrompt';
 
-export { SAMPLE_MARKDOWN };
 export type AdminTab = 'tests' | 'attempts' | 'students' | 'editor' | 'prompt' | 'bank' | 'analytics' | 'danger' | 'courses';
 
 export function useAdminDashboardVM() {
@@ -63,6 +62,7 @@ export function useAdminDashboardVM() {
         endAt: editor.endAt,
         showAnswer: editor.showAnswer,
         immediateFeedback: editor.immediateFeedback,
+        enableProctoring: editor.enableProctoring,
         enableTipPenalty: editor.enableTipPenalty,
         penaltyTheoryConfig: editor.penaltyTheoryConfig,
         penaltyPracticeConfig: editor.penaltyPracticeConfig,
@@ -133,6 +133,8 @@ export function useAdminDashboardVM() {
     setShowAnswer: editor.setShowAnswer,
     immediateFeedback: editor.immediateFeedback,
     setImmediateFeedback: editor.setImmediateFeedback,
+    enableProctoring: editor.enableProctoring,
+    setEnableProctoring: editor.setEnableProctoring,
     enableTipPenalty: editor.enableTipPenalty,
     setEnableTipPenalty: editor.setEnableTipPenalty,
     penaltyTheoryConfig: editor.penaltyTheoryConfig,
@@ -180,6 +182,8 @@ export function useAdminDashboardVM() {
     printDocumentStyle: print.printDocumentStyle,
 
     // Prompt Generator State & Methods
+    preset: prompt.preset,
+    setPreset: prompt.setPreset,
     promptType: prompt.promptType,
     setPromptType: prompt.setPromptType,
     promptCount: prompt.promptCount,

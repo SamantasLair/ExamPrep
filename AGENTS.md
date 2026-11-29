@@ -90,5 +90,15 @@ Dokumen ini memuat aturan perilaku, batasan arsitektur, dan protokol pencegahan 
 - **Seam & Implementation Refactoring Only:** Ketika terjadi kegagalan tes atau penambahan fitur baru, AI agent WAJIB membetulkan kode implementasi di `src/` hingga lulus uji. Mengubah atau menghapus pengujian agar lulus semata (*test weakening / Goodhart's curse*) adalah pelanggaran berat level merah.
 - **Read-Only Baseline:** AI agent hanya diperbolehkan membaca (`view_file`, pencarian) pada `demo/` dan `tests/` sebagai acuan desain arsitektur dan tolok ukur verifikasi empiris.
 
+---
+
+## 13. MANDATORY AUTONOMOUS UI & DEAD-CODE AUDIT (`/uiAudit`)
+- **Batasan (Constraint):** Setiap selesai memodifikasi, menambah, atau merefaktor fitur maupun komponen UI, agen WAJIB menjalankan prosedur `/uiAudit` (Self-Healing Loop) untuk mendeteksi dan membersihkan dead code serta ketidaksesuaian antarmuka.
+- **Protokol Eksekusi:**
+  1. Bersihkan kode mati (unused imports, unused functions/props, dead links `href="#"`, empty handlers `onClick={() => {}}`) menggunakan `npx knip`.
+  2. Cegah anti-slop & pill redundansi: jangan buat pill yang mengulang konteks judul halaman, batasi maksimal 1 pill dinamis per kartu/baris, pertahankan rasio warna 60-30-10 netral.
+  3. Verifikasi ketiadaan console error dan dead button sebelum menyelesaikan tugas.
+
+
 
 

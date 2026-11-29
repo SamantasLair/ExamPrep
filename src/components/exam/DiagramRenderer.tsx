@@ -92,6 +92,7 @@ export function DiagramRenderer({ block }: DiagramRendererProps) {
               if (el.type === 'point') {
                 registry[name] = boardAny.create('point', el.coords as number[], {
                   ...props,
+                  ...(el.withLabel !== undefined ? { withLabel: Boolean(el.withLabel) } : {}),
                   size: (el.size as number) ?? 3,
                 });
               } else if (el.type === 'line' && registry[el.p1 as string] && registry[el.p2 as string]) {
@@ -289,7 +290,7 @@ export function DiagramRenderer({ block }: DiagramRendererProps) {
         </div>
       )}
       {type === '3d' && (
-        <div className="absolute bottom-2 right-2 px-2.5 py-1 rounded bg-card/90 text-foreground border border-border/60 text-[11px] font-medium backdrop-blur-xs select-none pointer-events-none flex items-center gap-1.5 shadow-xs">
+        <div className="absolute bottom-2 right-2 px-2.5 py-1 rounded bg-card/90 text-foreground border border-border/60 text-[11px] font-medium backdrop-blur-xs select-none pointer-events-none flex items-center gap-1.5 shadow-xs print:hidden">
           <span>Tahan & geser untuk rotasi 3D</span>
         </div>
       )}

@@ -23,7 +23,8 @@ export function useAdminPrint() {
     return {
       css: `@media print { 
         @page { size: ${w}mm ${h}mm; margin: 15mm; } 
-        html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+        html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #ffffff !important; }
+        body > *:not(.print-main-parent) { display: none !important; }
         .print-container-root { min-height: 0 !important; height: auto !important; overflow: visible !important; }
         .print-main-parent { height: auto !important; position: static !important; display: block !important; }
       }`,

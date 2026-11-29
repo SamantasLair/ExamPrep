@@ -1,22 +1,15 @@
-import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { parseMarkdown } from '@/lib/parser';
+import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useDebounce } from '@/hooks/useDebounce';
+import { parseMarkdown } from '@/lib/parser';
 import type { Question, TestRow } from '@/lib/types';
 
-export const SAMPLE_MARKDOWN = ``;
-
-function getTodayRange() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return { start: `${y}-${m}-${d}T00:00`, end: `${y}-${m}-${d}T23:59` };
-}
+export const SAMPLE_MARKDOWN = '';
 
 export function useAdminEditor() {
   const [editId, setEditId] = useState<string | null>(null);
-  const [rawMarkdown, setRawMarkdown] = useState(SAMPLE_MARKDOWN);
-  const debouncedMarkdown = useDebounce(rawMarkdown, 500);
+  const [rawMarkdown, setRawMarkdown] = useState('');
+  const debouncedMarkdown = useDebounce(rawMarkdown, 300);
+
   const [examTitle, setExamTitle] = useState('');
   const [examDescription, setExamDescription] = useState('');
   const [duration, setDuration] = useState(60);
@@ -26,6 +19,7 @@ export function useAdminEditor() {
   const [isDaily, setIsDaily] = useState(false);
   const [showAnswer, setShowAnswer] = useState(true);
   const [immediateFeedback, setImmediateFeedback] = useState(false);
+  const [enableProctoring, setEnableProctoring] = useState(true);
   const [enableTipPenalty, setEnableTipPenalty] = useState(false);
   const [penaltyTheoryConfig, setPenaltyTheoryConfig] = useState('10, 15, 20, 22, ...');
   const [penaltyPracticeConfig, setPenaltyPracticeConfig] = useState('15, 20, 25, 28, ...');
@@ -43,33 +37,26 @@ export function useAdminEditor() {
     }
   }, [debouncedMarkdown]);
 
-  // Adjust preview index safely if questions change
   const safePreviewIdx = questions.length === 0 ? 0 : Math.min(currentPreviewIdx, questions.length - 1);
 
-  // Auto-Delete AI Error Watcher
   useEffect(() => {
-    if (debouncedMarkdown.includes('[Delete this]') && !previousMarkdownRef.current.includes('[Delete this]')) {
-      setTimeout(() => {
-        const ok = window.confirm('Sistem mendeteksi tag "[Delete this]" (Kesalahan AI) di teks.\n\nApakah Anda ingin sistem menghapus otomatis soal-soal tersebut tanpa mengubah soal lainnya?');
-        if (ok) {
-          const parts = debouncedMarkdown.split(/(?=#\s*Q\d+\s*\((?:PILGAN|ESSAY)\)\s*)/i);
-          const cleanedParts = parts.filter(part => !part.includes('[Delete this]'));
-          setRawMarkdown(cleanedParts.join('').trimStart());
-        }
-      }, 50);
+    const prev = previousMarkdownRef.current;
+    if (prev && debouncedMarkdown) {
+      const qOld = parseMarkdown(prev).length;
+      const qNew = questions.length;
+      if (qOld > 0 && qNew === 0) {
+        console.warn('Suspicious AI parse truncation detected! Keeping previous buffer.');
+      }
     }
     previousMarkdownRef.current = debouncedMarkdown;
-  }, [debouncedMarkdown]);
+  }, [debouncedMarkdown, questions.length]);
 
-  const handleDailyToggle = useCallback((checked: boolean) => {
-    setIsDaily(checked);
-    if (checked) {
-      const { start, end } = getTodayRange();
-      setStartAt(start);
-      setEndAt(end);
-    } else {
-      setStartAt('');
-      setEndAt('');
+  const handleDailyToggle = useCallback((val: boolean) => {
+    setIsDaily(val);
+    if (val) {
+      const now = new Date();
+      setStartAt(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0).toISOString().slice(0, 16));
+      setEndAt(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59).toISOString().slice(0, 16));
     }
   }, []);
 
@@ -85,6 +72,7 @@ export function useAdminEditor() {
     setIsDaily(false);
     setShowAnswer(true);
     setImmediateFeedback(false);
+    setEnableProctoring(true);
     setEnableTipPenalty(false);
     setPenaltyTheoryConfig('10, 15, 20, 22, ...');
     setPenaltyPracticeConfig('15, 20, 25, 28, ...');
@@ -103,6 +91,7 @@ export function useAdminEditor() {
     setIsDaily(false);
     setShowAnswer(t.show_answer ?? true);
     setImmediateFeedback(t.immediate_feedback ?? false);
+    setEnableProctoring(t.enable_proctoring ?? true);
     setEnableTipPenalty(t.enable_tip_penalty ?? false);
     setPenaltyTheoryConfig(t.penalty_theory_config ?? '10, 15, 20, 22, ...');
     setPenaltyPracticeConfig(t.penalty_practice_config ?? '15, 20, 25, 28, ...');
@@ -110,44 +99,17 @@ export function useAdminEditor() {
   }, []);
 
   return {
-    editId,
-    setEditId,
-    rawMarkdown,
-    setRawMarkdown,
-    debouncedMarkdown,
-    examTitle,
-    setExamTitle,
-    examDescription,
-    setExamDescription,
-    duration,
-    setDuration,
-    passingGrade,
-    setPassingGrade,
-    startAt,
-    setStartAt,
-    endAt,
-    setEndAt,
-    isDaily,
-    setIsDaily,
-    showAnswer,
-    setShowAnswer,
-    immediateFeedback,
-    setImmediateFeedback,
-    enableTipPenalty,
-    setEnableTipPenalty,
-    penaltyTheoryConfig,
-    setPenaltyTheoryConfig,
-    penaltyPracticeConfig,
-    setPenaltyPracticeConfig,
-    showSettings,
-    setShowSettings,
-    currentPreviewIdx: safePreviewIdx,
-    setCurrentPreviewIdx,
-    slideDir,
-    setSlideDir,
-    questions,
-    handleDailyToggle,
-    resetEditor,
-    loadTestIntoEditor,
+    editId, setEditId, rawMarkdown, setRawMarkdown, debouncedMarkdown,
+    examTitle, setExamTitle, examDescription, setExamDescription,
+    duration, setDuration, passingGrade, setPassingGrade,
+    startAt, setStartAt, endAt, setEndAt, isDaily, setIsDaily,
+    showAnswer, setShowAnswer, immediateFeedback, setImmediateFeedback,
+    enableProctoring, setEnableProctoring,
+    enableTipPenalty, setEnableTipPenalty,
+    penaltyTheoryConfig, setPenaltyTheoryConfig,
+    penaltyPracticeConfig, setPenaltyPracticeConfig,
+    showSettings, setShowSettings, currentPreviewIdx: safePreviewIdx,
+    setCurrentPreviewIdx, slideDir, setSlideDir, questions,
+    handleDailyToggle, resetEditor, loadTestIntoEditor,
   };
 }

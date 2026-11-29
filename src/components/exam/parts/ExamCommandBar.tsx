@@ -1,11 +1,12 @@
 'use client';
 
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import {
   Clock, Eye, EyeOff, LayoutGrid, Command, Sparkles, Check,
   Wifi, WifiOff, RefreshCw, Flag, Type, FileEdit, HelpCircle,
-  Minimize2, Maximize2
+  Minimize2, Maximize2, MoreVertical
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { BatchSyncStatus } from '@/lib/batchSyncManager';
@@ -42,6 +43,7 @@ export interface ExamCommandBarProps {
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
   onSubmitClick: () => void;
+  enableProctoring?: boolean;
 }
 
 export function ExamCommandBar({
@@ -71,7 +73,31 @@ export function ExamCommandBar({
   isFullscreen,
   onToggleFullscreen,
   onSubmitClick,
+  enableProctoring = true,
 }: ExamCommandBarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
+
   return (
     <header className="h-14 border-b border-border/60 bg-card/95 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-3 shrink-0 z-20 shadow-2xs">
       {/* Left Section: Exam Title & Question Index */}
@@ -103,7 +129,7 @@ export function ExamCommandBar({
         </Button>
 
         <div className="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
-          <h1 className="text-xs sm:text-sm font-semibold tracking-tight truncate max-w-[120px] sm:max-w-[180px] md:max-w-xs text-foreground">
+          <h1 className="text-xs sm:text-sm font-semibold tracking-tight min-w-[120px] max-w-[120px] sm:max-w-[180px] md:max-w-xs truncate text-foreground">
             {testTitle}
           </h1>
           <span className="text-[11px] px-2 py-0.5 rounded-md bg-muted text-muted-foreground font-semibold shrink-0 hidden lg:inline">
@@ -165,6 +191,19 @@ export function ExamCommandBar({
           <Sparkles className="w-2.5 h-2.5 shrink-0" />
           <span>{pacingData.label}</span>
         </div>
+
+        {/* Proctoring Status Badge */}
+        <span
+          className={cn(
+            "text-[10px] px-2 py-0.5 rounded-md font-mono font-medium border hidden xl:inline shrink-0 select-none",
+            enableProctoring !== false
+              ? "bg-[#E6F2EC] text-[#1F5138] border-[#23533B]/20"
+              : "bg-muted text-muted-foreground border-border/70"
+          )}
+          title={enableProctoring !== false ? "Proctoring aktif: 3x pindah tab otomatis submit" : "Mode latihan mandiri: bebas berpindah tab"}
+        >
+          {enableProctoring !== false ? "Proctoring Aktif" : "Latihan Mandiri (Bebas Tab)"}
+        </span>
 
         {/* Autosave Status Pulse Indicator */}
         {lastSavedPulse && (
@@ -254,53 +293,139 @@ export function ExamCommandBar({
           </button>
         </div>
 
-        {/* Text Font Scaler */}
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={onCycleTextSize}
-          className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground rounded-lg"
-          title="Ubah ukuran teks (Normal / Sedang / Besar)"
-        >
-          <Type className="w-4 h-4" />
-        </Button>
+        {/* Secondary Controls: Inline on xl+, collapsed into overflow menu below xl */}
+        <div className="hidden xl:flex items-center gap-1.5">
+          {/* Text Font Scaler */}
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={onCycleTextSize}
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground rounded-lg"
+            title="Ubah ukuran teks (Normal / Sedang / Besar)"
+          >
+            <Type className="w-4 h-4" />
+          </Button>
 
-        {/* Floating Scratchpad Trigger */}
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={onOpenScratchpad}
-          className={cn(
-            "h-8 px-2 rounded-lg text-xs font-semibold gap-1.5 transition-colors",
-            scratchpadOpen ? "bg-primary/10 text-primary border border-primary/20" : "text-muted-foreground hover:text-foreground"
+          {/* Floating Scratchpad Trigger */}
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={onOpenScratchpad}
+            className={cn(
+              "h-8 px-2 rounded-lg text-xs font-semibold gap-1.5 transition-colors",
+              scratchpadOpen ? "bg-primary/10 text-primary border border-primary/20" : "text-muted-foreground hover:text-foreground"
+            )}
+            title="Buka Lembar Coretan & Hitungan PiP (Tekan 'S' atau 'C')"
+          >
+            <FileEdit className="w-4 h-4" />
+            <span className="text-[11px]">Coretan</span>
+          </Button>
+
+          {/* Keyboard Shortcuts Helper Trigger */}
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={onOpenHelp}
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground rounded-lg"
+            title="Pintasan Keyboard & Panduan Cepat (Tekan '?')"
+          >
+            <HelpCircle className="w-4 h-4" />
+          </Button>
+
+          {/* Fullscreen Toggle */}
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={onToggleFullscreen}
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground rounded-lg"
+            title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
+          >
+            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          </Button>
+        </div>
+
+        {/* Compact Overflow Menu below xl */}
+        <div ref={menuRef} className="relative xl:hidden">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-haspopup="menu"
+            aria-label="Alat & Pengaturan Lainnya"
+            title="Alat & Pengaturan Lainnya"
+            className={cn(
+              "h-8 w-8 p-0 rounded-lg transition-colors",
+              menuOpen ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <MoreVertical className="w-4 h-4" />
+          </Button>
+
+          {menuOpen && (
+            <div
+              role="menu"
+              aria-label="Alat & Pengaturan Ujian"
+              className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-border bg-card/95 backdrop-blur-md shadow-lg p-1.5 z-50 flex flex-col gap-0.5"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onCycleTextSize();
+                  setMenuOpen(false);
+                }}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-foreground hover:bg-muted transition-colors text-left"
+              >
+                <Type className="w-4 h-4 text-muted-foreground shrink-0" />
+                <span>Ukuran Teks</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onOpenScratchpad();
+                  setMenuOpen(false);
+                }}
+                className={cn(
+                  "w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors text-left",
+                  scratchpadOpen ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted"
+                )}
+              >
+                <FileEdit className="w-4 h-4 shrink-0" />
+                <span>Lembar Coretan</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onOpenHelp();
+                  setMenuOpen(false);
+                }}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-foreground hover:bg-muted transition-colors text-left"
+              >
+                <HelpCircle className="w-4 h-4 text-muted-foreground shrink-0" />
+                <span>Pintasan Keyboard</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onToggleFullscreen();
+                  setMenuOpen(false);
+                }}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-foreground hover:bg-muted transition-colors text-left"
+              >
+                {isFullscreen ? (
+                  <Minimize2 className="w-4 h-4 text-muted-foreground shrink-0" />
+                ) : (
+                  <Maximize2 className="w-4 h-4 text-muted-foreground shrink-0" />
+                )}
+                <span>{isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}</span>
+              </button>
+            </div>
           )}
-          title="Buka Lembar Coretan & Hitungan PiP (Tekan 'S' atau 'C')"
-        >
-          <FileEdit className="w-4 h-4" />
-          <span className="hidden xl:inline text-[11px]">Coretan</span>
-        </Button>
-
-        {/* Keyboard Shortcuts Helper Trigger */}
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={onOpenHelp}
-          className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground rounded-lg hidden sm:flex"
-          title="Pintasan Keyboard & Panduan Cepat (Tekan '?')"
-        >
-          <HelpCircle className="w-4 h-4" />
-        </Button>
-
-        {/* Fullscreen Toggle */}
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={onToggleFullscreen}
-          className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground rounded-lg hidden sm:flex"
-          title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
-        >
-          {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-        </Button>
+        </div>
 
         {/* Confident Submit Button */}
         <Button

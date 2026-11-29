@@ -1,6 +1,12 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import type { StudentRow, CourseEnrollment } from '@/lib/types';
+
+async function readResponseError(res: Response, fallback: string): Promise<string | null> {
+  const json = (await res.json().catch(() => null)) as { error?: string | null } | null;
+  if (!res.ok || json?.error) return json?.error || fallback;
+  return null;
+}
 
 export function useAdminStudents() {
   const [studentList, setStudentList] = useState<StudentRow[]>([]);
@@ -10,22 +16,51 @@ export function useAdminStudents() {
   const [generatingStu, setGeneratingStu] = useState(false);
   const [stuMsg, setStuMsg] = useState('');
 
+  const requestIdRef = useRef({ students: 0, enrollments: 0 });
+  const inFlightRef = useRef({ generate: false, delete: false, assign: false, unassign: false });
+
   const loadEnrollments = useCallback(async () => {
-    const { data } = await supabase.from('course_enrollments').select('*');
-    if (data) setEnrollments(data);
+    const reqId = ++requestIdRef.current.enrollments;
+    try {
+      const { data, error } = await supabase.from('course_enrollments').select('*');
+      if (reqId !== requestIdRef.current.enrollments) return;
+      if (error) {
+        setStuMsg(error.message || 'Gagal memuat enrollment');
+        return;
+      }
+      if (data) setEnrollments(data);
+    } catch (err) {
+      if (reqId === requestIdRef.current.enrollments) {
+        setStuMsg(err instanceof Error ? err.message : 'Gagal memuat enrollment');
+      }
+    }
   }, []);
 
   const loadStudents = useCallback(async () => {
-    const { data } = await supabase.from('students').select('*').order('created_at', { ascending: false }).limit(50);
-    if (data) setStudentList(data);
-    await loadEnrollments();
+    const reqId = ++requestIdRef.current.students;
+    try {
+      const { data, error } = await supabase.from('students').select('*').order('created_at', { ascending: false }).limit(50);
+      if (reqId !== requestIdRef.current.students) return;
+      if (error) {
+        setStuMsg(error.message || 'Gagal memuat siswa');
+        return;
+      }
+      if (data) setStudentList(data);
+      await loadEnrollments();
+    } catch (err) {
+      if (reqId === requestIdRef.current.students) {
+        setStuMsg(err instanceof Error ? err.message : 'Gagal memuat siswa');
+      }
+    }
   }, [loadEnrollments]);
 
   const handleGenerateStudents = useCallback(async () => {
     const count = parseInt(stuCount, 10);
     if (isNaN(count) || count <= 0) return setStuMsg('Jumlah tidak valid');
     if (!stuPrefix.trim()) return setStuMsg('Prefix tidak boleh kosong');
+    if (inFlightRef.current.generate) return;
 
+    inFlightRef.current.generate = true;
     setGeneratingStu(true);
     setStuMsg('');
     const newStudents: { id: string; name: string; birthday: string | null; avatar_url: string | null }[] = [];
@@ -37,13 +72,24 @@ export function useAdminStudents() {
       newStudents.push({ id, name: id, birthday: null, avatar_url: null });
     }
 
-    const { error } = await supabase.from('students').insert(newStudents);
-    setGeneratingStu(false);
-    if (error) {
-      setStuMsg(error.message);
-    } else {
-      setStuMsg(`Berhasil generate ${count} siswa.`);
-      loadStudents();
+    try {
+      const res = await fetch('/api/admin/students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: newStudents }),
+      });
+      const errMsg = await readResponseError(res, `Gagal generate siswa (${res.status})`);
+      if (errMsg) {
+        setStuMsg(errMsg);
+      } else {
+        setStuMsg(`Berhasil generate ${count} siswa.`);
+        await loadStudents();
+      }
+    } catch (err) {
+      setStuMsg(err instanceof Error ? err.message : 'Gagal menghubungi server');
+    } finally {
+      inFlightRef.current.generate = false;
+      setGeneratingStu(false);
     }
   }, [stuCount, stuPrefix, studentList.length, loadStudents]);
 
@@ -63,9 +109,26 @@ export function useAdminStudents() {
   }, [studentList]);
 
   const handleDeleteStudent = useCallback(async (id: string) => {
+    if (inFlightRef.current.delete) return;
     if (!window.confirm(`Hapus siswa ${id}?`)) return;
-    await supabase.from('students').delete().eq('id', id);
-    loadStudents();
+    inFlightRef.current.delete = true;
+    try {
+      const res = await fetch('/api/admin/students', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+      const errMsg = await readResponseError(res, `Gagal menghapus siswa (${res.status})`);
+      if (errMsg) {
+        setStuMsg(errMsg);
+        return;
+      }
+      await loadStudents();
+    } catch (err) {
+      setStuMsg(err instanceof Error ? err.message : 'Gagal menghubungi server');
+    } finally {
+      inFlightRef.current.delete = false;
+    }
   }, [loadStudents]);
 
   const handleAssignCourse = useCallback(async (payload: {
@@ -74,6 +137,8 @@ export function useAdminStudents() {
     policy?: 'mandatory' | 'elective';
     dueDate?: string | null;
   }) => {
+    if (inFlightRef.current.assign) return;
+    inFlightRef.current.assign = true;
     const newEnrollment: CourseEnrollment = {
       id: `enroll-${Date.now()}`,
       user_id: payload.userId,
@@ -85,24 +150,44 @@ export function useAdminStudents() {
       completed_at: null,
       progress_pct: 0,
     };
-    const { error } = await supabase.from('course_enrollments').upsert([newEnrollment], { onConflict: 'user_id,course_id' });
-    if (error) {
-      setStuMsg(`Gagal menugaskan kursus: ${error.message}`);
-    } else {
-      await loadEnrollments();
+    try {
+      const res = await fetch('/api/admin/enrollments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newEnrollment),
+      });
+      const errMsg = await readResponseError(res, String(res.status));
+      if (errMsg) {
+        setStuMsg(`Gagal menugaskan kursus: ${errMsg}`);
+      } else {
+        await loadEnrollments();
+      }
+    } catch (err) {
+      setStuMsg(`Gagal menugaskan kursus: ${err instanceof Error ? err.message : 'Gagal menghubungi server'}`);
+    } finally {
+      inFlightRef.current.assign = false;
     }
   }, [loadEnrollments]);
 
   const handleUnassignCourse = useCallback(async (courseId: string, studentId: string) => {
-    const { error } = await supabase
-      .from('course_enrollments')
-      .delete()
-      .eq('course_id', courseId)
-      .eq('user_id', studentId);
-    if (error) {
-      setStuMsg(`Gagal membatalkan penugasan: ${error.message}`);
-    } else {
-      await loadEnrollments();
+    if (inFlightRef.current.unassign) return;
+    inFlightRef.current.unassign = true;
+    try {
+      const res = await fetch('/api/admin/enrollments', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ course_id: courseId, user_id: studentId }),
+      });
+      const errMsg = await readResponseError(res, String(res.status));
+      if (errMsg) {
+        setStuMsg(`Gagal membatalkan penugasan: ${errMsg}`);
+      } else {
+        await loadEnrollments();
+      }
+    } catch (err) {
+      setStuMsg(`Gagal membatalkan penugasan: ${err instanceof Error ? err.message : 'Gagal menghubungi server'}`);
+    } finally {
+      inFlightRef.current.unassign = false;
     }
   }, [loadEnrollments]);
 

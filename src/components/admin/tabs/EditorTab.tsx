@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Settings2 } from 'lucide-react';
+import { EditorialToast } from '@/components/ui/editorial-toast';
 import { EditorSettingsPanel } from '@/components/admin/editor/EditorSettingsPanel';
 import { EditorToolbar } from '@/components/admin/editor/EditorToolbar';
 import { EditorPreviewPanel } from '@/components/admin/editor/EditorPreviewPanel';
@@ -33,6 +34,8 @@ interface EditorTabProps {
   setShowAnswer: (val: boolean) => void;
   immediateFeedback: boolean;
   setImmediateFeedback: (val: boolean) => void;
+  enableProctoring?: boolean;
+  setEnableProctoring?: (val: boolean) => void;
   enableTipPenalty: boolean;
   setEnableTipPenalty: (val: boolean) => void;
   penaltyTheoryConfig: string;
@@ -56,7 +59,8 @@ export function EditorTab({
   editId, examTitle, setExamTitle, examDescription, setExamDescription,
   duration, setDuration, passingGrade, setPassingGrade, startAt, setStartAt,
   endAt, setEndAt, isDaily, handleDailyToggle, showAnswer, setShowAnswer,
-  immediateFeedback, setImmediateFeedback, enableTipPenalty, setEnableTipPenalty,
+  immediateFeedback, setImmediateFeedback, enableProctoring = true, setEnableProctoring,
+  enableTipPenalty, setEnableTipPenalty,
   penaltyTheoryConfig, setPenaltyTheoryConfig, penaltyPracticeConfig, setPenaltyPracticeConfig,
   showSettings, setShowSettings, rawMarkdown, setRawMarkdown, questions,
   currentPreviewIdx, setCurrentPreviewIdx, slideDir, setSlideDir, saveMsg, onOpenBankPicker,
@@ -77,29 +81,33 @@ export function EditorTab({
 
   return (
     <div className="flex-1 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {saveMsg && (
-        <div className="p-4 bg-primary/10 text-primary border border-primary/20 rounded-xl text-sm font-bold shadow-sm flex items-center justify-center">
-          {saveMsg}
-        </div>
-      )}
+      <EditorialToast
+        message={saveMsg}
+        onClear={() => {}}
+      />
 
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-black tracking-tight">
-            {editId ? 'Edit Konfigurasi Ujian' : 'Konfigurasi Ujian Baru'}
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Atur parameter ujian dan tulis soal markdown Anda dengan dukungan Live Chart & JSXGraph.
-          </p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#E6E4DD]">
+        <div className="flex items-center">
+          <h1 className="text-xl font-serif font-bold tracking-tight text-foreground whitespace-nowrap">
+            {editId ? 'Edit Konfigurasi Ujian' : 'Editor Ujian Baru'}
+          </h1>
+          <span className="font-mono text-xs text-muted-foreground ml-2">
+            ({questions.length} Butir Soal Terurai)
+          </span>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setShowSettings(!showSettings)}
-          className="gap-2 rounded-full font-semibold"
-        >
-          <Settings2 className="w-4 h-4" /> {showSettings ? 'Sembunyikan Panel' : 'Tampilkan Panel'}
-        </Button>
+
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setShowSettings((prev) => !prev)}
+            className="h-8 gap-1.5 text-xs rounded-lg border-[#E6E4DD] hover:bg-[#F1EFEA] text-foreground"
+          >
+            <Settings2 className="w-3.5 h-3.5 text-[#23533B]" />
+            {showSettings ? 'Tutup Pengaturan' : 'Pengaturan Ujian'}
+          </Button>
+        </div>
       </div>
 
       {showSettings && (
@@ -122,6 +130,8 @@ export function EditorTab({
           setShowAnswer={setShowAnswer}
           immediateFeedback={immediateFeedback}
           setImmediateFeedback={setImmediateFeedback}
+          enableProctoring={enableProctoring}
+          setEnableProctoring={setEnableProctoring || (() => {})}
           enableTipPenalty={enableTipPenalty}
           setEnableTipPenalty={setEnableTipPenalty}
           penaltyTheoryConfig={penaltyTheoryConfig}

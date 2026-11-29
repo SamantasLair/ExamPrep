@@ -63,6 +63,7 @@ export function parseQuestionFromRow(row: QuestionRow): Question {
  * Extracts a clean string snippet from ContentBlock[] suitable for compact text previews.
  */
 export function getPromptSnippet(blocks: ContentBlock[] = [], maxLen = 140): string {
+  if (!Array.isArray(blocks)) return '';
   const texts: string[] = [];
   for (const b of blocks) {
     if (b.type === 'text') texts.push(b.content);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   BankSoalTab,
   DangerZoneTab,
@@ -17,16 +17,42 @@ import { AdminPrintContainer } from '@/components/admin/AdminPrintContainer';
 import { AdminEditorTabContainer } from '@/components/admin/AdminEditorTabContainer';
 import { AdminPromptTabContainer } from '@/components/admin/AdminPromptTabContainer';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { supabase } from '@/lib/supabase';
 import { clearAllLocalExamData } from '@/lib/cleanSlate';
 import { AnimeBox } from '@/components/ui/AnimeBox';
 import { useAdminDashboardVM } from '@/viewmodels/useAdminDashboardVM';
 import { useAnalyticsVM } from '@/viewmodels/useAnalyticsVM';
 import type { QuestionRow } from '@/lib/types';
 
+const WIPE_TARGET_MAP: Record<string, 'questions' | 'tests' | 'attempts' | 'students' | 'all'> = {
+  WIPE_QUESTIONS: 'questions',
+  WIPE_TESTS: 'tests',
+  WIPE_ATTEMPTS: 'attempts',
+  WIPE_STUDENTS: 'students',
+  WIPE_ALL: 'all',
+};
+
+function extractErrorMessage(json: unknown, fallback: string): string {
+  if (json && typeof json === 'object' && 'error' in json) {
+    const err = (json as { error?: unknown }).error;
+    if (typeof err === 'string' && err) return err;
+    if (
+      err &&
+      typeof err === 'object' &&
+      'message' in err &&
+      typeof (err as { message?: unknown }).message === 'string' &&
+      (err as { message: string }).message
+    ) {
+      return (err as { message: string }).message;
+    }
+  }
+  return fallback;
+}
+
 export function AdminDashboard() {
   const [isSaving, setIsSaving] = useState(false);
   const [pickerModalOpen, setPickerModalOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const inFlightRef = useRef({ wipe: false, register: false });
 
   const vm = useAdminDashboardVM();
   const { activeTab, setActiveTab } = vm;
@@ -38,40 +64,61 @@ export function AdminDashboard() {
   };
 
   const executeWipe = async (action: string) => {
+    if (inFlightRef.current.wipe) return;
+    inFlightRef.current.wipe = true;
     setIsSaving(true);
-    let err = null;
-    if (action === 'WIPE_QUESTIONS') {
-      const { error } = await supabase.from('questions').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      err = error;
-    } else if (action === 'WIPE_TESTS') {
-      const { error } = await supabase.from('tests').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      err = error;
-    } else if (action === 'WIPE_ATTEMPTS') {
-      const { error } = await supabase.from('attempts').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      err = error;
-    } else if (action === 'WIPE_STUDENTS') {
-      const { error } = await supabase.from('students').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      err = error;
-    } else if (action === 'WIPE_ALL') {
-      await supabase.from('attempts').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      await supabase.from('tests').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      await supabase.from('questions').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      await supabase.from('students').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      await clearAllLocalExamData();
-    } else if (action === 'WIPE_LOCAL') {
-      await clearAllLocalExamData();
+    let errorMsg: string | null = null;
+    try {
+      const target = WIPE_TARGET_MAP[action];
+      if (target) {
+        const res = await fetch('/api/admin/danger-zone', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target, confirm: 'DELETE' }),
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || (json && typeof json === 'object' && 'error' in json && json.error)) {
+          errorMsg = extractErrorMessage(json, `Gagal mengeksekusi penghapusan (HTTP ${res.status})`);
+        }
+        if (action === 'WIPE_ALL' && !errorMsg) {
+          await clearAllLocalExamData();
+        }
+      } else if (action === 'WIPE_LOCAL') {
+        await clearAllLocalExamData();
+      }
+    } catch (err) {
+      errorMsg = err instanceof Error ? err.message : 'Gagal terhubung ke server.';
+    } finally {
+      inFlightRef.current.wipe = false;
+      setIsSaving(false);
     }
-    setIsSaving(false);
-    if (err) alert(err.message);
+    if (errorMsg) alert(errorMsg);
     else alert('Eksekusi berhasil.');
   };
 
   const handleSingleRegister = async (id: string, name: string) => {
+    if (inFlightRef.current.register) return;
+    inFlightRef.current.register = true;
     vm.setGeneratingStu(true);
-    const { error } = await supabase.from('students').insert([{ id, name }]);
-    vm.setGeneratingStu(false);
-    if (error) {
-      vm.setStuMsg(error.message);
+    let errorMsg: string | null = null;
+    try {
+      const res = await fetch('/api/admin/students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, name }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || (json && typeof json === 'object' && 'error' in json && json.error)) {
+        errorMsg = extractErrorMessage(json, `Gagal mendaftarkan siswa (HTTP ${res.status})`);
+      }
+    } catch (err) {
+      errorMsg = err instanceof Error ? err.message : 'Gagal terhubung ke server.';
+    } finally {
+      inFlightRef.current.register = false;
+      vm.setGeneratingStu(false);
+    }
+    if (errorMsg) {
+      vm.setStuMsg(errorMsg);
     } else {
       vm.setStuMsg(`Siswa ${name} berhasil didaftarkan.`);
       vm.loadStudents();
@@ -101,9 +148,15 @@ export function AdminDashboard() {
       <AdminPrintContainer vm={vm} />
 
       <div className="flex-1 flex overflow-hidden print:hidden relative">
-        <AdminDashboardSidebar activeTab={activeTab} setActiveTab={setActiveTab} editId={vm.editId} />
+        <AdminDashboardSidebar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          editId={vm.editId}
+          isCollapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
+        />
 
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto bg-muted/10 custom-scrollbar relative z-10">
+        <main className="flex-1 min-w-0 min-h-0 overflow-y-auto px-4 sm:px-6 py-4 pb-16 bg-[#F8F7F4]/50 custom-scrollbar relative z-10">
           <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as typeof activeTab)} className="h-full flex flex-col">
             <TabsList className="hidden">
               <TabsTrigger value="tests">1</TabsTrigger>

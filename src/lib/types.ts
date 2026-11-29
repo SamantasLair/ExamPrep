@@ -63,19 +63,6 @@ export interface Question {
   tips?: Tip[];
 }
 
-export interface ExamRunnerProps {
-  testTitle?: string;
-  questions: Question[];
-  durationMinutes: number;
-  examId: string;
-  studentId?: string;
-  onSubmit: (answers: Record<string, string>, score: number, tipsUsedData: Record<string, { theory: number; practice: number }>, violations: number, startedAt?: number) => void;
-  immediateFeedback?: boolean;
-  enableTipPenalty?: boolean;
-  penaltyTheoryConfig?: string;
-  penaltyPracticeConfig?: string;
-}
-
 // Database row types
 
 export interface TestRow {
@@ -90,15 +77,11 @@ export interface TestRow {
   show_answer: boolean;
   immediate_feedback?: boolean;
   enable_tip_penalty?: boolean;
+  enable_proctoring?: boolean;
   penalty_theory_config?: string;
   penalty_practice_config?: string;
   created_by: string | null;
   created_at: string;
-}
-
-export interface StimulusRow {
-  id: string;
-  content: string; // Markdown content for case study
 }
 
 export interface QuestionRow {
@@ -109,12 +92,6 @@ export interface QuestionRow {
   type: 'MCQ' | 'ESSAY' | 'MULTI' | 'MATCHING' | 'FILL_BLANK';
   labels: Record<string, string[]>; // e.g. { difficulty: ['OSN'], age: ['Kelas 5'] }
   created_at: string;
-}
-
-export interface TestQuestionsRow {
-  test_id: string;
-  question_id: string;
-  order: number;
 }
 
 export interface AttemptRow {
@@ -223,30 +200,6 @@ export interface CourseQuiz {
   questions?: Question[];
   passing_score: number;
   order_index: number;
-}
-
-export type CourseDeltaType =
-  | 'MATERIAL_READ'
-  | 'MATERIAL_UNREAD'
-  | 'EXERCISE_ANSWER'
-  | 'EXERCISE_SUBMITTED'
-  | 'QUIZ_SUBMIT'
-  | 'material_read'
-  | 'material_unread'
-  | 'exercise_answer'
-  | 'exercise_submitted'
-  | 'quiz_submit';
-
-export interface CourseDeltaPayload {
-  userId?: string;
-  courseId?: string;
-  entityId?: string;
-  type?: CourseDeltaType;
-  entityType?: CourseDeltaType;
-  score?: number;
-  payload?: unknown;
-  timestamp?: number;
-  [key: string]: unknown;
 }
 
 export interface UserCourseProgress {

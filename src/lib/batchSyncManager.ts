@@ -7,7 +7,7 @@ import {
   type CourseProgressRecord,
   type OfflineAttemptSubmissionPayload
 } from './db';
-import { supabase } from './supabase';
+import { isLocalLanMode, isMockMode, supabase } from './supabase';
 import { getCourseByIdOrSlug } from './coursesMockData';
 
 export interface BatchSyncStatus {
@@ -404,20 +404,50 @@ class BatchSyncManager {
       const pendingSubmissions = await db.offlineSubmissions.where('status').equals('pending').toArray();
       for (const sub of pendingSubmissions) {
         try {
-          const payload = { ...sub.payload, offline_sync_at: new Date().toISOString() };
-          const { data, error } = await supabase.from('attempts').insert(payload).select().single();
+          let syncedAttemptId: string | null = null;
 
-          if (!error && data) {
-            await db.offlineSubmissions.update(sub.id!, {
-              status: 'synced',
-              syncedAt: Date.now()
+          if (!isLocalLanMode && !isMockMode) {
+            const response = await fetch('/api/exam/submit', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                testId: sub.examId,
+                studentId: sub.studentId || 'ANON',
+                answers: sub.payload.responses || {},
+                tipsUsed: sub.payload.tips_used,
+                violationCount: sub.payload.violation_count,
+                startedAt: sub.payload.started_at,
+                clientAttemptId: sub.payload.clientAttemptId,
+              }),
             });
-            if (typeof localStorage !== 'undefined') {
-              localStorage.setItem(`exaprep_finished_${sub.examId}`, data.id);
-              localStorage.removeItem(`exaprep_offline_sync_${sub.examId}`);
+
+            if (!response.ok) {
+              const errorBody = await response.json().catch(() => null) as { error?: string } | null;
+              throw new Error(errorBody?.error || `Sync attempt failed with HTTP ${response.status}`);
             }
+
+            const result = await response.json() as { attemptId?: string };
+            if (!result?.attemptId) {
+              throw new Error('Sync attempt returned no attemptId');
+            }
+            syncedAttemptId = result.attemptId;
           } else {
-            throw error || new Error('Sync attempt returned no data');
+            const payload = { ...sub.payload, offline_sync_at: new Date().toISOString() };
+            const { data, error } = await supabase.from('attempts').insert(payload).select().single();
+
+            if (error || !data) {
+              throw error || new Error('Sync attempt returned no data');
+            }
+            syncedAttemptId = data.id;
+          }
+
+          await db.offlineSubmissions.update(sub.id!, {
+            status: 'synced',
+            syncedAt: Date.now()
+          });
+          if (typeof localStorage !== 'undefined' && syncedAttemptId) {
+            localStorage.setItem(`exaprep_finished_${sub.examId}`, syncedAttemptId);
+            localStorage.removeItem(`exaprep_offline_sync_${sub.examId}`);
           }
         } catch (subErr: unknown) {
           console.warn('[BatchSyncManager] Submission sync retry failed:', subErr);

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, isLocalLanMode, isMockMode } from '@/lib/supabase';
 import type { Question, QuestionRow } from '@/lib/types';
 import type { LabelTaxonomy } from '@/components/exam/LabelSelector';
 import { parseMarkdown } from '@/lib/parser';
@@ -42,6 +42,20 @@ export function useBankSoalVM() {
   const [parsedImport, setParsedImport] = useState<Question[]>([]);
   const [activeImportIdx, setActiveImportIdx] = useState<number | null>(null);
 
+  const [requestState] = useState(() => ({
+    requestId: 0,
+    abortController: null as AbortController | null,
+    mounted: true,
+  }));
+
+  useEffect(() => {
+    requestState.mounted = true;
+    return () => {
+      requestState.mounted = false;
+      requestState.abortController?.abort();
+    };
+  }, [requestState]);
+
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
@@ -50,63 +64,117 @@ export function useBankSoalVM() {
   }, [searchTerm]);
 
   const loadQuestions = useCallback(async (page: number = 1, searchOverride?: string) => {
+    requestState.abortController?.abort();
+    const controller = new AbortController();
+    requestState.abortController = controller;
+    const requestId = ++requestState.requestId;
+
     setLoading(true);
     const from = (page - 1) * itemsPerPage;
     const to = from + itemsPerPage - 1;
-
-    let query = supabase.from('questions').select('*', { count: 'exact' });
-
     const effectiveSearch = (searchOverride !== undefined ? searchOverride : debouncedSearchTerm).trim();
-    if (effectiveSearch) {
-      query = query.ilike('body', `%${effectiveSearch}%`);
-    }
 
-    if (filterType !== 'ALL') {
-      query = query.eq('type', filterType);
-    }
+    try {
+      if (!isLocalLanMode && !isMockMode) {
+        const params = new URLSearchParams();
+        if (filterType !== 'ALL') {
+          params.set('type', filterType);
+        }
+        if (effectiveSearch) {
+          params.set('search', effectiveSearch);
+        }
+        params.set('offset', String(from));
+        params.set('limit', String(itemsPerPage));
+        params.set('count', 'exact');
 
-    if (filterLabels?.difficulty && filterLabels.difficulty.length > 0) {
-      const cleaned = filterLabels.difficulty.filter(Boolean);
-      if (cleaned.length > 0) {
-        query = query.contains('labels', { difficulty: cleaned });
+        const res = await fetch(`/api/admin/questions?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!requestState.mounted || requestId !== requestState.requestId) return;
+
+        const text = await res.text();
+        let json: { data?: unknown; count?: number | null; error?: string | null } | null = null;
+        if (text) {
+          try {
+            json = JSON.parse(text) as { data?: unknown; count?: number | null; error?: string | null };
+          } catch {
+            json = null;
+          }
+        }
+
+        if (!res.ok || json?.error) {
+          setErrorMsg(json?.error || `HTTP ${res.status}`);
+          return;
+        }
+
+        const rows = Array.isArray(json?.data) ? (json.data as QuestionRow[]) : [];
+        setQuestionsList(rows);
+        setTotalQuestions(typeof json?.count === 'number' ? json.count : rows.length);
+        setCurrentPage(page);
+        return;
+      }
+
+      let query = supabase.from('questions').select('*', { count: 'exact' });
+
+      if (effectiveSearch) {
+        query = query.ilike('body', `%${effectiveSearch}%`);
+      }
+
+      if (filterType !== 'ALL') {
+        query = query.eq('type', filterType);
+      }
+
+      if (filterLabels?.difficulty && filterLabels.difficulty.length > 0) {
+        const cleaned = filterLabels.difficulty.filter(Boolean);
+        if (cleaned.length > 0) {
+          query = query.contains('labels', { difficulty: cleaned });
+        }
+      }
+      if (filterLabels?.ageRange && filterLabels.ageRange.length > 0) {
+        const cleaned = filterLabels.ageRange.filter(Boolean);
+        if (cleaned.length > 0) {
+          query = query.contains('labels', { ageRange: cleaned });
+        }
+      }
+      if (filterLabels?.subject && filterLabels.subject.length > 0) {
+        const cleaned = filterLabels.subject.filter(Boolean);
+        if (cleaned.length > 0) {
+          query = query.contains('labels', { subject: cleaned });
+        }
+      }
+
+      if (filterDate) {
+        const startDate = new Date(`${filterDate}T00:00:00`);
+        const endDate = new Date(`${filterDate}T23:59:59.999`);
+        if (!isNaN(startDate.getTime()) && !isNaN(endDate.getTime())) {
+          query = query.gte('created_at', startDate.toISOString()).lte('created_at', endDate.toISOString());
+        }
+      }
+
+      query = query.order('created_at', { ascending: false }).range(from, to);
+
+      const { data, error, count } = await query;
+      if (!requestState.mounted || requestId !== requestState.requestId) return;
+
+      if (error) {
+        setErrorMsg(error.message);
+      } else {
+        setQuestionsList(Array.isArray(data) ? data : []);
+        if (count !== null) setTotalQuestions(count);
+        setCurrentPage(page);
+      }
+    } catch (e: unknown) {
+      if (e instanceof Error && e.name === 'AbortError') return;
+      if (!requestState.mounted || requestId !== requestState.requestId) return;
+      setErrorMsg(e instanceof Error ? e.message : String(e));
+    } finally {
+      if (requestState.mounted && requestId === requestState.requestId) {
+        setLoading(false);
       }
     }
-    if (filterLabels?.ageRange && filterLabels.ageRange.length > 0) {
-      const cleaned = filterLabels.ageRange.filter(Boolean);
-      if (cleaned.length > 0) {
-        query = query.contains('labels', { ageRange: cleaned });
-      }
-    }
-    if (filterLabels?.subject && filterLabels.subject.length > 0) {
-      const cleaned = filterLabels.subject.filter(Boolean);
-      if (cleaned.length > 0) {
-        query = query.contains('labels', { subject: cleaned });
-      }
-    }
-
-    if (filterDate) {
-      const startDate = new Date(`${filterDate}T00:00:00`);
-      const endDate = new Date(`${filterDate}T23:59:59.999`);
-      if (!isNaN(startDate.getTime()) && !isNaN(endDate.getTime())) {
-        query = query.gte('created_at', startDate.toISOString()).lte('created_at', endDate.toISOString());
-      }
-    }
-
-    query = query.order('created_at', { ascending: false }).range(from, to);
-
-    const { data, error, count } = await query;
-    setLoading(false);
-    if (error) {
-      setErrorMsg(error.message);
-    } else {
-      if (data) setQuestionsList(data);
-      if (count !== null) setTotalQuestions(count);
-      setCurrentPage(page);
-    }
-  }, [itemsPerPage, debouncedSearchTerm, filterType, filterLabels, filterDate]);
+  }, [itemsPerPage, debouncedSearchTerm, filterType, filterLabels, filterDate, requestState]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadQuestions(1);
   }, [loadQuestions]);
 
@@ -148,17 +216,27 @@ export function useBankSoalVM() {
     if (parsedImport.length === 0) return;
     setLoading(true);
     const rowsToInsert = prepareImportRows(parsedImport);
-    const { error } = await supabase.from('questions').insert(rowsToInsert);
-    setLoading(false);
+    try {
+      const res = await fetch('/api/admin/questions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: rowsToInsert }),
+      });
+      const json = (await res.json().catch(() => null)) as { error?: string | null } | null;
+      setLoading(false);
 
-    if (error) {
-      setErrorMsg(error.message);
-    } else {
-      setImportModalOpen(false);
-      setImportText('');
-      setParsedImport([]);
-      setActiveImportIdx(null);
-      loadQuestions(1);
+      if (!res.ok || json?.error) {
+        setErrorMsg(json?.error || `HTTP ${res.status}`);
+      } else {
+        setImportModalOpen(false);
+        setImportText('');
+        setParsedImport([]);
+        setActiveImportIdx(null);
+        loadQuestions(1);
+      }
+    } catch (e: unknown) {
+      setLoading(false);
+      setErrorMsg(e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -221,15 +299,23 @@ export function useBankSoalVM() {
   const handleUpdateSingleQuestionLabels = async (id: string, labels: Record<string, string[]>): Promise<boolean> => {
     const target = questionsList.find(q => q.id === id);
     if (!target) return false;
-    const rest = { ...target } as QuestionRow & { count?: unknown };
-    delete rest.count;
-    const { error } = await supabase.from('questions').upsert([{ ...rest, labels }]);
-    if (error) {
-      setErrorMsg('Gagal memperbarui label soal: ' + error.message);
+    try {
+      const res = await fetch('/api/admin/questions', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, labels }),
+      });
+      const json = (await res.json().catch(() => null)) as { error?: string | null } | null;
+      if (!res.ok || json?.error) {
+        setErrorMsg('Gagal memperbarui label soal: ' + (json?.error || `HTTP ${res.status}`));
+        return false;
+      }
+      setQuestionsList(prev => prev.map(q => (q.id === id ? { ...q, labels } : q)));
+      return true;
+    } catch (e: unknown) {
+      setErrorMsg('Gagal memperbarui label soal: ' + (e instanceof Error ? e.message : String(e)));
       return false;
     }
-    setQuestionsList(prev => prev.map(q => (q.id === id ? { ...q, labels } : q)));
-    return true;
   };
 
   const handleCreateQuestion = async (dto: QuestionInputDTO): Promise<boolean> => {

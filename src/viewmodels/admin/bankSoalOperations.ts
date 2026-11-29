@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { supabase, isLocalLanMode, isMockMode } from '@/lib/supabase';
 import type { QuestionRow, Question } from '@/lib/types';
 import type { LabelTaxonomy } from '@/components/exam/LabelSelector';
 import { serializeQuestionToMarkdown, QuestionInputDTO, questionToDTO } from '@/lib/questionSerializer';
@@ -61,62 +61,145 @@ export function mergeQuestionLabels(q: QuestionRow, labelObj: LabelTaxonomy | Re
   };
 }
 
+async function mutateQuestionsApi(
+  method: 'POST' | 'PATCH' | 'DELETE',
+  payload: unknown
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const res = await fetch('/api/admin/questions', {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = (await res.json().catch(() => null)) as { error?: string | null } | null;
+    if (!res.ok || json?.error) {
+      return { success: false, error: json?.error || `Request failed (${res.status})` };
+    }
+    return { success: true };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Network error',
+    };
+  }
+}
+
 export async function bulkApplyLabelsToSupabase(
   selectedIds: string[],
   labelObj: LabelTaxonomy | Record<string, string[]>
 ): Promise<{ success: boolean; error?: string }> {
-  if (selectedIds.length === 0) return { success: true };
+  if (!Array.isArray(selectedIds) || selectedIds.length === 0) return { success: true };
 
-  const { data: targetQuestions, error: fetchErr } = await supabase
-    .from('questions')
-    .select('*')
-    .in('id', selectedIds);
+  try {
+    let targetQuestions: QuestionRow[] = [];
 
-  if (fetchErr) {
-    return { success: false, error: fetchErr.message };
-  }
+    if (!isLocalLanMode && !isMockMode) {
+      const res = await fetch(
+        '/api/admin/questions?ids=' + encodeURIComponent(selectedIds.join(','))
+      );
+      const json = (await res.json().catch(() => null)) as
+        | { data?: unknown; error?: string | null }
+        | unknown[]
+        | null;
+      const errorMsg =
+        json && !Array.isArray(json) && typeof json.error === 'string' ? json.error : null;
 
-  if (!targetQuestions || targetQuestions.length === 0) {
+      if (!res.ok || errorMsg) {
+        return { success: false, error: errorMsg || `Request failed (${res.status})` };
+      }
+
+      if (Array.isArray(json)) {
+        targetQuestions = json as QuestionRow[];
+      } else if (json && Array.isArray(json.data)) {
+        targetQuestions = json.data as QuestionRow[];
+      }
+    } else {
+      const { data, error: fetchErr } = await supabase
+        .from('questions')
+        .select('*')
+        .in('id', selectedIds);
+
+      if (fetchErr) {
+        return { success: false, error: fetchErr.message || 'Failed to fetch questions' };
+      }
+
+      targetQuestions = Array.isArray(data) ? (data as QuestionRow[]) : [];
+    }
+
+    if (targetQuestions.length === 0) {
+      return { success: true };
+    }
+
+    const updates = targetQuestions.map((q: QuestionRow) => mergeQuestionLabels(q, labelObj));
+    const results = await Promise.all(
+      updates.map((u) => mutateQuestionsApi('PATCH', { id: u.id, labels: u.labels ?? {} }))
+    );
+    const failed = results.find((r) => !r.success);
+    if (failed) {
+      return { success: false, error: failed.error };
+    }
+
     return { success: true };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Failed to apply labels',
+    };
   }
-
-  const updates = targetQuestions.map((q: QuestionRow) => mergeQuestionLabels(q, labelObj));
-  const { error: upsertErr } = await supabase.from('questions').upsert(updates);
-  if (upsertErr) {
-    return { success: false, error: upsertErr.message };
-  }
-
-  return { success: true };
 }
 
 export async function deleteQuestionFromSupabase(id: string): Promise<{ success: boolean; error?: string }> {
-  const { error } = await supabase.from('questions').delete().eq('id', id);
-  if (error) return { success: false, error: error.message };
-  return { success: true };
+  try {
+    return await mutateQuestionsApi('DELETE', { id });
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Failed to delete question',
+    };
+  }
 }
 
 export async function bulkDeleteQuestionsFromSupabase(ids: string[]): Promise<{ success: boolean; error?: string }> {
-  if (ids.length === 0) return { success: true };
-  const { error } = await supabase.from('questions').delete().in('id', ids);
-  if (error) return { success: false, error: error.message };
-  return { success: true };
+  if (!Array.isArray(ids) || ids.length === 0) return { success: true };
+  try {
+    return await mutateQuestionsApi('DELETE', { ids });
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Failed to delete questions',
+    };
+  }
 }
 
 export async function createQuestionInSupabase(dto: QuestionInputDTO): Promise<{ success: boolean; error?: string }> {
-  const markdown = serializeQuestionToMarkdown(dto, 1);
-  const { error } = await supabase.from('questions').insert([
-    { body: markdown, type: dto.type, labels: dto.labels },
-  ]);
-  if (error) return { success: false, error: error.message };
-  return { success: true };
+  try {
+    const markdown = serializeQuestionToMarkdown(dto, 1);
+    return await mutateQuestionsApi('POST', {
+      body: markdown,
+      type: dto.type,
+      labels: dto.labels ?? {},
+    });
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Failed to create question',
+    };
+  }
 }
 
 export async function updateQuestionInSupabase(id: string, dto: QuestionInputDTO): Promise<{ success: boolean; error?: string }> {
-  const markdown = serializeQuestionToMarkdown(dto, 1);
-  const { error } = await supabase
-    .from('questions')
-    .update({ body: markdown, type: dto.type, labels: dto.labels })
-    .eq('id', id);
-  if (error) return { success: false, error: error.message };
-  return { success: true };
+  try {
+    const markdown = serializeQuestionToMarkdown(dto, 1);
+    return await mutateQuestionsApi('PATCH', {
+      id,
+      body: markdown,
+      type: dto.type,
+      labels: dto.labels ?? {},
+    });
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Failed to update question',
+    };
+  }
 }

@@ -43,5 +43,3 @@ export function TheoryCodeSnippetBlock({ code, language }: TheoryCodeSnippetBloc
     </div>
   );
 }
-
-export const CodeSnippetBlock = TheoryCodeSnippetBlock;

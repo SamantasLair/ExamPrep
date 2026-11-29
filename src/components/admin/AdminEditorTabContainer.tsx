@@ -34,6 +34,8 @@ export function AdminEditorTabContainer({ vm, onOpenBankPicker }: AdminEditorTab
       setShowAnswer={vm.setShowAnswer}
       immediateFeedback={vm.immediateFeedback}
       setImmediateFeedback={vm.setImmediateFeedback}
+      enableProctoring={vm.enableProctoring}
+      setEnableProctoring={vm.setEnableProctoring}
       enableTipPenalty={vm.enableTipPenalty}
       setEnableTipPenalty={vm.setEnableTipPenalty}
       penaltyTheoryConfig={vm.penaltyTheoryConfig}

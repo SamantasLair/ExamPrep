@@ -56,6 +56,11 @@ export function useTheoryReadingTracker({
     if (sp) sp.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     else window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
 
+    if (dwellSeconds <= 0) {
+      setDwellMet(true);
+      return;
+    }
+
     const timer = setTimeout(() => setDwellMet(true), dwellSeconds * 1000);
     return () => clearTimeout(timer);
   }, [materialId, dwellSeconds]);

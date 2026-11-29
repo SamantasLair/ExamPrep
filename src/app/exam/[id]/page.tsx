@@ -138,6 +138,7 @@ export default function ExamPage() {
         studentId={student?.id}
         immediateFeedback={test?.immediate_feedback ?? false}
         enableTipPenalty={test?.enable_tip_penalty ?? false}
+        enableProctoring={test?.enable_proctoring === true}
         penaltyTheoryConfig={test?.penalty_theory_config ?? '10, 15, 20, ...'}
         penaltyPracticeConfig={test?.penalty_practice_config ?? '15, 20, 25, ...'}
       />

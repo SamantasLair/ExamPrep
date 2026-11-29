@@ -38,8 +38,8 @@ export const CurriculumTreeNode: React.FC<CurriculumTreeNodeProps> = ({
       style={{ paddingLeft: `${level * 12 + 6}px` }}
       className={`group flex items-center justify-between py-1 px-1.5 rounded-lg cursor-pointer text-xs transition-colors ${
         isSelected
-          ? 'bg-primary/10 text-primary font-medium ring-1 ring-primary/30'
-          : 'text-foreground hover:bg-accent/60'
+          ? 'bg-[#E6F2EC] text-[#1F5138] font-medium ring-1 ring-[#23533B]/30'
+          : 'text-foreground hover:bg-[#F1EFEA]'
       }`}
     >
       <div className="flex items-center gap-1.5 min-w-0 flex-1">
@@ -47,7 +47,7 @@ export const CurriculumTreeNode: React.FC<CurriculumTreeNodeProps> = ({
           <button
             type="button"
             onClick={onToggle}
-            className="p-0.5 rounded hover:bg-accent text-muted-foreground transition-colors shrink-0"
+            className="p-0.5 rounded hover:bg-[#E6E4DD]/40 text-muted-foreground transition-colors shrink-0"
             aria-label={isOpen ? 'Tutup' : 'Buka'}
           >
             {isOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
@@ -60,33 +60,35 @@ export const CurriculumTreeNode: React.FC<CurriculumTreeNodeProps> = ({
         {subtitle && <span className="shrink-0">{subtitle}</span>}
       </div>
 
-      <div className="flex items-center gap-0.5 ml-1.5 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
+      <div className="flex items-center gap-0.5 ml-1.5 shrink-0">
         {badge && (
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border mr-0.5">
+          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#F1EFEA] text-zinc-600 border border-[#E6E4DD]">
             {badge}
           </span>
         )}
-        {actions.map((act, idx) => (
-          <button
-            key={idx}
-            type="button"
-            title={act.label}
-            aria-label={act.label}
-            onClick={(e) => {
-              e.stopPropagation();
-              act.onClick(e);
-            }}
-            className={`p-1 rounded transition-colors ${
-              act.variant === 'destructive'
-                ? 'hover:bg-destructive/10 text-muted-foreground hover:text-destructive'
-                : act.variant === 'primary'
-                ? 'hover:bg-primary/10 text-muted-foreground hover:text-primary'
-                : 'hover:bg-accent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {act.icon}
-          </button>
-        ))}
+        <div className={`flex items-center gap-0.5 transition-opacity duration-150 ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'}`}>
+          {actions.map((act, idx) => (
+            <button
+              key={idx}
+              type="button"
+              title={act.label}
+              aria-label={act.label}
+              onClick={(e) => {
+                e.stopPropagation();
+                act.onClick(e);
+              }}
+              className={`p-1 rounded-md transition-colors ${
+                act.variant === 'destructive'
+                  ? 'hover:bg-destructive/10 text-muted-foreground hover:text-destructive'
+                  : act.variant === 'primary'
+                  ? 'hover:bg-[#E6F2EC] text-[#1F5138]'
+                  : 'hover:bg-[#E6E4DD]/40 text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {act.icon}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -110,7 +112,7 @@ export const CurriculumUnitList: React.FC<CurriculumUnitListProps> = ({
       <CurriculumTreeNode
         key={mat.id} id={mat.id} type="material" title={mat.title} level={3}
         isSelected={isSel('material', mat.id)} onSelect={() => onSelectNode({ type: 'material', id: mat.id })}
-        icon={<FileText className="w-3.5 h-3.5 text-muted-foreground" />}
+        icon={<FileText className="w-3.5 h-3.5 text-zinc-500" />}
         actions={[
           { icon: <Pencil className="w-3 h-3" />, label: 'Edit Materi', onClick: () => onOpenMaterialModal?.(subChapter.id, mat) },
           { icon: <Trash2 className="w-3 h-3" />, label: 'Hapus Materi', variant: 'destructive', onClick: () => onDelete('material', mat.id, mat.title, 0) },
@@ -121,7 +123,7 @@ export const CurriculumUnitList: React.FC<CurriculumUnitListProps> = ({
       <CurriculumTreeNode
         key={ex.id} id={ex.id} type="exercise" title={ex.title} level={3}
         isSelected={isSel('exercise', ex.id)} onSelect={() => onSelectNode({ type: 'exercise', id: ex.id })}
-        icon={<Sparkles className="w-3.5 h-3.5 text-amber-500" />}
+        icon={<Sparkles className="w-3.5 h-3.5 text-zinc-600" />}
         actions={[
           { icon: <Pencil className="w-3 h-3" />, label: 'Edit Latihan', onClick: () => onOpenExerciseModal?.(subChapter.id, ex) },
           { icon: <Trash2 className="w-3 h-3" />, label: 'Hapus Latihan', variant: 'destructive', onClick: () => onDelete('exercise', ex.id, ex.title, 0) },
@@ -132,8 +134,8 @@ export const CurriculumUnitList: React.FC<CurriculumUnitListProps> = ({
       <CurriculumTreeNode
         key={qz.id} id={qz.id} type="quiz" title={qz.title} level={3}
         isSelected={isSel('quiz', qz.id)} onSelect={() => onSelectNode({ type: 'quiz', id: qz.id })}
-        icon={<Award className="w-3.5 h-3.5 text-rose-500" />}
-        subtitle={<span className="text-[9px] px-1 py-0.5 rounded bg-muted text-muted-foreground border border-border">KKM {qz.passing_score ?? 75}%</span>}
+        icon={<Award className="w-3.5 h-3.5 text-zinc-600" />}
+        subtitle={<span className="text-[9px] px-1 py-0.5 rounded-md bg-[#F1EFEA] text-zinc-600 border border-[#E6E4DD]">KKM {qz.passing_score ?? 75}%</span>}
         actions={[
           { icon: <Pencil className="w-3 h-3" />, label: 'Edit Kuis', onClick: () => onOpenQuizModal?.(subChapter.id, qz) },
           { icon: <Trash2 className="w-3 h-3" />, label: 'Hapus Kuis', variant: 'destructive', onClick: () => onDelete('quiz', qz.id, qz.title, 0) },

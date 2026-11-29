@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { supabase, isLocalLanMode, isMockMode } from '@/lib/supabase';
 import { getCachedQuestions, saveCachedQuestions } from '@/lib/db';
 import { parseMarkdownQuestion } from '@/lib/parser';
 import type { Question, QuestionRow } from '@/lib/types';
@@ -19,19 +19,43 @@ export async function resolveQuestionsFromIds(questionIds: string[]): Promise<Qu
     rowMap.set(row.id, row);
   }
 
-  // Query missing IDs from Supabase if online
+  // Query missing IDs from API (global mode) or Supabase (local/mock mode) if online
   const missingIds = questionIds.filter((id) => !rowMap.has(id));
   if (missingIds.length > 0) {
     try {
-      const { data, error } = await supabase
-        .from('questions')
-        .select('*')
-        .in('id', missingIds);
+      let fetchedRows: QuestionRow[] = [];
 
-      if (error) {
-        console.warn('[questionResolver] Supabase fetch questions error:', error.message);
-      } else if (data && data.length > 0) {
-        const fetchedRows = data as QuestionRow[];
+      if (!isLocalLanMode && !isMockMode) {
+        const res = await fetch('/api/questions?ids=' + encodeURIComponent(missingIds.join(',')));
+        if (res.ok) {
+          const payload: unknown = await res.json();
+          const rows = Array.isArray(payload)
+            ? payload
+            : payload && typeof payload === 'object' && Array.isArray((payload as { data?: unknown }).data)
+              ? (payload as { data: unknown[] }).data
+              : null;
+          if (rows) {
+            fetchedRows = rows as QuestionRow[];
+          } else {
+            console.warn('[questionResolver] /api/questions returned non-array payload');
+          }
+        } else {
+          console.warn('[questionResolver] /api/questions fetch failed:', res.status);
+        }
+      } else {
+        const { data, error } = await supabase
+          .from('questions')
+          .select('*')
+          .in('id', missingIds);
+
+        if (error) {
+          console.warn('[questionResolver] Supabase fetch questions error:', error.message);
+        } else if (Array.isArray(data)) {
+          fetchedRows = data as QuestionRow[];
+        }
+      }
+
+      if (fetchedRows.length > 0) {
         for (const row of fetchedRows) {
           rowMap.set(row.id, row);
         }

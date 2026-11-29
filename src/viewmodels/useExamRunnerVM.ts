@@ -10,17 +10,25 @@ function getStorageKey(examId: string) {
   return `${STORAGE_KEY_PREFIX}${examId}`;
 }
 
+export type FullscreenTelemetry = {
+  exitCount: number;
+  fullscreenDenied: boolean;
+  fullscreenBypassed: boolean;
+};
+
 export interface UseExamRunnerVMProps {
   questions: Question[];
   durationMinutes: number;
   examId: string;
   violationCount: number;
+  fullscreenTelemetry?: FullscreenTelemetry;
   onSubmit: (
     answers: Record<string, string>,
     score: number,
     tipsUsedData: Record<string, { theory: number; practice: number }>,
     violations: number,
-    startedAt: number
+    startedAt: number,
+    fullscreenTelemetry?: FullscreenTelemetry
   ) => void;
   enableTipPenalty?: boolean;
   penaltyTheoryConfig?: string;
@@ -38,6 +46,7 @@ export function useExamRunnerVM({
   penaltyTheoryConfig,
   penaltyPracticeConfig,
   violationCount,
+  fullscreenTelemetry,
   studentId,
 }: UseExamRunnerVMProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -107,8 +116,8 @@ export function useExamRunnerVM({
       }
     }
 
-    onSubmit(answers, score, tipsUsedObj, violationCount, startedAt || Date.now());
-  }, [answers, calculateScore, onSubmit, tipsUsed, questions, violationCount, startedAt]);
+    onSubmit(answers, score, tipsUsedObj, violationCount, startedAt || Date.now(), fullscreenTelemetry);
+  }, [answers, calculateScore, onSubmit, tipsUsed, questions, violationCount, startedAt, fullscreenTelemetry]);
 
   useEffect(() => { submitRef.current = handleSubmit; }, [handleSubmit]);
 

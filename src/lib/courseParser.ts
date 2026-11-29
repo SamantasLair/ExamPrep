@@ -362,7 +362,7 @@ export function extractReadingTimeMinutes(markdown: string): number {
  * Returns an array of CoursePageStep items with parsed blocks and estimated reading time.
  */
 export function parseSteppedCourseMarkdown(content: string): CoursePageStep[] {
-  const PAGE_DELIMITER_CHECK = /(?:^|\n)\s*---page(?::\s*([^\r\n]+))?---\s*(?:\n|$)/i;
+  const PAGE_DELIMITER_CHECK = /(?:^|\n)\s*(?:---page(?::\s*([^\r\n]+?))?---|<!--\s*(?:step|page)(?::\s*([^\r\n]+?))?\s*-->)\s*(?:\n|$)/i;
 
   if (!content || !PAGE_DELIMITER_CHECK.test(content)) {
     return [
@@ -385,7 +385,7 @@ export function parseSteppedCourseMarkdown(content: string): CoursePageStep[] {
 
   const isInsideFence = (idx: number) => codeFenceRanges.some(([s, e]) => idx >= s && idx < e);
 
-  const re = /(?:^|\n)\s*---page\s*(?::\s*([^\r\n]+?))?\s*---\s*(?:\n|$)/gim;
+  const re = /(?:^|\n)\s*(?:---page\s*(?::\s*([^\r\n]+?))?\s*---|<!--\s*(?:step|page)\s*(?::\s*([^\r\n]+?))?\s*-->)\s*(?:\n|$)/gim;
   interface MatchedDelimiter {
     index: number;
     endIndex: number;
@@ -399,7 +399,7 @@ export function parseSteppedCourseMarkdown(content: string): CoursePageStep[] {
     matches.push({
       index: m.index,
       endIndex: re.lastIndex,
-      title: m[1]?.trim() || undefined,
+      title: (m[1] || m[2])?.trim() || undefined,
     });
   }
 

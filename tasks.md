@@ -1,6 +1,115 @@
-# Tasks: UI Performance, Zero-CLS Containment & Cognitive Ergonomics
+# Tasks: ExaPrep Student Portal — "Warm Academic Editorial" Dashboard
 
-- [x] 1. Animation Isolation & Lifecycle Cleanup: Added `.pause()` before `.revert()` in AnimeBox and CourseSyllabus, aggregated and disposed all running animations in WelcomeAnimation, and replaced continuous width mutations with GPU-accelerated `scaleX` in TheoryCanvas.
-- [x] 2. Zero-CLS Math & Diagram Containment: Added `min-h-[1.75em]` display reservation in MathRenderer, wrapped Recharts in fixed-dimension `[contain:layout_paint]` container in ChartRenderer, and added layout containment to DiagramRenderer and ContentBlockRenderer.
-- [x] 3. Cognitive Ergonomics & Focus Guards: Strengthened keyboard listener guards across `useExamShortcuts.ts`, `useQuizSession.ts`, `useOpenBookSession.ts`, `useReviewKeyboardShortcuts.ts`, and `useSteppedTheoryTracker.ts` against textarea/input/contenteditable hijacking; aligned option keycaps in QuestionRenderer to Rule K (`w-8 h-8 rounded-xl font-mono text-xs font-bold animate-keycap-pop`).
-- [x] 4. Single End-of-Batch Verification: Confirmed 0 errors via `npx tsc --noEmit`, 0 errors/warnings via `npm run lint`, 43/43 suites (404 tests) passing via `npm test`, and successful single Next.js Turbopack build via `npm run build`.
+- [x] 1. Estetika & Tipografi (6-Axis Parameters): Implemented warm alabaster `#F8F7F4`, clean white `#FFFFFF`, secondary surface `#F1EFEA`, border `#E6E4DD`, primary forest green `#23533B`, soft emerald `#E6F2EC`, amber `#FFF3E6`, Serif editorial headings, `--font-serif` registration in `@theme inline`, and monospace tabular-nums.
+- [x] 2. Arsitektur 2 Kolom Bersih: Left Sidebar (`StudentSidebar.tsx` - 130 LOC) with PTN 2026 widget, Next.js `<Link>` routing for `/course` and `/student/${studentId}`, vertical nav with `usePathname()` active states, account settings, active session timer, and Top Header Bar (`StudentTopHeader.tsx` - 72 LOC) with 56px (`h-14`) specification, clean breadcrumb, global search, notification, and student profile chip.
+- [x] 3. Main Workspace Vertical Slices (< 160 LOC each):
+  - Compact Telemetry Strip (`StudentTelemetryStrip.tsx` - 91 LOC): 3-card metrics strip for package status, preparation progress, and IRT score.
+  - Header Konten & Filter Kategori (`StudentCategoryFilter.tsx` - 97 LOC): H1 Serif, search input, filter trigger, and horizontal pill tabs.
+  - Daftar Kartu Paket Ujian (`StudentExamCard.tsx` - 156 LOC): Card 1 (Belum Dikerjakan, Mulai Ujian + Detail Silabus) and Card 2 (Sedang Berjalan, Lanjutkan Ujian + Reset Sesi).
+  - Bottom Adaptive Banner (`StudentAdaptiveBanner.tsx` - 44 LOC): IRT adaptive recommendation card.
+  - Orchestrator (`StudentPortalDashboard.tsx` - 148 LOC) and refactored `src/app/page.tsx` (41 LOC) with `{/* Unified 56px Header Anchor: <header className="h-14"> */}`.
+- [x] 4. Dexie & State Connection: Integrated `useStudentPortalVM.ts` (145 LOC) with `db.sessions` and `db.offlineSubmissions`, mapping real test progress and atomic `resetExamSession`.
+- [x] 5. Global Theme & Shell Unification (Mode B):
+  - Locked `:root` semantic tokens in `globals.css` to Warm Academic Editorial OKLCH palette.
+  - Integrated `StudentSidebar` and unified 56px header across `/course` (`page.tsx` - 147 LOC) and `/student/[id]` (`page.tsx` - 179 LOC).
+  - Extracted `StudentAttemptHistory.tsx` (86 LOC) to keep all components < 200 LOC.
+  - Redesigned `CourseCatalogCard.tsx` (176 LOC) and `CourseCatalogFilterBar.tsx` (134 LOC) into editorial aesthetics with serif typography and monospace tabular-nums.
+  - Preserved distraction-free cockpit isolation on immersive routes (`/exam/[id]`, `/exam/[id]/review`, `/course/[id]/learn/[subChapterId]`, `/adminDoor`).
+- [x] 6. Zero-Trust Verification: Confirmed 0 errors via `npx tsc --noEmit`, 0 warnings/errors via `npm run lint`, 43/43 suites (404 tests) passing via `npm test`, and Next.js Turbopack build passed 100%.
+- [x] 8. Surgical Bugfix: Sidebar Indicator Desync & Section View Wiring:
+  - Fixed active indicator resolution in `StudentSidebar.tsx` (130 LOC, < 140 LOC): Prioritized `pathname.startsWith('/course')` -> `'bank-soal'`, `pathname.startsWith('/student')` -> `'analisis'`, and fallback to `activeNav ?? 'simulasi'`.
+  - Wired section navigation for dashboard sections: when on `/`, triggers `onSelectNav(item.id)`; when on external routes, renders `<Link href={`/?section=${item.id}`}>`.
+  - Synchronized section state and breadcrumb in `StudentPortalDashboard.tsx` (162 LOC, < 165 LOC) & `StudentTopHeader.tsx` (75 LOC, <= 75 LOC):
+    - Initialized `activeNav` from `?section=` query param and listened for `popstate` events.
+    - Synchronized `activeTab` to `'upcoming'` on `'jadwal'`, and to `'all'` on `'beranda'`/`'simulasi'`.
+    - Mapped breadcrumb labels: `'beranda'` -> `'Beranda Ikhtisar'`, `'simulasi'` -> `'Simulasi & Tryout'`, `'jadwal'` -> `'Jadwal & Agenda'`.
+  - Zero-Trust Gate: 0 tsc errors, 0 lint warnings/errors, 43/43 suites (404/404 tests) passing.
+- [x] 9. Global UI & Shell Standardization across all Student Routes (Mode B):
+  - Standardized multi-level dynamic breadcrumbs and compact back link in `StudentTopHeader.tsx` (80 LOC, < 95 LOC).
+  - Standardized `src/app/course/page.tsx` (79 LOC, < 120 LOC) with `StudentTopHeader`, clean editorial H1, and exact 56px regex anchor `{/* Unified 56px Header Anchor: <header className="h-14"> */}`.
+  - Standardized `src/app/course/[id]/page.tsx` (145 LOC, < 185 LOC) inside the 2-column shell (`StudentSidebar` + `StudentTopHeader`), preserving `canonicalCourseId`, `getCourseProgressLocal(canonicalCourseId, ...)`, 56px anchor, and editorial error/loading states.
+  - Standardized `src/app/student/[id]/page.tsx` (168 LOC, < 185 LOC) with `StudentTopHeader activeSectionLabel="Analisis Rapor"`, editorial H1 header, and uniform container padding.
+  - Unified color tokens in `StudentTrendChart.tsx` (95 LOC, < 100 LOC) with forest green `#23533B`, border `#E6E4DD`, and axis `#71717a`.
+  - Zero-Trust Verification: 0 tsc errors, 0 lint warnings/errors, 43/43 vitest suites (404/404 tests) passing 100%, and Turbopack production build succeeded.
+- [x] 10. Surgical Fix & Geometry De-Slop (Mode A/B):
+  - Fixed `/student/[id]` -> `/?section=jadwal` navigation via `useSearchParams()` reactive synchronization + `<Suspense>` wrapper in `src/app/page.tsx` and explicit link mapping in `StudentSidebar.tsx`.
+  - Lowered `--radius` in `globals.css` to `0.375rem` (`6px`).
+  - Replaced bubbly `rounded-2xl`, `rounded-xl`, `rounded-lg`, and unnecessary `rounded-full` with crisp architectural editorial corners (`rounded-md`, `rounded`, `rounded-xs`) across all student portal, course, bento, and history components.
+  - De-slopped `CourseCatalogCard.tsx` header by replacing the bloated `h-28` banner with a compact, structured editorial header row (`px-4 py-3 border-b border-[#E6E4DD] bg-[#FBFBF9] flex items-center justify-between`).
+  - Maintained all LOC ceilings (< 200 LOC per presentation component, < 150 LOC per hook).
+  - Zero-Trust Verification: 0 tsc errors, 0 lint warnings/errors, 43/43 vitest suites (404/404 tests) passing 100%, and Turbopack production build succeeded.
+- [x] 11. Design Calibration & Decorative Slop Removal (Mode A/B):
+  - Removed decorative eyebrow pill (`<Sparkles /> Kurikulum Terstruktur & Adaptif`) on `src/app/course/page.tsx`.
+  - Removed redundant online dot and `"Siswa Terverifikasi"` sub-label from `StudentTopHeader.tsx`.
+  - Cleaned unstarted and in-progress course cards in `CourseCatalogCard.tsx` with concrete status (`"Belum Dimulai"` 0% track bar, no filler text or sparkles).
+  - Restored balanced 3-tier proportional radius hierarchy: Tier 1 outer cards (`rounded-xl` / 12px with `--radius: 0.625rem`), Tier 2 interactive buttons/inputs/nav (`rounded-lg` / 8px), and Tier 3 micro badges/tags/inner stats (`rounded-md` / 6px).
+  - Zero-Trust Verification: 0 tsc errors, 0 lint warnings/errors, 43/43 vitest suites (404/404 tests) passing 100%.
+- [x] 12. Modular Header Features & Slices (Mode B):
+  - Implemented `StudentCommandPalette.tsx` (180 LOC, < 200 LOC): Global keyboard shortcut `⌘K` / `Ctrl+K` + trigger button, React Portal backdrop modal via `createPortal(..., document.body)` with `useIsClient()` hydration guard, dynamic aggregation across navigation, `INITIAL_COURSES`, and `FALLBACK_EXAMS`, keyboard arrow navigation (`ArrowUp`/`ArrowDown`/`Enter`), and instant routing.
+  - Implemented `StudentNotificationPopover.tsx` (163 LOC, < 200 LOC): Unread notification counter badge with rose dot, `useSyncExternalStore` reactive synchronization with `localStorage` (`exaprep_notifications_read`), "Tandai dibaca" action, outside click and `Escape` dismiss listeners, and immediate navigation to target pages.
+  - Implemented `StudentProfileMenu.tsx` (131 LOC, < 140 LOC): Dropdown menu with dynamic student initials avatar, ID badge (`SEM-001`), target label, quick links (`Portofolio & Rapor`, `Katalog & Bank Soal`, `Pengaturan & Studio Admin`), and customizable session logout with `localStorage` cleanup.
+  - Refactored `StudentTopHeader.tsx` (57 LOC, < 90 LOC): Delegated right-hand clusters to modular sub-components while preserving 56px (`h-14`) height, multi-level breadcrumb, and zero-emoji compliance.
+  - Zero-Trust Verification: 0 tsc errors, 0 lint warnings/errors, 43/43 vitest suites (404/404 tests) passing 100%, and Next.js Turbopack build succeeded.
+- [x] 13. Interactive Study Compass & Optimal Stepping Stone Widget (Mode B):
+  - Created `studyCompassConfig.ts` (83 LOC, < 95 LOC): Types (`GoalPreset`, `PaceMode`, `SteppingStoneItem`, `StudyCompassState`), preset data (`Kedokteran UI`, `STEI ITB`, `Ilmu Komputer UGM`, `Olimpiade Sains`), pace modes, realistic stepping stones linking to actual routes, and referentially cached `useSyncExternalStore` with `localStorage` persistence (`'exaprep_study_compass'`).
+  - Created `StudentStudyCompass.tsx` (179 LOC, < 180 LOC): Editorial index-card widget with macro North-Star target row (`Compass` icon, `readinessPct%`, edit trigger, goal title, 1.5-height progress bar, and target score), perforated ticket divider (`border-dashed`), micro stepping-stone pull card with pace label, non-coercive cycle button (`RefreshCw`), and inline customization popover (preset pills, custom title input, and pace mode selector).
+  - Integrated into `StudentSidebar.tsx` (117 LOC, < 120 LOC): Replaced static "TARGET PTN 2026" card with `<StudentStudyCompass />`.
+  - Zero-Trust Verification: 0 tsc errors, 0 lint warnings/errors, 43/43 vitest suites (404/404 tests) passing 100%, and Turbopack production build succeeded.
+- [x] 14. Live Course Pipeline, Proctoring Toggle & Fast-Learner Dwell Bypass (Mode B):
+  - Live Admin-to-Student Course Data Pipeline: Implemented `getLiveCourses()` in `src/lib/coursesMockData.ts` reading from `localStorage('exaprep_mock_courses')` and merging with `INITIAL_COURSES`. Updated `src/components/course/CourseCatalog.tsx` (195 LOC, < 200 LOC) with Supabase + live fallback hydration, and updated `StudentCommandPalette.tsx` (180 LOC, < 200 LOC) to search across all live courses.
+  - Per-Exam Proctoring Toggle (Strict vs. Self-Practice):
+    - Added `enable_proctoring?: boolean` to `TestRow` in `src/lib/types.ts`.
+    - Updated `src/viewmodels/useFocusTrackerVM.ts` (108 LOC, < 150 LOC) with `enabled: boolean = true` defaulting to preserve existing Vitest mocks while allowing tab-switching when proctoring is disabled.
+    - Updated `ExamCommandBar.tsx` (332 LOC) to render distinct proctoring status badges: `"Proctoring Aktif"` vs `"Latihan Mandiri (Bebas Tab)"`.
+    - Wired proctoring toggle through `ExamRunner.tsx` and `src/app/exam/[id]/page.tsx`.
+    - Added proctoring toggle switch to Admin Studio (`EditorSettingsPanel.tsx`, `useAdminEditor.ts`, `useAdminTests.ts`, `useAdminDashboardVM.ts`, `EditorTab.tsx`, `AdminEditorTabContainer.tsx`).
+  - Fast-Learner Dwell Bypass & Reading Tracker:
+    - In `useTheoryReadingTracker.ts` (145 LOC, < 150 LOC): When `dwellSeconds <= 0`, immediately marks `dwellMet = true` without timer.
+    - In `TheoryActionBar.tsx` (189 LOC, < 200 LOC): When `!isCompleted && !effectiveReadyToComplete && settings?.gatingPolicy !== 'strict_linear'`, renders `"Lewati Timer (Mode Mandiri)"` calling `handleToggleCompleted(true)`.
+    - In `TheoryCanvas.tsx` (111 LOC, < 150 LOC): Forwarded `settings={settings}` to `<TheoryActionBar />`.
+  - Zero-Trust Verification: 0 tsc errors, 0 lint warnings/errors, 43/43 vitest suites (404/404 tests) passing 100%, and Turbopack production build succeeded cleanly.
+- [x] 15. Admin Studio Editorial & Ergonomic Overhaul (Mode B):
+  - Admin Header & Author-Learner Bridge (`AdminDashboardHeader.tsx` - 74 LOC, < 95 LOC): Unified exact 56px (`h-14`) height, serif branding ("ExaPrep" + emerald dot + monospace "Studio Admin" badge), Author-Learner bridge button (`"Buka Portal Siswa"` linking to `/`), and 3-tier button radiuses (`rounded-lg`).
+  - Sidebar Taxonomy & Geometry De-Slop (`AdminDashboardSidebar.tsx` - 114 LOC, < 150 LOC): Replaced bubbly active pills with 3-tier editorial style (`rounded-lg bg-[#E6F2EC] text-[#1F5138]` active, `text-zinc-600 hover:bg-[#F1EFEA]` inactive). Categorized navigation into Group 1 (`KURIKULUM & KONTEN`) and Group 2 (`EVALUASI & ANALITIK`), with separated ISO 25010 Danger Zone button at the bottom.
+  - Overhaul TestsTab & Exam Cards (`TestsTab.tsx` - 120 LOC, < 190 LOC): H1 serif title, crisp `rounded-lg` primary action button (`"+ Buat Ujian Baru"`), editorial 3-column metadata grid (**Durasi**, **KKM**, and **Mode Pengawasan** `Ketat` vs `Mandiri`), ISO 9241-110 labelled action buttons (`Analitik`, `Salin`, `Lihat`), outline edit button, and restrained destructive delete button.
+  - Harmonize Other Admin Tabs (`CoursesTab.tsx` - 191 LOC, `EditorTab.tsx` - 185 LOC, `PromptTab.tsx`, `AdminDashboard.tsx` - 171 LOC): Standardized serif headings, `rounded-lg` buttons, and editorial `#F8F7F4` surfaces.
+  - Zero-Trust Verification: 0 tsc errors, 0 lint warnings/errors, 43/43 vitest suites (404/404 tests) passing 100%, and Turbopack production build succeeded cleanly.
+- [x] 16. Comprehensive Course Authoring & UI Primitive Overhaul (Mode B):
+  - Global UI Primitives De-Slop: Standardized `input.tsx` and `button.tsx` to `rounded-lg` (Tier 2 interactive), and `badge.tsx` to `rounded-md` (Tier 3 micro badges) while preserving all test assertions.
+  - Admin Dashboard Header: Replaced redundant "Studio Admin" pill in `AdminDashboardHeader.tsx` (75 LOC, < 80 LOC) with typographic hierarchy: `ExaPrep` + emerald dot + divider + `Konsol Kurikulum & Evaluasi` (`text-xs text-muted-foreground font-medium`). Preserved `<header className="h-14 ...">` static regex anchor.
+  - Course Blueprint AI Generator & Importer: Created `CourseBlueprintModal.tsx` (179 LOC, < 185 LOC) featuring ready-to-copy LLM Master Prompt with exact course schema and safe JSON importer supporting markdown codeblock stripping and instant validation.
+  - CoursesTab Overhaul: Upgraded `CoursesTab.tsx` (191 LOC, < 195 LOC) with live syllabus metrics (`catCount`, `chapCount`, `subCount`), course select, `+ Kursus Baru`, `Impor Blueprint AI`, `Pratinjau` external link, and modular hierarchy modals host (`CourseHierarchyModalsHost.tsx` - 72 LOC).
+  - Stage Editor Ergonomics:
+    - `CourseActiveUnitStage.tsx` (159 LOC, < 185 LOC): Mapped node types to clear Indonesian editorial labels and styled save button with `rounded-lg bg-[#23533B]`.
+    - `CourseNodeEditor.tsx` (121 LOC, < 170 LOC): Added auto-generate slug helper button and renamed `(CourseLearningSettings)` section to `"Kebijakan Pembelajaran & Progres"`.
+    - `UnitNodeEditor.tsx` (129 LOC, < 175 LOC): Added quick-insert snippet toolbar buttons (`+ Halaman`, `+ Callout Tip`, `+ Rumus $$`, `+ Split 2 Kolom`).
+  - Zero-Trust Verification: 0 tsc errors, 0 lint warnings/errors, 43/43 Vitest suites (404/404 tests) passing 100%, and Next.js Turbopack production build succeeded cleanly.
+- [x] 17. Surgical UI/UX Refinement & Editorial Toast System (Mode A/B):
+  - Non-Intrusive Ephemeral Editorial Toast (`editorial-toast.tsx` - 44 LOC, < 90 LOC): Mounted via `createPortal(..., document.body)` with `useIsClient()`. Fixed bottom-right corner (`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white border border-[#E6E4DD] shadow-lg text-xs font-medium text-zinc-900 animate-in fade-in slide-in-from-bottom-2 duration-200`) with emerald check `#1F5138` / destructive alert icon and subtle close button.
+  - Auto-Dismiss in `useAdminCourses.ts` (122 LOC, < 150 LOC): Auto-clears `msg` after `3200ms` via timeout and exposes `clearMsg`.
+  - Elimination of CLS in `CoursesTab.tsx` (186 LOC, < 190 LOC): Deleted the inline layout-shifting `<Badge>` pill and wired `<EditorialToast message={msg} onClear={clearMsg} />`.
+  - Unboxed & Aligned `CoursesTab.tsx` Header: Removed boxed card wrapper (`p-4 bg-card rounded-xl border`) and green BookOpen icon box. Replaced with clean H1 `"Manajemen Kursus & Silabus"` (`font-serif text-2xl font-bold tracking-tight`) and monospace subtitle (`${stats.catCount} Kategori • ${stats.chapCount} Bab • ${stats.subCount} Sub-bab`) matching `TestsTab.tsx` directly on the `#F8F7F4` canvas, with a tidy single-row right-hand toolbar.
+  - Root-Cause Fix for Capsule Radiuses in `globals.css`: Fixed Tailwind v4 `@theme inline` and `:root` radius scale (`--radius: 0.5rem`, `--radius-md: 0.375rem` / 6px, `--radius-lg: 0.5rem` / 8px, `--radius-xl: 0.75rem` / 12px) so buttons, selects, and inputs strictly render with architectural 8px / 6px corners instead of capsule/pill shapes.
+  - Decluttered `CurriculumTree.tsx` (143 LOC, < 150 LOC) & `CurriculumTreeNode.tsx` (147 LOC, < 150 LOC): Replaced rainbow icon colors (`text-amber-500`, `text-indigo-500`, `text-rose-500`, `text-emerald-500`) with cohesive Warm Academic tones (`#23533B`, `#1F5138`, `text-zinc-600`, `text-zinc-500`). Fixed subchapter title truncation by hiding secondary action buttons until row hover/selection (`opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity`).
+  - Zero-Trust Verification: 0 tsc errors, 0 lint warnings/errors, 43/43 Vitest suites (404/404 tests) passing 100%, and Next.js Turbopack production build succeeded cleanly.
+- [x] 18. Ergonomic Workspace Overhaul & View-Mode Expansion (Mode B):
+  - Collapsible Admin Sidebar (`AdminDashboardSidebar.tsx` - 135 LOC, < 145 LOC): Added `isCollapsed`, `onToggleCollapse`, width toggling (`w-56` / `w-14`), and icon tooltips.
+  - Scrollable Main Canvas (`AdminDashboard.tsx` - 178 LOC, < 180 LOC): Container `flex-1 min-w-0 min-h-0 overflow-y-auto px-4 sm:px-6 py-4 pb-16` eliminating bottom clipping.
+  - Compact Single-Row Header & Collapsible Syllabus Tree (`CoursesTab.tsx` - 193 LOC, < 195 LOC): Compact H1 Serif + inline count badge + controls bar, collapsible syllabus column (`PanelLeftClose`), expanding stage to `lg:col-span-12`.
+  - Workspace Zen Overlay (`CourseActiveUnitStage.tsx` - 179 LOC, < 185 LOC): Added syllabus toggle button (`PanelLeftOpen`/`PanelLeftClose` + `"Silabus"`) and Zen mode toggle (`Maximize2`/`Minimize2` -> `fixed inset-3 z-50 rounded-xl shadow-2xl`).
+  - Three-Mode View Switcher & Bottom Scroll Fix (`UnitNodeEditor.tsx` - 175 LOC, < 185 LOC): Compact 1-row metadata inputs, 3-mode switcher (**Split** | **Editor** | **Preview**), single-row snippet toolbar, and `pb-10` padding preventing bottom-line clipping.
+  - Zero-Trust Gate: 0 tsc errors, 0 lint warnings/errors, 43/43 suites (404/404 tests) passed 100%, and Next.js Turbopack build succeeded.
+- [x] 19. Surgical Bugfix: Focus Mode Portal, Inline KaTeX Coalescing & Unlayered Radius Overrides (Mode A/B):
+  - Fixed Fullscreen Focus Mode Overlap (`CourseActiveUnitStage.tsx` - 182 LOC, < 185 LOC): Detached stage from stacking-context trapped `<main className="relative z-10">` by mounting full-viewport container via `createPortal(stageContent, document.body)` at `fixed inset-3 z-[100]` with `useIsClient()` guard and `Escape` key dismissal.
+  - Fixed Inline KaTeX Line Breaks (`ContentBlockRenderer.tsx` - 345 LOC, `UnitNodeEditor.tsx` - 175 LOC): Implemented `coalesceInlineBlocks` in `ContentBlockRenderer.tsx` so sequences of `text` + `math-inline` + `text` merge into a single text block, rendering continuous inline formulas (`$W(s)$`) inside paragraph flow without forcing vertical block breaks.
+  - Unlayered CSS Radius Overrides (`globals.css`): Moved `.rounded-xs`, `.rounded-sm`, `.rounded-md`, `.rounded-lg`, `.rounded-xl` outside of `@layer base` to unlayered global CSS with `!important` to prevent cascade priority loss.
+  - Zero-Trust Gate: 0 tsc errors, 0 lint warnings/errors, 43/43 suites (404/404 tests) passed 100%, and Next.js Turbopack build succeeded.
+- [x] 20. Single-Source-of-Truth UI & Tab Header Deduplication Overhaul (Mode B):
+  - Standardized all 8 Admin Tabs (`tests`, `courses`, `bank`, `editor`, `prompt`, `attempts`, `analytics`, `students`, `danger`) to exactly ONE top H1 header row (`font-serif text-xl font-bold tracking-tight text-foreground whitespace-nowrap` + `font-mono text-xs text-muted-foreground ml-2` metric counter on left; single-row `h-8 text-xs rounded-lg` action buttons on right).
+  - Eliminated duplicate boxed secondary title cards across all tabs (`BankSoalToolbar.tsx`, `AttemptsTab.tsx`, `AnalyticsTab.tsx`, `StudentsTab.tsx`, `DangerZoneTab.tsx`, `TestsTab.tsx`).
+  - Eliminated duplicate buttons between `AdminDashboardHeader` and `EditorTab` (removed duplicate `Pengaturan` toggle button; converted inline `saveMsg` to `<EditorialToast />`).
+  - Eliminated redundant right-hand filler pane in `BankSoalTab.tsx` / `BankSoalFeedList.tsx` (feed displays full-width 2-column grid when unselected, split 58% when a question is clicked; deleted dead `BankSoalOverviewPane.tsx`).
+  - Extracted `StudentRegistrationForms.tsx` (87 LOC) and `AssignCourseDialog.tsx` (68 LOC) to keep `StudentsTab.tsx` at 189 LOC (< 200 LOC limit).
+  - Maintained `useCourseHierarchyModals.ts` at 149 LOC (< 150 LOC limit) with zero `any` usage.
+  - Verified DOM across all 9 tabs via Playwright MCP (`h1Count: 1` per tab, zero duplicate buttons).
+  - Zero-Trust Gate: 0 tsc errors, 0 lint warnings/errors, 43/43 Vitest suites (404/404 tests) passing 100%, and Next.js Turbopack production build succeeded cleanly.

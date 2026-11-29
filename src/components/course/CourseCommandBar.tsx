@@ -12,12 +12,6 @@ import {
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
-export interface CourseBreadcrumbItem {
-  label: string;
-  href?: string;
-  active?: boolean;
-}
-
 export interface CourseCommandBarProps {
   courseTitle: string;
   courseId: string;

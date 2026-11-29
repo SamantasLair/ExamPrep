@@ -1,0 +1,59 @@
+name: CI Quality Gate
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify Quality Gate
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_USE_MOCK: "true"
+      NEXT_PUBLIC_SUPABASE_URL: "https://placeholder.supabase.co"
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: "mock-anon-key"
+      ADMIN_SESSION_SECRET: "mock-secret-for-ci-session-signing-key-32b"
+      ADMIN_PASSWORD: "ci-mock-password"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript Typecheck
+        run: npx tsc --noEmit
+
+      - name: ESLint Check
+        run: npm run lint
+
+      - name: Impeccable UI Quality Audit
+        run: npm run audit:uislop
+
+      - name: Knip Dead Code Audit
+        run: npm run audit:deadcode
+
+      - name: Vitest Test Suite (Sanctuary Guard)
+        run: npm test
+
+      - name: Next.js Production Build
+        run: npm run build

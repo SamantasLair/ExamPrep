@@ -265,7 +265,7 @@ export function ContentBlockRenderer({ block, compactLayout = false }: ContentBl
       );
     case 'callout':
       return (
-        <aside className="my-4 rounded-lg border-l-4 border-primary/50 bg-muted/30 p-3 text-xs leading-relaxed" role="note">
+        <aside className="my-4 border border-border bg-muted/30 rounded-lg p-3 text-xs leading-relaxed" role="note">
           {block.calloutTitle && <h5 className="font-semibold text-foreground mb-1">{block.calloutTitle}</h5>}
           {block.calloutBlocks && block.calloutBlocks.length > 0 ? (
             <ContentBlockList blocks={block.calloutBlocks} compactLayout={compactLayout} />
@@ -296,15 +296,47 @@ export function ContentBlockRenderer({ block, compactLayout = false }: ContentBl
   }
 }
 
+export function coalesceInlineBlocks(blocks: ContentBlock[]): ContentBlock[] {
+  if (!blocks || blocks.length <= 1) return blocks || [];
+  if (!blocks.some((b) => b.type === 'math-inline')) return blocks;
+
+  const coalesced: ContentBlock[] = [];
+  let i = 0;
+  while (i < blocks.length) {
+    const cur = blocks[i];
+    if (cur.type === 'text' || cur.type === 'math-inline') {
+      let j = i;
+      let hasMath = false;
+      while (j < blocks.length && (blocks[j].type === 'text' || blocks[j].type === 'math-inline')) {
+        if (blocks[j].type === 'math-inline') hasMath = true;
+        j++;
+      }
+      if (hasMath) {
+        let combined = '';
+        for (let k = i; k < j; k++) {
+          combined += blocks[k].type === 'math-inline' ? `$${blocks[k].content}$` : blocks[k].content;
+        }
+        coalesced.push({ type: 'text', content: combined });
+        i = j;
+        continue;
+      }
+    }
+    coalesced.push(cur);
+    i++;
+  }
+  return coalesced;
+}
+
 interface ContentBlockListProps {
   blocks: ContentBlock[];
   compactLayout?: boolean;
 }
 
 export function ContentBlockList({ blocks, compactLayout = false }: ContentBlockListProps) {
+  const coalesced = coalesceInlineBlocks(blocks);
   return (
     <div className={cn("leading-relaxed", compactLayout && "flow-root")}>
-      {blocks.map((block, i) => (
+      {coalesced.map((block, i) => (
         <ContentBlockRenderer key={i} block={block} compactLayout={compactLayout} />
       ))}
     </div>

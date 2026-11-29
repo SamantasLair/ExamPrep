@@ -16,7 +16,6 @@ import {
   getMasteryRating,
   getMasteryBadgeClass,
   type MasteryRating,
-  type QuizEvaluationResult,
   type QuizAssessmentProps,
 } from './quiz';
 
@@ -24,7 +23,6 @@ export {
   getMasteryRating,
   getMasteryBadgeClass,
   type MasteryRating,
-  type QuizEvaluationResult,
   type QuizAssessmentProps,
 };
 

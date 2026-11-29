@@ -196,17 +196,26 @@ export function LabelSelector({ selectedLabels, onChange, readOnly = false }: La
         {renderCategory('subject', 'Mata Pelajaran', 'bg-green-500 hover:bg-green-600 text-white border-green-500', [...PREDEFINED_LABELS.subject, ...customSubjects])}
         
         {!readOnly && (
-           <form onSubmit={handleAddCustomSubject} className="flex items-center gap-2 mt-2 pt-2 border-t border-border/40">
+           <div
+             onKeyDown={(e) => {
+               if (e.key === 'Enter') {
+                 e.preventDefault();
+                 e.stopPropagation();
+                 handleAddCustomSubject();
+               }
+             }}
+             className="flex items-center gap-2 mt-2 pt-2 border-t border-border/40"
+           >
              <Input 
                value={newSubject}
                onChange={(e) => setNewSubject(e.target.value)}
                placeholder="Tambah kustom materi..."
                className="h-7 text-xs bg-muted/20"
              />
-             <Button type="submit" size="sm" variant="secondary" className="h-7 px-3 text-xs gap-1 shrink-0">
+             <Button type="button" onClick={() => handleAddCustomSubject()} size="sm" variant="secondary" className="h-7 px-3 text-xs gap-1 shrink-0">
                <Plus className="w-3 h-3" /> Tambah
              </Button>
-           </form>
+           </div>
         )}
       </CardContent>
     </Card>
