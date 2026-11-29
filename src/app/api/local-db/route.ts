@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdminSession } from '@/lib/adminSession';
+import { sanitizeTestRow, stripAnswersFromMarkdown } from '@/lib/examSanitizer';
 import { executeLocalQuery, executeLocalRpc } from '@/lib/localDb/engine';
+import type { TestRow } from '@/lib/types';
 
 export const ALLOWED_TABLES = [
   'students',
@@ -214,14 +216,23 @@ export async function POST(req: NextRequest) {
   const action = (rawAction || 'select') as 'select' | 'insert' | 'update' | 'upsert' | 'delete';
 
   // RBAC Enforcement
+  let isAdmin = false;
   if (!isPublicAllowed(table, action)) {
     try {
       await requireAdminSession(req);
+      isAdmin = true;
     } catch {
       return NextResponse.json(
         { data: null, error: 'Unauthorized: Admin session required' },
         { status: 401 }
       );
+    }
+  } else if (action === 'select' && (table === 'tests' || table === 'questions')) {
+    try {
+      await requireAdminSession(req);
+      isAdmin = true;
+    } catch {
+      isAdmin = false;
     }
   }
 
@@ -252,8 +263,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    let responseData = result.data;
+    if (!isAdmin && action === 'select' && responseData) {
+      if (table === 'tests') {
+        responseData = Array.isArray(responseData)
+          ? responseData.map((row) => sanitizeTestRow(row as TestRow))
+          : sanitizeTestRow(responseData as TestRow);
+      } else if (table === 'questions') {
+        const sanitizeQuestionRow = (row: Record<string, unknown>) => ({
+          ...row,
+          body: typeof row.body === 'string' ? stripAnswersFromMarkdown(row.body) : row.body,
+        });
+        responseData = Array.isArray(responseData)
+          ? responseData.map((row) => sanitizeQuestionRow(row as Record<string, unknown>))
+          : sanitizeQuestionRow(responseData as Record<string, unknown>);
+      }
+    }
+
     const responsePayload: { data: unknown; error: null; count?: number | null } = {
-      data: result.data,
+      data: responseData,
       error: null,
     };
     if (result.count !== undefined) {

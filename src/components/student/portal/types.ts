@@ -41,9 +41,8 @@ export const FALLBACK_EXAMS: ExamPackageItem[] = [
     totalQuestions: 75,
     tags: ['Tryout Nasional', 'Sistem IRT Terkalibrasi'],
     kkm: 70,
-    state: 'in_progress',
-    progressPercent: 40,
-    answeredCount: 30,
-    remainingMinutes: 62,
+    state: 'not_started',
+    progressPercent: 0,
+    answeredCount: 0,
   },
 ];

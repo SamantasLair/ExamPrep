@@ -517,8 +517,6 @@ export function parseMarkdown(markdown: string): Question[] {
   return questions;
 }
 
-export const parseMarkdownQuestion = parseMarkdown;
-
 /**
  * Parses a penalty config string like "10, 15, 20, ..." or "10, 15"
  * Returns the penalty for the N-th tip (1-indexed).

@@ -11,7 +11,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "audit:deadcode": "knip --no-config-hints",
-    "audit:uislop": "impeccable detect src"
+    "audit:uislop": "impeccable detect src",
+    "seed": "node scripts/seed.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.98.0",

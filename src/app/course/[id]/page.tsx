@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { getCourseByIdOrSlug } from '@/lib/coursesMockData';
 import { getCourseProgressLocal } from '@/lib/db';
+import { supabase } from '@/lib/supabase';
 import type { Course, StudentRow, UserCourseProgress } from '@/lib/types';
 import { AlertCircle } from 'lucide-react';
 
@@ -45,21 +46,43 @@ export default function CourseDetailPage(props: PageProps) {
     }
 
     async function loadProgress() {
-      const studentIdToQuery = currentStudentId || 'EXA-001';
+      if (!currentStudentId) {
+        setProgress(null);
+        setLoading(false);
+        return;
+      }
       const canonicalCourseId = foundCourse?.id || courseId;
       try {
-        const localRec = await getCourseProgressLocal(canonicalCourseId, studentIdToQuery);
-        if (localRec) {
+        const [localRec, remoteRes] = await Promise.all([
+          getCourseProgressLocal(canonicalCourseId, currentStudentId).catch(() => undefined),
+          Promise.resolve(
+            supabase
+              .from('user_course_progress')
+              .select('*')
+              .eq('user_id', currentStudentId)
+              .eq('course_id', canonicalCourseId)
+              .maybeSingle()
+          ).catch(() => ({ data: null })),
+        ]);
+        const validLocal = localRec && (!localRec.userId || localRec.userId === currentStudentId) ? localRec : undefined;
+        const remote = (remoteRes?.data as UserCourseProgress | null) ?? null;
+        const remoteTs = remote?.updated_at ? new Date(remote.updated_at).getTime() : 0;
+
+        if (validLocal && (!remote || validLocal.updatedAt >= remoteTs)) {
           setProgress({
-            id: localRec.id,
-            user_id: localRec.userId,
-            course_id: localRec.courseId,
-            completed_materials: localRec.completedMaterials || [],
-            exercise_scores: localRec.exerciseScores || {},
-            quiz_scores: localRec.quizScores || {},
-            overall_progress: localRec.overallProgress || 0,
-            updated_at: new Date(localRec.updatedAt).toISOString()
+            id: validLocal.id,
+            user_id: validLocal.userId || currentStudentId,
+            course_id: validLocal.courseId,
+            completed_materials: validLocal.completedMaterials || [],
+            exercise_scores: validLocal.exerciseScores || {},
+            quiz_scores: validLocal.quizScores || {},
+            overall_progress: validLocal.overallProgress || 0,
+            updated_at: new Date(validLocal.updatedAt).toISOString()
           });
+        } else if (remote) {
+          setProgress(remote);
+        } else {
+          setProgress(null);
         }
       } catch {
         /* progress fallback to null */

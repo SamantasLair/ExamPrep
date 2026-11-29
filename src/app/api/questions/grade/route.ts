@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { executeLocalQuery } from '@/lib/localDb/engine';
-import { parseMarkdownQuestion } from '@/lib/parser';
+import { parseMarkdown } from '@/lib/parser';
 import { isAnswerCorrect } from '@/lib/scoring';
 import { isLocalLanMode } from '@/lib/supabase';
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
       const rowId = String(row.id);
       if (!requestedIdSet.has(rowId)) continue;
       if (typeof row.body !== 'string') continue;
-      const parsedQuestions = parseMarkdownQuestion(row.body);
+      const parsedQuestions = parseMarkdown(row.body);
       const q = parsedQuestions[0];
       if (!q) continue;
       const userAnswer = answers[rowId] ?? answers[String(q.id)];

@@ -4,14 +4,14 @@ import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { INITIAL_COURSES } from '@/lib/coursesMockData';
-import { db, type CourseProgressRecord, type CourseEnrollmentRecord } from '@/lib/db';
+import type { CourseProgressRecord, CourseEnrollmentRecord } from '@/lib/db';
 import type { Course } from '@/lib/types';
 import { GraduationCap, ArrowRight, Compass } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CourseBentoSummaryCards } from './bento/CourseBentoSummaryCards';
 import { CourseBentoMandatoryCard, type AssignedMandatoryCourse } from './bento/CourseBentoMandatoryCard';
 import { CourseBentoActiveCard, type EnrolledCourseProgress } from './bento/CourseBentoActiveCard';
-import { getDefaultCourseProgress, getDefaultEnrollments } from './bento/bentoDataDefaults';
+import { loadStudentCourseData } from './bento/bentoDataDefaults';
 
 export interface CourseBentoProps {
   studentId: string;
@@ -27,27 +27,29 @@ export function CourseBento({ studentId, className }: CourseBentoProps) {
   useEffect(() => {
     let isMounted = true;
     async function loadStudentCourses() {
+      if (!studentId) {
+        if (isMounted) {
+          setProgressRecords([]);
+          setEnrollments([]);
+          setLoading(false);
+        }
+        return;
+      }
       try {
         setLoading(true);
-        const [records, enrollRecords] = await Promise.all([
-          db.courseProgress.where('userId').equals(studentId).toArray(),
-          db.courseEnrollments.where('userId').equals(studentId).toArray()
-        ]);
-
+        const { progressRecords: nextProgress, enrollments: nextEnrollments } = await loadStudentCourseData(studentId);
         if (isMounted) {
-          setProgressRecords(records.length > 0 ? records : getDefaultCourseProgress(studentId));
-          setEnrollments(enrollRecords.length > 0 ? enrollRecords : getDefaultEnrollments(studentId));
+          setProgressRecords(nextProgress);
+          setEnrollments(nextEnrollments);
         }
       } catch (err) {
-        console.warn('[CourseBento] Failed to read IndexedDB courseProgress/enrollments:', err);
+        console.warn('[CourseBento] Failed to load student course progress/enrollments:', err);
       } finally {
         if (isMounted) setLoading(false);
       }
     }
 
-    if (studentId) {
-      loadStudentCourses();
-    }
+    loadStudentCourses();
     return () => {
       isMounted = false;
     };

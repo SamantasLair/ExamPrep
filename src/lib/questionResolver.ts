@@ -1,6 +1,6 @@
-import { supabase, isLocalLanMode, isMockMode } from '@/lib/supabase';
+import { supabase, isMockMode } from '@/lib/supabase';
 import { getCachedQuestions, saveCachedQuestions } from '@/lib/db';
-import { parseMarkdownQuestion } from '@/lib/parser';
+import { parseMarkdown } from '@/lib/parser';
 import type { Question, QuestionRow } from '@/lib/types';
 
 /**
@@ -25,7 +25,7 @@ export async function resolveQuestionsFromIds(questionIds: string[]): Promise<Qu
     try {
       let fetchedRows: QuestionRow[] = [];
 
-      if (!isLocalLanMode && !isMockMode) {
+      if (!isMockMode) {
         const res = await fetch('/api/questions?ids=' + encodeURIComponent(missingIds.join(',')));
         if (res.ok) {
           const payload: unknown = await res.json();
@@ -73,7 +73,7 @@ export async function resolveQuestionsFromIds(questionIds: string[]): Promise<Qu
     if (!row) continue;
 
     try {
-      const parsed = parseMarkdownQuestion(row.body);
+      const parsed = parseMarkdown(row.body);
       if (parsed.length > 0) {
         const q = parsed[0];
         q.id = row.id;

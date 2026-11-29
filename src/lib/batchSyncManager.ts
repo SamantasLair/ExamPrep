@@ -7,7 +7,7 @@ import {
   type CourseProgressRecord,
   type OfflineAttemptSubmissionPayload
 } from './db';
-import { isLocalLanMode, isMockMode, supabase } from './supabase';
+import { isMockMode, supabase } from './supabase';
 import { getCourseByIdOrSlug } from './coursesMockData';
 
 export interface BatchSyncStatus {
@@ -406,7 +406,7 @@ class BatchSyncManager {
         try {
           let syncedAttemptId: string | null = null;
 
-          if (!isLocalLanMode && !isMockMode) {
+          if (!isMockMode) {
             const response = await fetch('/api/exam/submit', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },

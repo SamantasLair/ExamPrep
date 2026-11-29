@@ -56,7 +56,7 @@ export function AdminDashboardSidebar({
   const renderNavButton = (item: NavItem) => {
     const Icon = item.icon;
     const isActive = activeTab === item.tab;
-    const label = item.tab === 'editor' ? (editId ? 'Edit Ujian' : 'Editor Baru') : item.label;
+    const label = item.tab === 'editor' ? (editId ? 'Studio Ujian (Aktif)' : 'Studio Ujian') : item.label;
 
     return (
       <Button

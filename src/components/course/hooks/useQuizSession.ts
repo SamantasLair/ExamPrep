@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useCallback, useTransition, useRef } from 'react';
 import type { Question } from '@/lib/types';
-import { parseMarkdownQuestion } from '@/lib/parser';
+import { parseMarkdown } from '@/lib/parser';
 import { resolveQuestionsFromIds } from '@/lib/questionResolver';
 import { enqueueCourseDelta, getCourseProgressLocal, saveCourseProgressLocal } from '@/lib/db';
 import { batchSyncManager } from '@/lib/batchSyncManager';
@@ -34,7 +34,7 @@ export function useQuizSession({
         .catch((err) => { console.warn('Failed to resolve quiz questions:', err); })
         .finally(() => { if (isMounted) setLoadingQuestions(false); });
     } else if (rawMarkdown) {
-      setResolvedQuestions(parseMarkdownQuestion(rawMarkdown));
+      setResolvedQuestions(parseMarkdown(rawMarkdown));
     }
     return () => { isMounted = false; };
   }, [quiz, rawMarkdown]);
@@ -42,7 +42,7 @@ export function useQuizSession({
   const questions: Question[] = useMemo(() => {
     if (quiz.questions && quiz.questions.length > 0) return quiz.questions;
     if (resolvedQuestions.length > 0) return resolvedQuestions;
-    return rawMarkdown ? parseMarkdownQuestion(rawMarkdown) : [];
+    return rawMarkdown ? parseMarkdown(rawMarkdown) : [];
   }, [quiz, rawMarkdown, resolvedQuestions]);
 
   const totalQuestions = questions.length;

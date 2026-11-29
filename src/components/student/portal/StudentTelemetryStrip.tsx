@@ -11,16 +11,18 @@ interface StudentTelemetryStripProps {
   completedPackagesText?: string;
   averageScore?: number;
   scoreTrendText?: string;
+  hasAttempts?: boolean;
 }
 
 export function StudentTelemetryStrip({
   activeCount = 0,
-  practiceCount = 2,
-  completedCount = 1,
-  progressPercent = 45,
-  completedPackagesText = '1 dari 2 paket latihan telah diselesaikan',
-  averageScore = 74.5,
-  scoreTrendText = '+3.2 pt tren positif dari pekan lalu',
+  practiceCount = 0,
+  completedCount = 0,
+  progressPercent = 0,
+  completedPackagesText = '0 paket latihan telah diselesaikan',
+  averageScore = 0,
+  scoreTrendText = 'Belum ada riwayat nilai',
+  hasAttempts = false,
 }: StudentTelemetryStripProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -60,14 +62,22 @@ export function StudentTelemetryStrip({
       <div className="bg-white border border-[#E6E4DD] rounded-xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400">Capaian & Grafik IRT</span>
-          <span className="bg-[#E6F2EC] text-[#1F5138] text-[11px] font-semibold px-2 py-0.5 rounded-md">(Di atas KKM)</span>
+          {!hasAttempts ? (
+            <span className="bg-[#F1EFEA] text-zinc-500 text-[11px] font-semibold px-2 py-0.5 rounded-md">Belum Ada Data</span>
+          ) : averageScore >= 70 ? (
+            <span className="bg-[#E6F2EC] text-[#1F5138] text-[11px] font-semibold px-2 py-0.5 rounded-md">(Di atas KKM)</span>
+          ) : (
+            <span className="bg-amber-50 text-amber-800 text-[11px] font-semibold px-2 py-0.5 rounded-md">(Di bawah KKM)</span>
+          )}
         </div>
         <div className="space-y-1.5 mt-2">
           <div className="flex items-baseline gap-2">
             <span className="text-xs text-zinc-500">Rata-rata Skor:</span>
-            <span className="font-mono text-xl font-bold text-zinc-900 tabular-nums">{averageScore.toFixed(1)}</span>
+            <span className="font-mono text-xl font-bold text-zinc-900 tabular-nums">
+              {hasAttempts ? averageScore.toFixed(1) : '—'}
+            </span>
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-medium">
+          <div className={`flex items-center gap-1.5 text-xs font-medium ${hasAttempts ? 'text-emerald-700' : 'text-zinc-500'}`}>
             <TrendingUp className="w-3.5 h-3.5" />
             <span>{scoreTrendText}</span>
           </div>

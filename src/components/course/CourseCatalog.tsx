@@ -4,9 +4,9 @@ import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Course } from '@/lib/types';
 import { INITIAL_COURSES, getLiveCourses } from '@/lib/coursesMockData';
-import { INITIAL_ENROLLMENTS } from '@/lib/mockData';
-import { db, type CourseProgressRecord, type CourseEnrollmentRecord } from '@/lib/db';
+import type { CourseEnrollmentRecord } from '@/lib/db';
 import { supabase } from '@/lib/supabase';
+import { loadStudentCourseData } from '@/components/student/bento/bentoDataDefaults';
 import { Search } from 'lucide-react';
 import { CourseCatalogFilterBar, type AssignmentFilter } from './catalog/CourseCatalogFilterBar';
 import { CourseCatalogCard } from './catalog/CourseCatalogCard';
@@ -25,9 +25,11 @@ export function CourseCatalog({ studentId }: CourseCatalogProps) {
   const [enrollments, setEnrollments] = useState<CourseEnrollmentRecord[]>([]);
 
   useEffect(() => {
+    let active = true;
     async function loadData() {
       try {
         const { data } = await supabase.from('courses').select('*').order('created_at', { ascending: false });
+        if (!active) return;
         if (data && data.length > 0) {
           const courseMap = new Map<string, Course>();
           INITIAL_COURSES.forEach((c) => courseMap.set(c.id, c));
@@ -37,74 +39,29 @@ export function CourseCatalog({ studentId }: CourseCatalogProps) {
           setCourses(getLiveCourses());
         }
       } catch {
-        setCourses(getLiveCourses());
-      }
-
-      if (!studentId) {
-        setProgressMap({ 'course-geom-01': 65, 'course-alj-01': 30 });
-        const defaultEnrollments: CourseEnrollmentRecord[] = INITIAL_ENROLLMENTS.map((e) => ({
-          id: e.id, userId: 'default_guest', courseId: e.course_id, status: e.status, policy: e.policy,
-          assignedAt: e.assigned_at, dueDate: e.due_date, completedAt: e.completed_at, progressPct: e.progress_pct ?? 0
-        }));
-        setEnrollments(defaultEnrollments);
-        return;
+        if (active) setCourses(getLiveCourses());
       }
 
       try {
-        const [records, enrollRecords] = await Promise.all([
-          db.courseProgress.where('userId').equals(studentId).toArray(),
-          db.courseEnrollments.where('userId').equals(studentId).toArray()
-        ]);
-
+        const { progressRecords, enrollments: studentEnrollments } = await loadStudentCourseData(studentId);
+        if (!active) return;
         const map: Record<string, number> = {};
-        records.forEach((rec: CourseProgressRecord) => {
+        progressRecords.forEach((rec) => {
           map[rec.courseId] = rec.overallProgress;
         });
-
-        if (Object.keys(map).length === 0) {
-          map['course-geom-01'] = 75;
-          map['course-kalk-01'] = 20;
-        }
         setProgressMap(map);
-
-        if (enrollRecords.length > 0) {
-          setEnrollments(enrollRecords);
-        } else {
-          const userEnrollments = INITIAL_ENROLLMENTS.filter((e) => e.user_id === studentId);
-          const fallbackList: CourseEnrollmentRecord[] = (userEnrollments.length > 0
-            ? userEnrollments
-            : INITIAL_ENROLLMENTS
-          ).map((e) => ({
-            id: e.id,
-            userId: studentId,
-            courseId: e.course_id,
-            status: e.status,
-            policy: e.policy,
-            assignedAt: e.assigned_at,
-            dueDate: e.due_date,
-            completedAt: e.completed_at,
-            progressPct: e.progress_pct ?? 0
-          }));
-          setEnrollments(fallbackList);
-        }
+        setEnrollments(studentEnrollments);
       } catch {
-        setProgressMap({
-          'course-geom-01': 50
-        });
-        setEnrollments(INITIAL_ENROLLMENTS.map((e) => ({
-          id: e.id,
-          userId: studentId,
-          courseId: e.course_id,
-          status: e.status,
-          policy: e.policy,
-          assignedAt: e.assigned_at,
-          dueDate: e.due_date,
-          completedAt: e.completed_at,
-          progressPct: e.progress_pct ?? 0
-        })));
+        if (active) {
+          setProgressMap({});
+          setEnrollments([]);
+        }
       }
     }
     loadData();
+    return () => {
+      active = false;
+    };
   }, [studentId]);
 
   const enrollmentMap = useMemo(() => {

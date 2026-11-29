@@ -8,13 +8,16 @@ import { StudentTelemetryStrip } from './StudentTelemetryStrip';
 import { StudentCategoryFilter } from './StudentCategoryFilter';
 import { StudentExamCard } from './StudentExamCard';
 import { StudentAdaptiveBanner } from './StudentAdaptiveBanner';
-import { type StudentPortalTab, type ExamPackageItem, FALLBACK_EXAMS } from './types';
+import { type StudentPortalTab, type ExamPackageItem } from './types';
 
 interface StudentPortalDashboardProps {
   studentName?: string;
   studentId?: string;
   initialExams?: ExamPackageItem[];
   loading?: boolean;
+  averageScore?: number;
+  hasAttempts?: boolean;
+  scoreTrendText?: string;
   onResetSession?: (examId: string) => void;
   onLogout?: () => void;
 }
@@ -23,6 +26,10 @@ export function StudentPortalDashboard({
   studentName = 'Sem (SEM)',
   studentId = 'SEM-001',
   initialExams,
+  loading = false,
+  averageScore = 0,
+  hasAttempts = false,
+  scoreTrendText = 'Belum ada riwayat nilai',
   onResetSession,
   onLogout,
 }: StudentPortalDashboardProps) {
@@ -57,7 +64,7 @@ export function StudentPortalDashboard({
   const [searchQuery, setSearchQuery] = useState('');
   const [resetExamIds, setResetExamIds] = useState<Record<string, boolean>>({});
 
-  const rawExams = initialExams && initialExams.length > 0 ? initialExams : FALLBACK_EXAMS;
+  const rawExams = useMemo(() => initialExams ?? [], [initialExams]);
   const exams = useMemo(() => rawExams.map((item) =>
     resetExamIds[item.id] ? { ...item, state: 'not_started' as const, progressPercent: 0, answeredCount: 0 } : item
   ), [rawExams, resetExamIds]);
@@ -85,7 +92,7 @@ export function StudentPortalDashboard({
   const practiceCount = exams.filter((e) => e.badgeType === 'public').length;
   const scheduledCount = exams.filter((e) => e.badgeType === 'scheduled').length;
   const completedCount = exams.filter((e) => e.state === 'completed').length;
-  const progressPercent = exams.length > 0 ? Math.round((completedCount / exams.length) * 100) : 45;
+  const progressPercent = exams.length > 0 ? Math.round((completedCount / exams.length) * 100) : 0;
 
   const counts: Record<StudentPortalTab, number> = {
     all: exams.length, daily: 0, practice: practiceCount, upcoming: scheduledCount, completed: completedCount,
@@ -116,9 +123,10 @@ export function StudentPortalDashboard({
             practiceCount={practiceCount}
             completedCount={completedCount}
             progressPercent={progressPercent}
-            completedPackagesText={`${completedCount} dari ${exams.length || 2} paket latihan telah diselesaikan`}
-            averageScore={74.5}
-            scoreTrendText="+3.2 pt tren positif dari pekan lalu"
+            completedPackagesText={`${completedCount} dari ${exams.length} paket latihan telah diselesaikan`}
+            averageScore={averageScore}
+            scoreTrendText={scoreTrendText}
+            hasAttempts={hasAttempts}
           />
 
           <StudentCategoryFilter
@@ -130,7 +138,11 @@ export function StudentPortalDashboard({
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {filteredExams.length > 0 ? (
+            {loading && rawExams.length === 0 ? (
+              <div className="lg:col-span-2 py-12 text-center rounded-xl border border-[#E6E4DD] bg-white p-8">
+                <p className="text-xs font-medium text-zinc-500">Memuat paket ujian...</p>
+              </div>
+            ) : filteredExams.length > 0 ? (
               filteredExams.map((exam) => (
                 <StudentExamCard
                   key={exam.id}

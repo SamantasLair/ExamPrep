@@ -1,12 +1,12 @@
 import { useEffect, useState, useCallback } from 'react';
-import { isLocalLanMode, isMockMode, supabase } from '@/lib/supabase';
+import { isMockMode, supabase } from '@/lib/supabase';
 import { parseMarkdown } from '@/lib/parser';
 import type { Question, TestRow } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { batchSyncManager } from '@/lib/batchSyncManager';
 import { db, type TestOfflineCache } from '@/lib/db';
 
-const isGlobalMode = !isLocalLanMode && !isMockMode;
+const useServerExamApi = !isMockMode;
 
 function toTestRow(c: TestOfflineCache): TestRow {
   return {
@@ -75,7 +75,7 @@ export function useExamPageVM(examId: string) {
   useEffect(() => {
     async function loadExam() {
       try {
-        if (isGlobalMode) {
+        if (useServerExamApi) {
           const response = await fetch(`/api/exam/${examId}`);
           if (response.ok) {
             const payload = await response.json() as { test?: TestRow; questions?: Question[] };
@@ -176,7 +176,7 @@ export function useExamPageVM(examId: string) {
 
     const startedAtIso = startedAt ? new Date(startedAt).toISOString() : new Date().toISOString();
 
-    if (isGlobalMode) {
+    if (useServerExamApi) {
       const clientAttemptId = crypto.randomUUID();
       const tipsUsed = await resolveTipsUsedIndices(examId, tipsUsedData, questions);
       const offlineTipsUsed: Record<string, unknown> = { ...tipsUsed };

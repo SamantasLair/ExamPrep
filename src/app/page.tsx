@@ -11,6 +11,9 @@ export default function HomePage() {
     examPackages,
     loading,
     showWelcome,
+    averageScore,
+    hasAttempts,
+    scoreTrendText,
     setShowWelcome,
     handleLogout,
     resetExamSession,
@@ -34,6 +37,9 @@ export default function HomePage() {
           studentId={activeStudent.id}
           initialExams={examPackages}
           loading={loading}
+          averageScore={averageScore}
+          hasAttempts={hasAttempts}
+          scoreTrendText={scoreTrendText}
           onResetSession={resetExamSession}
           onLogout={student ? handleLogout : undefined}
         />

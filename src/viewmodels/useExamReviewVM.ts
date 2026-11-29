@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
+import * as supabaseMod from '@/lib/supabase';
 import { parseMarkdown } from '@/lib/parser';
 import { db } from '@/lib/db';
 import type { Question, TestRow, AttemptRow } from '@/lib/types';
+
+const { supabase } = supabaseMod;
 
 const ACCESS_DENIED_MSG = 'Akses pembahasan ditolak: Anda belum menyelesaikan ujian ini.';
 
@@ -54,8 +56,13 @@ export function useExamReviewVM(examId: string) {
       try {
         const studentId = getStoredStudentId();
         const urlAttemptId = searchParams?.get('attemptId');
-        const isGlobalMode = (process.env.NEXT_PUBLIC_DATA_MODE || '').toLowerCase() === 'global' && process.env.NEXT_PUBLIC_USE_MOCK !== 'true';
-        const useDirectClient = !isGlobalMode;
+        let useServerReviewApi = (process.env.NEXT_PUBLIC_DATA_MODE || '').toLowerCase() === 'global' && process.env.NEXT_PUBLIC_USE_MOCK !== 'true';
+        try {
+          if ('isMockMode' in supabaseMod) {
+            useServerReviewApi = !(supabaseMod as { isMockMode: boolean }).isMockMode;
+          }
+        } catch { /* Partial Vitest mock fallback */ }
+        const useDirectClient = !useServerReviewApi;
 
         if (!useDirectClient && studentId) {
           try {
@@ -155,14 +162,26 @@ export function useExamReviewVM(examId: string) {
           setAttempt(resolvedAttempt);
           setAccessDenied(false);
           setError(null);
-        } else if (localStorage.getItem(`exaprep_exam_${examId}`)) {
-          setIsExamActive(true);
         } else {
-          const cs = cachedSession ?? (await db.sessions.get(examId).catch(() => null));
-          const valid = !!(cs && (!studentId || !cs.studentId || cs.studentId === studentId));
-          setIsExamActive(valid);
-          setAccessDenied(!valid);
-          setError(valid ? null : ACCESS_DENIED_MSG);
+          let activeLocal = false;
+          const activeRaw = localStorage.getItem(`exaprep_exam_${examId}`);
+          if (activeRaw) {
+            try {
+              const parsed = JSON.parse(activeRaw) as { studentId?: string };
+              activeLocal = !studentId || !parsed?.studentId || parsed.studentId === studentId;
+            } catch {
+              activeLocal = !studentId;
+            }
+          }
+          if (activeLocal) {
+            setIsExamActive(true);
+          } else {
+            const cs = cachedSession ?? (await db.sessions.get(examId).catch(() => null));
+            const valid = !!(cs && (!studentId || !cs.studentId || cs.studentId === studentId));
+            setIsExamActive(valid);
+            setAccessDenied(!valid);
+            setError(valid ? null : ACCESS_DENIED_MSG);
+          }
         }
       } catch (err) {
         console.error('useExamReviewVM load error:', err);
