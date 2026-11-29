@@ -96,7 +96,7 @@ export function StudentSidebar({
         </div>
       </div>
 
-      <div className="p-4 border-t border-[#E6E4DD] space-y-3">
+      <div className="p-4 border-t border-[#E6E4DD]">
         <Link
           href="/adminDoor"
           className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-zinc-600 hover:text-zinc-900 hover:bg-[#F1EFEA] transition-colors"
@@ -104,13 +104,6 @@ export function StudentSidebar({
           <Sliders className="w-4 h-4 text-zinc-500" />
           <span className="font-medium">Pengaturan Akun</span>
         </Link>
-        <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F1EFEA]/60 text-[11px] text-zinc-600">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Sesi Aktif: Pagi</span>
-          </div>
-          <span className="font-mono font-semibold text-zinc-700">02:45</span>
-        </div>
       </div>
     </aside>
   );
