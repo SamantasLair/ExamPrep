@@ -13,6 +13,7 @@ export const isMockMode =
   (dataMode === 'mock' ||
     process.env.NEXT_PUBLIC_USE_MOCK === 'true' ||
     !supabaseUrl ||
+    !supabaseAnonKey ||
     supabaseUrl.includes('placeholder') ||
     supabaseUrl.includes('dummy'));
 
