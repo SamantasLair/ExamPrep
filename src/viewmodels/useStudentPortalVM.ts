@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, isMockMode, isLocalLanMode } from '@/lib/supabase';
 import { db, type ExamSessionCache } from '@/lib/db';
 import type { TestRow, StudentRow } from '@/lib/types';
 import type { ExamPackageItem } from '@/components/student/portal/types';
+
+type TestListItem = TestRow & { question_count?: number };
 
 interface PortalTelemetry {
   averageScore: number;
@@ -28,7 +30,7 @@ function computeTelemetry(rows: Array<{ score?: number | null }>): PortalTelemet
 }
 
 export function useStudentPortalVM() {
-  const [tests, setTests] = useState<TestRow[]>([]);
+  const [tests, setTests] = useState<TestListItem[]>([]);
   const [sessions, setSessions] = useState<ExamSessionCache[]>([]);
   const [completedExamIds, setCompletedExamIds] = useState<Set<string>>(new Set());
   const [telemetry, setTelemetry] = useState<PortalTelemetry>(EMPTY_TELEMETRY);
@@ -44,15 +46,34 @@ export function useStudentPortalVM() {
         try { currStudent = JSON.parse(savedStr); setStudent(currStudent); } catch {}
       }
       const sid = currStudent?.id;
-      const [testsRes, rawSessions, rawSubs, attRes] = await Promise.all([
-        supabase.from('tests').select('id, title, description, duration_minutes, start_at, end_at, passing_grade, created_at').order('created_at', { ascending: false }),
+      const fetchTests = async (): Promise<TestListItem[]> => {
+        if (!isMockMode && !isLocalLanMode) {
+          try {
+            const res = await fetch('/api/exam/list', { cache: 'no-store' });
+            if (res.ok) {
+              const json = await res.json();
+              if (Array.isArray(json?.data)) return json.data as TestListItem[];
+            }
+          } catch {
+            // Fall through to Supabase metadata query
+          }
+        }
+        const testsRes = await supabase
+          .from('tests')
+          .select('id, title, description, duration_minutes, start_at, end_at, passing_grade, created_at')
+          .order('created_at', { ascending: false });
+        return (testsRes.data as TestListItem[]) || [];
+      };
+
+      const [loadedTests, rawSessions, rawSubs, attRes] = await Promise.all([
+        fetchTests(),
         sid ? db.sessions.toArray().catch(() => []) : Promise.resolve([]),
         sid ? db.offlineSubmissions.toArray().catch(() => []) : Promise.resolve([]),
         sid
           ? Promise.resolve(supabase.from('attempts').select('test_id, score, finished_at').eq('student_id', sid).order('finished_at', { ascending: true })).catch(() => ({ data: null }))
           : Promise.resolve({ data: null }),
       ]);
-      if (testsRes.data) setTests(testsRes.data as TestRow[]);
+      setTests(loadedTests);
       setSessions(sid ? rawSessions.filter((s) => s.studentId === sid) : []);
       const completed = new Set<string>(
         sid ? rawSubs.filter((s) => s.studentId === sid || s.payload?.student_id === sid).map((s) => s.examId) : []
@@ -116,7 +137,7 @@ export function useStudentPortalVM() {
     const isCompleted = completedExamIds.has(t.id);
     const session = sessions.find((s) => s.examId === t.id);
     const isScheduled = !!(t.start_at || t.end_at);
-    const totalQ = t.duration_minutes ? Math.max(20, Math.round(t.duration_minutes * 0.8)) : 50;
+    const totalQ = typeof t.question_count === 'number' && t.question_count > 0 ? t.question_count : 50;
     const answeredCount = isCompleted ? totalQ : session ? Object.keys(session.answers || {}).length : 0;
     const state: ExamPackageItem['state'] = isCompleted ? 'completed' : session ? 'in_progress' : 'not_started';
     const progressPercent = isCompleted ? 100 : session && totalQ > 0 ? Math.round((answeredCount / totalQ) * 100) : 0;
