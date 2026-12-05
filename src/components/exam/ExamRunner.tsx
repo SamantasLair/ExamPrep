@@ -44,14 +44,18 @@ export function ExamRunner({
   const fullscreenTelemetry = useMemo(() => ({ exitCount, fullscreenDenied, fullscreenBypassed }), [exitCount, fullscreenDenied, fullscreenBypassed]);
   const {
     isHydrated, answers, tipsUsed, timeLeft, showConfirm, setShowConfirm,
-    scrollRef, renderItems, handleAnswer, handleUseTip, handleSubmit, answeredCount, progressPct, isTimeLow
+    scrollRef, renderItems, handleAnswer, handleUseTip, handleSubmit, isSubmitted = false, answeredCount, progressPct, isTimeLow
   } = useExamRunnerVM({ questions, durationMinutes, examId, onSubmit, violationCount, enableTipPenalty, penaltyTheoryConfig, penaltyPracticeConfig, studentId, fullscreenTelemetry });
 
+  const autoSubmitTriggeredRef = useRef(false);
   handleSubmitRef.current = handleSubmit;
   useEffect(() => {
-    handleSubmitRef.current = handleSubmit; isHydratedRef.current = isHydrated;
-    if (isHydrated && violationCount >= maxViolations) handleSubmit();
-  }, [handleSubmit, isHydrated, violationCount, maxViolations]);
+    isHydratedRef.current = isHydrated;
+    if (isHydrated && violationCount >= maxViolations && !autoSubmitTriggeredRef.current) {
+      autoSubmitTriggeredRef.current = true;
+      handleSubmitRef.current();
+    }
+  }, [isHydrated, violationCount, maxViolations]);
 
   const [displayMode, setDisplayMode] = useState<'1' | '5' | 'all'>('1');
   const [currentSingleIdx, setCurrentSingleIdx] = useState(0), [currentBatchPage, setCurrentBatchPage] = useState(1);
@@ -323,7 +327,7 @@ export function ExamRunner({
         paletteOpen={paletteOpen} onPaletteOpenChange={setPaletteOpen} questions={questions} answers={answers} flaggedMap={flaggedMap}
         currentSingleIdx={currentSingleIdx} displayMode={displayMode} paletteFilter={paletteFilter} setPaletteFilter={setPaletteFilter}
         onJumpToQuestion={jumpToQuestion} onJumpToFirstUnanswered={jumpToFirstUnanswered} answeredCount={answeredCount} flaggedCount={flaggedCount}
-        submitDialogOpen={showConfirm} onSubmitDialogOpenChange={setShowConfirm} totalQuestions={questions.length} onSubmit={handleSubmit}
+        submitDialogOpen={showConfirm} onSubmitDialogOpenChange={setShowConfirm} totalQuestions={questions.length} onSubmit={handleSubmit} isSubmitting={isSubmitted}
         scratchpadOpen={scratchpadOpen} onScratchpadOpenChange={setScratchpadOpen} scratchpadMinimized={scratchpadMinimized}
         onToggleMinimizeScratchpad={() => setScratchpadMinimized(p => !p)} scratchpadText={scratchpadText} onChangeScratchpadText={handleScratchpadChange}
         commandPaletteOpen={commandPaletteOpen} onCommandPaletteOpenChange={setCommandPaletteOpen} commandSearch={commandSearch} onCommandSearchChange={setCommandSearch}

@@ -58,6 +58,7 @@ export function useExamRunnerVM({
   const targetEndTimeRef = useRef<number | null>(null);
   const isHydratedRef = useRef(false);
   const isSubmittedRef = useRef(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -99,8 +100,11 @@ export function useExamRunnerVM({
   }, [questions, answers, enableTipPenalty, tipsUsed, penaltyTheoryConfig, penaltyPracticeConfig]);
 
   const handleSubmit = useCallback(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
+    if (isSubmittedRef.current) return;
     isSubmittedRef.current = true;
+    setIsSubmitted(true);
+    setShowConfirm(false);
+    if (timerRef.current) clearInterval(timerRef.current);
     const score = calculateScore();
     
     const tipsUsedObj: Record<string, { theory: number; practice: number }> = {};
@@ -119,7 +123,7 @@ export function useExamRunnerVM({
     onSubmit(answers, score, tipsUsedObj, violationCount, startedAt || Date.now(), fullscreenTelemetry);
   }, [answers, calculateScore, onSubmit, tipsUsed, questions, violationCount, startedAt, fullscreenTelemetry]);
 
-  useEffect(() => { submitRef.current = handleSubmit; }, [handleSubmit]);
+  submitRef.current = handleSubmit;
 
   // Start background periodic sync during exam session
   useEffect(() => {
@@ -247,7 +251,7 @@ export function useExamRunnerVM({
   }, [answers, tipsUsed, examId, isHydrated, startedAt, targetEndTime, studentId]);
 
   useEffect(() => {
-    timerRef.current = setInterval(() => {
+    const intervalId = setInterval(() => {
       const targetEndTime = targetEndTimeRef.current;
       if (!targetEndTime) return;
 
@@ -255,15 +259,16 @@ export function useExamRunnerVM({
       setTimeLeft(remaining);
 
       if (remaining <= 0) {
-        if (timerRef.current) clearInterval(timerRef.current);
+        clearInterval(intervalId);
         if ((isHydrated || isHydratedRef.current) && !isSubmittedRef.current) {
           submitRef.current();
         }
       }
     }, 1000);
+    timerRef.current = intervalId;
 
     return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
+      clearInterval(intervalId);
     };
   }, [isHydrated]);
 
@@ -299,6 +304,7 @@ export function useExamRunnerVM({
     handleAnswer,
     handleUseTip,
     handleSubmit,
+    isSubmitted,
     answeredCount,
     progressPct,
     isTimeLow

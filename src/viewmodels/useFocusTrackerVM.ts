@@ -35,6 +35,7 @@ export function useFocusTrackerVM(
   });
 
   const lastViolationTimeRef = useRef(0);
+  const hasTriggeredMaxRef = useRef(false);
   const storageKey = studentId ? `exaprep_violations_${examId}_${studentId}` : `exaprep_violations_${examId}`;
 
   const isInitialMountRef = useRef(true);
@@ -43,7 +44,8 @@ export function useFocusTrackerVM(
     if (isInitialMountRef.current) {
       isInitialMountRef.current = false;
       const savedCount = initialSavedCount;
-      if (savedCount >= MAX_VIOLATIONS) {
+      if (savedCount >= MAX_VIOLATIONS && !hasTriggeredMaxRef.current) {
+        hasTriggeredMaxRef.current = true;
         onMaxRef.current?.();
       }
     }
@@ -66,7 +68,8 @@ export function useFocusTrackerVM(
         console.warn('[useFocusTrackerVM] Failed to save violation:', err);
       }
 
-      if (newCount >= MAX_VIOLATIONS) {
+      if (newCount >= MAX_VIOLATIONS && !hasTriggeredMaxRef.current) {
+        hasTriggeredMaxRef.current = true;
         onMaxRef.current?.();
       }
       return newCount;

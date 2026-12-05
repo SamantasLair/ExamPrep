@@ -32,6 +32,7 @@ export interface ExamModalsHostProps {
   onSubmitDialogOpenChange?: (open: boolean) => void;
   totalQuestions?: number;
   onSubmit: () => void;
+  isSubmitting?: boolean;
 
   scratchpadOpen: boolean;
   setScratchpadOpen?: (open: boolean) => void;
@@ -79,6 +80,7 @@ export function ExamModalsHost(props: ExamModalsHostProps): React.JSX.Element {
     onSubmitDialogOpenChange,
     totalQuestions,
     onSubmit,
+    isSubmitting,
     scratchpadOpen,
     setScratchpadOpen,
     onScratchpadOpenChange,
@@ -147,6 +149,7 @@ export function ExamModalsHost(props: ExamModalsHostProps): React.JSX.Element {
         answeredCount={answeredCount}
         flaggedCount={flaggedCount}
         onSubmit={onSubmit}
+        isSubmitting={isSubmitting}
       />
 
       <ExamScratchpadModal

@@ -24,6 +24,7 @@ class BatchSyncManager {
   private syncIntervalMs = 25000; // 25s periodic ticker for background sync
   private timer: ReturnType<typeof setInterval> | null = null;
   private isSyncing = false;
+  private isSyncingCourse = false;
   private listeners: Set<SyncListener> = new Set();
   private lastSyncedAt: number | null = null;
   private lastError: string | null = null;
@@ -128,10 +129,34 @@ class BatchSyncManager {
    * Enqueue full exam submission to Dexie when offline or on failure
    */
   public async enqueueSubmission(examId: string, studentId: string | null, payload: OfflineAttemptSubmissionPayload | Record<string, unknown>): Promise<number> {
+    const typedPayload = { ...(payload as OfflineAttemptSubmissionPayload) };
+    if (!typedPayload.clientAttemptId && typeof crypto !== 'undefined' && crypto.randomUUID) {
+      typedPayload.clientAttemptId = crypto.randomUUID();
+    }
+
+    const existingPending = await db.offlineSubmissions
+      .where('examId')
+      .equals(examId)
+      .filter((s) => s.status === 'pending' && (s.studentId ?? null) === (studentId ?? null))
+      .first();
+
+    if (existingPending?.id !== undefined) {
+      const mergedPayload: OfflineAttemptSubmissionPayload = {
+        ...typedPayload,
+        clientAttemptId: existingPending.payload?.clientAttemptId || typedPayload.clientAttemptId,
+      };
+      await db.offlineSubmissions.update(existingPending.id, {
+        payload: mergedPayload,
+        createdAt: Date.now(),
+      });
+      this.notify();
+      return existingPending.id;
+    }
+
     const id = await db.offlineSubmissions.add({
       examId,
       studentId,
-      payload: payload as OfflineAttemptSubmissionPayload,
+      payload: typedPayload,
       status: 'pending',
       attempts: 0,
       createdAt: Date.now()
@@ -146,7 +171,8 @@ class BatchSyncManager {
    * dan mengirim ke Supabase via RPC sync_course_progress_batch dengan fallback REST upsert.
    */
   public async syncCourseProgress(courseId?: string, userId?: string): Promise<boolean> {
-    if (!this.isOnline) return false;
+    if (!this.isOnline || this.isSyncingCourse) return false;
+    this.isSyncingCourse = true;
 
     try {
       const deltas: ProgressDeltaItem[] = await getPendingCourseDeltas(courseId, userId);
@@ -368,6 +394,8 @@ class BatchSyncManager {
       this.lastError = err instanceof Error ? err.message : String(err);
       this.notify();
       return false;
+    } finally {
+      this.isSyncingCourse = false;
     }
   }
 
@@ -385,7 +413,6 @@ class BatchSyncManager {
   public async flushAll(): Promise<void> {
     await Promise.allSettled([
       this.syncAllPending(),
-      this.syncCourseProgress()
     ]);
   }
 
@@ -395,88 +422,110 @@ class BatchSyncManager {
   public async syncAllPending(): Promise<boolean> {
     if (!this.isOnline || this.isSyncing) return false;
 
-    this.isSyncing = true;
-    this.lastError = null;
-    this.notify();
-
-    try {
-      // Process offline submissions first
-      const pendingSubmissions = await db.offlineSubmissions.where('status').equals('pending').toArray();
-      for (const sub of pendingSubmissions) {
-        try {
-          let syncedAttemptId: string | null = null;
-
-          if (!isMockMode) {
-            const response = await fetch('/api/exam/submit', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                testId: sub.examId,
-                studentId: sub.studentId || 'ANON',
-                answers: sub.payload.responses || {},
-                tipsUsed: sub.payload.tips_used,
-                violationCount: sub.payload.violation_count,
-                startedAt: sub.payload.started_at,
-                clientAttemptId: sub.payload.clientAttemptId,
-              }),
-            });
-
-            if (!response.ok) {
-              const errorBody = await response.json().catch(() => null) as { error?: string } | null;
-              throw new Error(errorBody?.error || `Sync attempt failed with HTTP ${response.status}`);
-            }
-
-            const result = await response.json() as { attemptId?: string };
-            if (!result?.attemptId) {
-              throw new Error('Sync attempt returned no attemptId');
-            }
-            syncedAttemptId = result.attemptId;
-          } else {
-            const payload = { ...sub.payload, offline_sync_at: new Date().toISOString() };
-            const { data, error } = await supabase.from('attempts').insert(payload).select().single();
-
-            if (error || !data) {
-              throw error || new Error('Sync attempt returned no data');
-            }
-            syncedAttemptId = data.id;
-          }
-
-          await db.offlineSubmissions.update(sub.id!, {
-            status: 'synced',
-            syncedAt: Date.now()
-          });
-          if (typeof localStorage !== 'undefined' && syncedAttemptId) {
-            localStorage.setItem(`exaprep_finished_${sub.examId}`, syncedAttemptId);
-            localStorage.removeItem(`exaprep_offline_sync_${sub.examId}`);
-          }
-        } catch (subErr: unknown) {
-          console.warn('[BatchSyncManager] Submission sync retry failed:', subErr);
-          await db.offlineSubmissions.update(sub.id!, {
-            attempts: sub.attempts + 1,
-            errorMessage: subErr instanceof Error ? subErr.message : String(subErr)
-          });
-        }
-      }
-
-      // Mark processed answer queue items
-      const pendingAnswers = await db.answersQueue.where('synced').equals(0).toArray();
-      if (pendingAnswers.length > 0) {
-        const ids = pendingAnswers.map(a => a.id!).filter(Boolean);
-        await db.answersQueue.where('id').anyOf(ids).modify({ synced: 1 });
-      }
-
-      // Process course progress deltas
-      await this.syncCourseProgress();
-
-      this.lastSyncedAt = Date.now();
-      return true;
-    } catch (err: unknown) {
-      this.lastError = err instanceof Error ? err.message : String(err);
-      return false;
-    } finally {
-      this.isSyncing = false;
+    const runSync = async (): Promise<boolean> => {
+      if (!this.isOnline || this.isSyncing) return false;
+      this.isSyncing = true;
+      this.lastError = null;
       this.notify();
+
+      try {
+        // Process offline submissions first
+        const pendingSubmissions = await db.offlineSubmissions.where('status').equals('pending').toArray();
+        for (const sub of pendingSubmissions) {
+          try {
+            let syncedAttemptId: string | null = null;
+
+            if (!isMockMode) {
+              const response = await fetch('/api/exam/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  testId: sub.examId,
+                  studentId: sub.studentId || 'ANON',
+                  answers: sub.payload.responses || {},
+                  tipsUsed: sub.payload.tips_used,
+                  violationCount: sub.payload.violation_count,
+                  startedAt: sub.payload.started_at,
+                  clientAttemptId: sub.payload.clientAttemptId,
+                }),
+              });
+
+              if (!response.ok) {
+                const errorBody = await response.json().catch(() => null) as { error?: string } | null;
+                throw new Error(errorBody?.error || `Sync attempt failed with HTTP ${response.status}`);
+              }
+
+              const result = await response.json() as { attemptId?: string };
+              if (!result?.attemptId) {
+                throw new Error('Sync attempt returned no attemptId');
+              }
+              syncedAttemptId = result.attemptId;
+            } else {
+              const payload = {
+                ...(sub.payload.clientAttemptId ? { id: sub.payload.clientAttemptId } : {}),
+                ...sub.payload,
+                offline_sync_at: new Date().toISOString(),
+              };
+              const { data, error } = await supabase.from('attempts').insert(payload).select().single();
+
+              if (error || !data) {
+                throw error || new Error('Sync attempt returned no data');
+              }
+              syncedAttemptId = data.id;
+            }
+
+            await db.offlineSubmissions.update(sub.id!, {
+              status: 'synced',
+              syncedAt: Date.now()
+            });
+            if (typeof localStorage !== 'undefined' && syncedAttemptId) {
+              localStorage.setItem(`exaprep_finished_${sub.examId}`, syncedAttemptId);
+              localStorage.removeItem(`exaprep_offline_sync_${sub.examId}`);
+            }
+          } catch (subErr: unknown) {
+            console.warn('[BatchSyncManager] Submission sync retry failed:', subErr);
+            const nextAttempts = sub.attempts + 1;
+            await db.offlineSubmissions.update(sub.id!, {
+              attempts: nextAttempts,
+              status: nextAttempts >= 5 ? 'failed' : 'pending',
+              errorMessage: subErr instanceof Error ? subErr.message : String(subErr)
+            });
+          }
+        }
+
+        // Mark processed answer queue items
+        const pendingAnswers = await db.answersQueue.where('synced').equals(0).toArray();
+        if (pendingAnswers.length > 0) {
+          const ids = pendingAnswers.map(a => a.id!).filter(Boolean);
+          await db.answersQueue.where('id').anyOf(ids).modify({ synced: 1 });
+        }
+
+        // Process course progress deltas
+        await this.syncCourseProgress();
+
+        this.lastSyncedAt = Date.now();
+        return true;
+      } catch (err: unknown) {
+        this.lastError = err instanceof Error ? err.message : String(err);
+        return false;
+      } finally {
+        this.isSyncing = false;
+        this.notify();
+      }
+    };
+
+    if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+      return await navigator.locks.request(
+        'exaprep-batch-sync-pending',
+        { ifAvailable: true },
+        async (lock) => {
+          if (!lock) return false;
+          return await runSync();
+        }
+      );
     }
+
+    return await runSync();
   }
 }
 

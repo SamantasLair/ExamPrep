@@ -13,6 +13,7 @@ export interface ExamSubmitDialogProps {
   answeredCount: number;
   flaggedCount: number;
   onSubmit: () => void;
+  isSubmitting?: boolean;
 }
 
 export function ExamSubmitDialog({
@@ -22,6 +23,7 @@ export function ExamSubmitDialog({
   answeredCount,
   flaggedCount,
   onSubmit,
+  isSubmitting = false,
 }: ExamSubmitDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -48,6 +50,7 @@ export function ExamSubmitDialog({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
+            disabled={isSubmitting}
             className="rounded-xl text-xs font-medium"
           >
             Batal & Lanjutkan Ujian
@@ -55,9 +58,10 @@ export function ExamSubmitDialog({
           <Button
             variant="destructive"
             onClick={onSubmit}
+            disabled={isSubmitting}
             className="rounded-xl text-xs font-semibold"
           >
-            Ya, Kumpulkan Ujian
+            {isSubmitting ? 'Mengirim...' : 'Ya, Kumpulkan Ujian'}
           </Button>
         </DialogFooter>
       </DialogContent>

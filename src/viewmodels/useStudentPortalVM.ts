@@ -18,6 +18,59 @@ const EMPTY_TELEMETRY: PortalTelemetry = {
   scoreTrendText: 'Belum ada riwayat nilai',
 };
 
+/**
+ * Collapses duplicate attempt rows for the same `(test_id, score)` that share
+ * `id`, belong to the same exam session (`started_at` within 2s), or have
+ * `finished_at` timestamps within 60 seconds of each other, preserving the
+ * earliest row.
+ */
+export function deduplicateStudentAttempts<
+  T extends { id?: string | null; test_id: string; score?: number | null; started_at?: string | null; finished_at?: string | null }
+>(rows: T[]): T[] {
+  const seenIds = new Set<string>();
+  const kept: T[] = [];
+
+  const normalizeScore = (val: number | null | undefined) =>
+    val === null || val === undefined ? null : Number(val);
+
+  for (const row of rows) {
+    if (row.id) {
+      if (seenIds.has(row.id)) continue;
+      seenIds.add(row.id);
+    }
+
+    const rowScore = normalizeScore(row.score);
+    const rowStart = row.started_at ? new Date(row.started_at).getTime() : NaN;
+    const rowFinish = row.finished_at ? new Date(row.finished_at).getTime() : NaN;
+
+    const isDuplicate = kept.some((existing) => {
+      if (existing.test_id !== row.test_id || normalizeScore(existing.score) !== rowScore) {
+        return false;
+      }
+
+      const existingStart = existing.started_at ? new Date(existing.started_at).getTime() : NaN;
+      if (!Number.isNaN(rowStart) && !Number.isNaN(existingStart) && Math.abs(rowStart - existingStart) <= 2000) {
+        return true;
+      }
+
+      if (Number.isNaN(rowFinish) || !existing.finished_at) {
+        return (existing.finished_at ?? null) === (row.finished_at ?? null);
+      }
+      const existingFinish = new Date(existing.finished_at).getTime();
+      if (Number.isNaN(existingFinish)) {
+        return (existing.finished_at ?? null) === (row.finished_at ?? null);
+      }
+      return Math.abs(rowFinish - existingFinish) <= 60_000;
+    });
+
+    if (!isDuplicate) {
+      kept.push(row);
+    }
+  }
+
+  return kept;
+}
+
 function computeTelemetry(rows: Array<{ score?: number | null }>): PortalTelemetry {
   const scores = rows.map((r) => r.score).filter((v): v is number => typeof v === 'number');
   if (scores.length === 0) return EMPTY_TELEMETRY;
@@ -70,7 +123,7 @@ export function useStudentPortalVM() {
         sid ? db.sessions.toArray().catch(() => []) : Promise.resolve([]),
         sid ? db.offlineSubmissions.toArray().catch(() => []) : Promise.resolve([]),
         sid
-          ? Promise.resolve(supabase.from('attempts').select('test_id, score, finished_at').eq('student_id', sid).order('finished_at', { ascending: true })).catch(() => ({ data: null }))
+          ? Promise.resolve(supabase.from('attempts').select('id, test_id, score, started_at, finished_at').eq('student_id', sid).eq('status', 'finished').order('finished_at', { ascending: true })).catch(() => ({ data: null }))
           : Promise.resolve({ data: null }),
       ]);
       setTests(loadedTests);
@@ -78,7 +131,8 @@ export function useStudentPortalVM() {
       const completed = new Set<string>(
         sid ? rawSubs.filter((s) => s.studentId === sid || s.payload?.student_id === sid).map((s) => s.examId) : []
       );
-      const attRows = (attRes?.data || []) as Array<{ test_id: string; score?: number | null }>;
+      const rawAttRows = (attRes?.data || []) as Array<{ id?: string | null; test_id: string; score?: number | null; started_at?: string | null; finished_at?: string | null }>;
+      const attRows = deduplicateStudentAttempts(rawAttRows);
       attRows.forEach((a) => completed.add(a.test_id));
       setCompletedExamIds(completed);
       setTelemetry(computeTelemetry(attRows));

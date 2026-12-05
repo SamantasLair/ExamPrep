@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { isMockMode, supabase } from '@/lib/supabase';
 import { parseMarkdown } from '@/lib/parser';
 import type { Question, TestRow } from '@/lib/types';
@@ -71,14 +71,44 @@ export function useExamPageVM(examId: string) {
   const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false); const [finalScore, setFinalScore] = useState(0);
   const [isOfflineSync, setIsOfflineSync] = useState(false);
+  const isSubmittingRef = useRef(false);
+  const hasSubmittedRef = useRef(false);
+  const sessionAttemptIdRef = useRef<string | null>(null);
 
   useEffect(() => {
+    isSubmittingRef.current = false;
+    hasSubmittedRef.current = false;
+    sessionAttemptIdRef.current = null;
+  }, [examId]);
+
+  const getOrCreateClientAttemptId = useCallback(() => {
+    if (sessionAttemptIdRef.current) return sessionAttemptIdRef.current;
+    const storageKey = `exaprep_attempt_id_${examId}`;
+    try {
+      const existing = typeof localStorage !== 'undefined' ? localStorage.getItem(storageKey) : null;
+      if (existing) {
+        sessionAttemptIdRef.current = existing;
+        return existing;
+      }
+    } catch { /* ignore */ }
+    const created = crypto.randomUUID();
+    sessionAttemptIdRef.current = created;
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(storageKey, created);
+    } catch { /* ignore */ }
+    return created;
+  }, [examId]);
+
+  useEffect(() => {
+    let active = true;
     async function loadExam() {
       try {
         if (useServerExamApi) {
           const response = await fetch(`/api/exam/${examId}`);
+          if (!active) return;
           if (response.ok) {
             const payload = await response.json() as { test?: TestRow; questions?: Question[] };
+            if (!active) return;
             if (payload?.test && Array.isArray(payload.questions)) {
               setTest(payload.test);
               setQuestions(payload.questions);
@@ -91,6 +121,7 @@ export function useExamPageVM(examId: string) {
             .select('*')
             .eq('id', examId)
             .single();
+          if (!active) return;
           if (data && !fetchErr) {
             setTest(data as TestRow);
             try {
@@ -104,6 +135,7 @@ export function useExamPageVM(examId: string) {
 
         // Offline fallback to testsCache
         const cachedTest = await db.testsCache.get(examId);
+        if (!active) return;
         if (cachedTest) {
           setTest(toTestRow(cachedTest));
           try {
@@ -115,9 +147,11 @@ export function useExamPageVM(examId: string) {
           setError('Ujian tidak ditemukan.');
         }
       } catch (err) {
+        if (!active) return;
         console.warn('[useExamPageVM] Failed to load exam:', err);
         try {
           const cachedTest = await db.testsCache.get(examId);
+          if (!active) return;
           if (cachedTest) {
             setTest(toTestRow(cachedTest));
             setQuestions(parseMarkdown(cachedTest.raw_markdown));
@@ -125,13 +159,14 @@ export function useExamPageVM(examId: string) {
             setError('Gagal memuat ujian. Periksa koneksi internet Anda.');
           }
         } catch {
-          setError('Gagal memuat ujian.');
+          if (active) setError('Gagal memuat ujian.');
         }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     loadExam();
+    return () => { active = false; };
   }, [examId]);
 
   const handleSubmit = useCallback(async (
@@ -142,13 +177,20 @@ export function useExamPageVM(examId: string) {
     startedAt?: number,
     fullscreenTelemetry?: { exitCount: number; fullscreenDenied: boolean; fullscreenBypassed: boolean }
   ) => {
+    if (isSubmittingRef.current || hasSubmittedRef.current) return;
+    isSubmittingRef.current = true;
+
+    try {
     let studentId = null;
     try {
       const savedStudentStr = localStorage.getItem('exaprep_student');
       if (savedStudentStr) studentId = JSON.parse(savedStudentStr).id;
     } catch { /* ignore */ }
 
+    const clientAttemptId = getOrCreateClientAttemptId();
+
     const payload = {
+      id: clientAttemptId,
       test_id: examId,
       student_id: studentId,
       responses: answers,
@@ -157,7 +199,8 @@ export function useExamPageVM(examId: string) {
       status: 'finished' as const,
       started_at: startedAt ? new Date(startedAt).toISOString() : new Date().toISOString(),
       finished_at: new Date().toISOString(),
-      violation_count: violationCount
+      violation_count: violationCount,
+      clientAttemptId,
     };
 
     const cleanupSuccess = async () => {
@@ -165,6 +208,7 @@ export function useExamPageVM(examId: string) {
       try {
         localStorage.removeItem('exaprep_exam_' + examId);
         localStorage.removeItem('exaprep_violations_' + examId);
+        localStorage.removeItem(`exaprep_attempt_id_${examId}`);
         if (studentId) {
           localStorage.removeItem(`exaprep_violations_${examId}_${studentId}`);
           localStorage.removeItem(`exaprep_exam_${examId}_${studentId}`);
@@ -177,7 +221,6 @@ export function useExamPageVM(examId: string) {
     const startedAtIso = startedAt ? new Date(startedAt).toISOString() : new Date().toISOString();
 
     if (useServerExamApi) {
-      const clientAttemptId = crypto.randomUUID();
       const tipsUsed = await resolveTipsUsedIndices(examId, tipsUsedData, questions);
       const offlineTipsUsed: Record<string, unknown> = { ...tipsUsed };
       if (fullscreenTelemetry && !('_fullscreenTelemetry' in offlineTipsUsed)) {
@@ -201,6 +244,7 @@ export function useExamPageVM(examId: string) {
           localStorage.setItem(`exaprep_offline_sync_${examId}`, JSON.stringify(offlinePayload));
           localStorage.setItem('exaprep_finished_' + examId, 'offline_' + Date.now());
           await cleanupSuccess();
+          hasSubmittedRef.current = true;
           setIsOfflineSync(true);
           setFinalScore(0);
           setSubmitted(true);
@@ -250,6 +294,7 @@ export function useExamPageVM(examId: string) {
         }
 
         await cleanupSuccess();
+        hasSubmittedRef.current = true;
         setFinalScore(result.score);
         setSubmitted(true);
         try {
@@ -270,6 +315,7 @@ export function useExamPageVM(examId: string) {
         localStorage.setItem(`exaprep_offline_sync_${examId}`, JSON.stringify(payload));
         localStorage.setItem('exaprep_finished_' + examId, 'offline_' + Date.now());
         await cleanupSuccess();
+        hasSubmittedRef.current = true;
         setIsOfflineSync(true);
         setFinalScore(score);
         setSubmitted(true);
@@ -311,6 +357,7 @@ export function useExamPageVM(examId: string) {
 
     if (insertedAttemptId) {
       await cleanupSuccess();
+      hasSubmittedRef.current = true;
       setFinalScore(score);
       setSubmitted(true);
       try {
@@ -319,7 +366,10 @@ export function useExamPageVM(examId: string) {
         console.warn('[useExamPageVM] Failed to save finished token:', err);
       }
     }
-  }, [examId, questions]);
+    } finally {
+      isSubmittingRef.current = false;
+    }
+  }, [examId, questions, getOrCreateClientAttemptId]);
 
   // Background Sync Mechanism via BatchSyncManager
   useEffect(() => {

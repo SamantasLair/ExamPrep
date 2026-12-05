@@ -88,9 +88,18 @@ async function fetchAttemptById(attemptId: string): Promise<{ attempt: StoredAtt
 function buildDuplicateResponse(
   test: TestRow,
   existing: StoredAttemptRecord,
+  testId: string,
+  studentId: string,
   fallbackAnswers: Record<string, string>,
   fallbackTipsUsed?: Record<string, number[]>
 ) {
+  if (existing.test_id !== testId || existing.student_id !== studentId) {
+    return NextResponse.json(
+      { data: null, error: 'Attempt ID conflict' },
+      { status: 409 }
+    );
+  }
+
   const graded = gradeExamSubmission({
     test,
     answers: existing.responses ?? fallbackAnswers,
@@ -161,12 +170,18 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: extractErrorMessage(existingError) }, { status: 500 });
       }
       if (existingAttempt) {
-        return buildDuplicateResponse(test, existingAttempt, answers, tipsUsed);
+        return buildDuplicateResponse(test, existingAttempt, testId, studentId, answers, tipsUsed);
       }
     }
 
     const graded = gradeExamSubmission({ test, answers, tipsUsed });
-    const now = new Date().toISOString();
+    const nowDate = new Date();
+    const now = nowDate.toISOString();
+    const parsedStartedAtMs = startedAt ? Date.parse(startedAt) : Number.NaN;
+    const clampedStartedAt =
+      Number.isFinite(parsedStartedAtMs) && parsedStartedAtMs <= nowDate.getTime()
+        ? new Date(parsedStartedAtMs).toISOString()
+        : now;
 
     const persistedTipsUsed: Record<string, unknown> = fullscreenTelemetry
       ? { ...(tipsUsed ?? {}), _fullscreenTelemetry: fullscreenTelemetry }
@@ -180,7 +195,7 @@ export async function POST(req: NextRequest) {
       tips_used: persistedTipsUsed,
       score: graded.score,
       status: 'finished',
-      started_at: startedAt ?? now,
+      started_at: clampedStartedAt,
       finished_at: now,
       violation_count: violationCount ?? 0,
     };
@@ -201,7 +216,7 @@ export async function POST(req: NextRequest) {
       if (clientAttemptId && isUniqueViolation(insertResult.error)) {
         const { attempt: racedAttempt } = await fetchAttemptById(clientAttemptId);
         if (racedAttempt) {
-          return buildDuplicateResponse(test, racedAttempt, answers, tipsUsed);
+          return buildDuplicateResponse(test, racedAttempt, testId, studentId, answers, tipsUsed);
         }
       }
       return NextResponse.json({ error: extractErrorMessage(insertResult.error) }, { status: 500 });
